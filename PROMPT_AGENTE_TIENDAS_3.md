@@ -34,22 +34,23 @@ a medirlo
 
 LO QUE TE TOCA MIRAR DE LO TUYO, Y ES LO PRIMERO
 
-1. **Los 29 `partial` de Sparta dicen `canario: 36 de 94 que declara la tienda
-   (paginación incompleta)`.** Eso NO es un error de tu adaptador: Sparta no
-   pagina por su `robots.txt`, así que ver 36 de 94 es el techo esperado y está
-   declarado en el header de tu migración 52. **Pero el canario no lo sabe**, y
-   por eso los marca `partial` en cada pasada, para siempre.
-   Dos consecuencias, y las dos te van a costar tiempo si no las resolvés ahora:
-     - `runner.pasadas_flacas` y el canario quedan con 29 `partial` permanentes
-       de ruido, y un ruido permanente es un canario que se ignora;
-     - **Tricot va a hacer exactamente lo mismo** en cuanto se aplique la 54,
-       porque tampoco pagina. Vas a sumar nueve `partial` más por pasada.
-   La pregunta a contestar, con el código delante: ¿el canario distingue una
-   tienda que **no puede** paginar de una que paginó mal? Si no, es una guarda
-   que no puede cumplir su función en estas tiendas, y la salida es declararlo
-   por tienda —algo como "el total declarado no es alcanzable, el techo es la
-   página 1"— en vez de dejar que mienta. **Medí y proponé; cambiar una guarda es
-   decisión del dueño.**
+1. **CORRECCIÓN: los 29 `partial` de Sparta NO son un problema, y el prompt
+   anterior se equivocaba.** Te pedí que propusieras cambiar el canario porque
+   "miente" y porque un ruido permanente es un canario que se ignora. **Es al
+   revés**, y lo dice el docstring de `magento_html` que vos mismo usaste:
+
+   > Con `paginates=False`, "la categoría no entra en una página" es una
+   > condición que hay que **reportar**, no resolver: `completeness()` compara lo
+   > enumerado contra el total que la tienda declara y el runner marca `partial`
+   > con "36 de 118". Sin ese chequeo, una categoría que crece pasando de 36
+   > productos se vería igual que una sana —36 items estables en cada pasada,
+   > canario estadístico contento— y 82 productos no existirían para el sistema.
+
+   O sea el `partial` es la señal funcionando: dice cuánto catálogo NO se ve, y
+   es lo único que detectaría que una hoja creció más allá de la página 1. **No
+   lo toques.** Lo mismo va a pasar con Tricot y también estará bien.
+   Si algún día molesta, el problema a resolver es de presentación —cómo se
+   reporta un `partial` esperado contra uno sorpresivo— y no de la guarda.
 
 2. **El `failed` de Unimarc ya está arreglado y te explica un patrón.** Era
    `StringDataRightTruncationError` sobre `character varying(14)`: un GTIN más

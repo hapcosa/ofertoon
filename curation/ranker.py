@@ -95,10 +95,34 @@ MAX_PER_CATEGORY_PER_DAY = 20
 #: esto el canal escupiría la cuota entera en cuatro minutos y quedaría mudo el
 #: resto del día.
 #:
-#: 30 min desde el 2026-10-21, bajado de 45 junto con la cuota: 30 posts en 15 h
-#: son exactamente uno cada 30 min, así que este número y `MAX_PER_DAY` son la
-#: misma decisión mirada de dos maneras.
-MIN_MINUTES_BETWEEN = 30
+#: **10 min desde el 2026-11-09**, bajado de 30 por decisión del dueño. Pasó por
+#: 45 y por 30; a 30 era `MAX_PER_DAY` mirado de otra manera (30 posts en 15 h es
+#: exactamente uno cada media hora), y eso ya no vale: con la cuota de cada tema
+#: en 20 (migración 55) **el espaciado se había vuelto el limitante real**.
+#:
+#: Medido el 2026-11-09, el primer día con cuota 20: el canal publicó **29 de
+#: 160**, y los cinco por tema no eran casualidad — la ventana abrió a las 11:00
+#: UTC y a uno cada 30 min, en dos horas y media, cinco es todo lo que cabe. El
+#: techo del día no lo ponía la cuota ni el detector sino el reloj.
+#:
+#: La aritmética nueva, que es la que hay que recalcular cada vez que esto se
+#: toca:
+#:
+#:     ventana 08:00-23:00 de Santiago = 15 h = 900 min
+#:     900 / 10 = 90 posts posibles por destino  ≫  cuota 20   ⇒ la cuota decide
+#:     900 / 30 = 30 posibles, pero los candidatos vencen a las 13 h
+#:                (`MAX_AGE_HOURS`), así que el techo real eran ~17   ⇒ el reloj
+#:                decidía
+#:
+#: Con 10 min un tema llena sus 20 en 200 min, muy dentro de la vida de un
+#: candidato. ⚠️ Y el chat pasa a poder recibir hasta **48 mensajes/hora** con los
+#: ocho temas; se acepta por lo mismo que los topes finos en 20 — el canal no
+#: tiene suscriptores y lo que importa hoy es el volumen de ofertas. Es el tercer
+#: número a revisar cuando los haya, después de los dos topes.
+#:
+#: `MAX_PER_DAY` queda en 30 y **ya no es la misma decisión**: solo rige para un
+#: canal sin temas, que no es el caso de producción.
+MIN_MINUTES_BETWEEN = 10
 
 #: Ventana de publicación, hora de Santiago. `END` es exclusiva.
 #:
