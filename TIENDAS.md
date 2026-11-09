@@ -235,3 +235,12 @@ hasta la primera ingesta real. El costo medido de la llave es 1,53 MB y ~8 s a
 `variants.available=false` frente al botón deshabilitado de la ficha.
 
 **Estado de la 54 al 2026-11-09 13:57 UTC:** ya figuraba aplicada en `schema_migrations` desde las 13:43 UTC. Las frases anteriores que la llaman pendiente describen el estado previo a esa hora.
+
+
+### Corrección del 2026-11-09 — los seis sets sí son calcetines
+
+La cifra anterior de 626 quedó superada: seis sets sin “calcetines” en el
+título dieron 429 en sus PDPs, pero el `body_html` del JSON de la colección
+confirmó calcetines en los seis. El adaptador de Space Store emite ahora la
+llave `calcetines` completa: **632 productos**, cuatro requests. La migración
+56 sigue sin aplicar. Ver [`research/2026-11-09/spacestore.md`](research/2026-11-09/spacestore.md).

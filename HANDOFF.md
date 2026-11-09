@@ -2091,3 +2091,29 @@ estado `partial`. La propuesta concreta, sin cambiar código, está en
 `research/2026-11-09/canario_robots.md` y requiere decisión del dueño.
 No se aplicaron migraciones, no se reiniciaron servicios, no se hizo commit ni
 push en esta continuación.
+
+### 2026-11-09 15:59 UTC — revisión de canario y tiempo de pasada
+
+La propuesta inicial de un techo de primera página por llave **ocultaba el
+crecimiento**: `36/94` y `36/95` pasaban igual. La versión corregida en
+`research/2026-11-09/canario_robots.md` conserva un faltante aprobado por
+llave; un faltante mayor vuelve a producir `partial`. La guarda no se cambió.
+
+Consulta read-only de `scrape_runs`: el 7-nov una pasada degradada de 727
+targets duró **167,8 min**, frente a `PASS_WINDOW=120 min`, y desplazó el
+ancla de la siguiente pasada **48,1 min**. El 9-nov hubo un intento
+interrumpido de 85 targets y, 4 min después, otro completo de 802 targets en
+**99,3 min**; sumar ambos da 130,8 min, que **no** es duración de una pasada.
+La 54 se aplicó después de esa medición. La 56 agrega ~8 s medidos, pero no
+hay una pasada completa con ABC, Tricot y Spacestore juntos. Ver
+`research/2026-11-09/pass_window.md` antes de desplegar o ampliar.
+
+### 2026-11-09 — corrección de los seis sets de Space Store
+
+El estado anterior de **626** productos quedó obsoleto. Las seis PDPs
+individuales habían dado 429, pero las páginas 1 y 2 de
+`collections/calcetines/products.json` respondieron 200 y su `body_html`
+confirma calcetines en **los seis sets**. Se quitó el filtro por título:
+el adaptador y la migración 56 ahora emiten **632 productos / 697 variantes**
+de la colección completa. `research/2026-11-09/spacestore.md` registra cada
+ID y el comando reproducible. La migración sigue sin aplicarse.

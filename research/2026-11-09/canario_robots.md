@@ -26,16 +26,47 @@ corridas parciales; hacen más difícil ver una caída real de Sparta o Tricot.
 
 ## Propuesta para decisión del dueño
 
-Declarar por llave un **techo alcanzable de primera página** separado del
-total comercial declarado. Para Sparta el techo medido es 36; para Tricot,
-60 en sus hojas sin paginación. El canario compararía `enumerated` contra
-`min(declared, reachable_cap)` y también contra su mediana histórica cuando
-existe; mantendría el total comercial como dato de cobertura (p. ej. 36/94),
-sin llamarlo falla de paginación. Así, una caída de 36 a 20 seguiría dando
-`partial`, mientras 36/94 sería `ok` dentro del techo permitido. En hojas
-realmente paginables, conservar la comparación exacta actual contra
-`declared`.
+La propuesta anterior de usar solo un **techo alcanzable** era incompleta:
+si una hoja pasa de `36/94` a `36/95`, `min(declared, 36)` sigue siendo 36 y
+el canario contestaría `ok`. Ese producto nuevo queda fuera del catálogo
+observado sin aviso, justo el crecimiento que el chequeo exacto actual hace
+visible. La mediana de `items_seen` tampoco lo detecta: sigue viendo 36.
 
-Esta nota **no cambia la guarda**. Modificar la interfaz `CountingAdapter`,
-la lógica de `canary_verdict` o los umbrales afecta todas las tiendas que
-declaran totales y queda para decisión explícita del dueño.
+Proponer una **excepción explícita y fija por llave** con dos números
+auditados **por llave**: capacidad de la página permitida (`cap`) y faltante
+conocido al aceptarla (`approved_gap = declared - enumerated`). En las hojas
+parciales medidas de Sparta la primera página entregó 36; en las seis hojas
+parciales de Tricot entregó 60. Cada excepción debe guardar su propio `cap`
+y su `approved_gap` con el total real de esa llave, nunca una constante de
+tienda. No se reestima automáticamente con la mediana: eso
+silenciaría un crecimiento no revisado. En cada pasada:
+
+1. `enumerated < min(declared, cap)` → `partial`: cayó incluso la página que
+   robots permite.
+2. `declared - enumerated > approved_gap` → `partial`: hay más productos sin
+   observar que en la cobertura aceptada, aunque la página 1 siga llena.
+3. Si ambas comprobaciones pasan, la corrida puede ser `ok`, pero el resumen
+   debe seguir mostrando `enumerated/declared` como **cobertura limitada**.
+
+Ejemplo con excepción aprobada en `36/94` (`cap=36`, `approved_gap=58`):
+
+| Lectura siguiente | Veredicto | Motivo |
+|---|---|---|
+| `36/94` | `ok`, cobertura limitada | Faltante conocido de 58. |
+| `36/95` | `partial` | Faltante 59: un producto nuevo fuera de alcance. |
+| `20/94` | `partial` | Página permitida incompleta y faltante 74. |
+| `36/80` | `ok`, cobertura limitada | Disminuyó el faltante conocido. |
+
+Un `partial` por crecimiento permanece hasta revisar la nueva cobertura y
+actualizar explícitamente el faltante aprobado. Si el total baja y luego
+sube sin superar la cobertura ya aceptada, no hay *más* productos ocultos
+que al aprobar la excepción; esa limitación también queda visible en el
+resumen. Para llaves paginables, conservar el chequeo exacto actual sin
+excepción. Una llave sin `cap` y `approved_gap` aprobados también conserva
+el comportamiento actual.
+
+Esta nota **no cambia la guarda**. El diseño requiere conservar y mostrar el
+total declarado por corrida, introducir la excepción por llave y decidir
+cómo se representa la cobertura limitada en alertas y datos. Modificar la
+interfaz `CountingAdapter` o `canary_verdict` afecta otras tiendas que declaran
+totales y queda para decisión explícita del dueño.

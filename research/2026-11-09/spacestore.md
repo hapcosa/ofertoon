@@ -26,19 +26,18 @@ tres llaves son una tajada, no cobertura total.
 
 La migración 56 conecta **solo `calcetines` → `ropa-accesorios`**. En sus 632
 productos, 626 títulos identifican calcetines, calcetas, medias o soquetes.
-Los otros seis son sets de regalo sin prenda identificada; sus PDPs devolvieron
-429 al intentar comprobar su contenido, incluso con pausas de 2 s. Se detuvo
-la prueba y el adaptador los excluye por título. El filtro protege la categoría
-si llegan más sets ambiguos; no se interpreta el 429 como bloqueo permanente.
-La muestra elegible tiene 626 productos y 691 variantes, 24 variantes agotadas
-en 24 productos mixtos, ninguno totalmente agotado. No hay barcode en las 697
-variantes originales. El `vendor` es `Space Store` en todas las filas y no se
-usa como marca.
+Los otros seis son sets de regalo cuyo título omite la prenda. Sus PDPs
+devolvieron 429 con pausas de 2 s, pero el `body_html` de las páginas 1 y 2
+del mismo JSON de colección respondió 200 y confirma calcetines en los seis.
+Se emite la colección completa: 632 productos y 697 variantes, 24 variantes
+agotadas en 24 productos mixtos, ninguno totalmente agotado. No hay barcode
+en las 697 variantes. El `vendor` es `Space Store` en todas las filas y no
+se usa como marca.
 
 Cuatro productos tienen precios distintos entre talles; en dos de ellos el
 talle más barato está agotado. `shopify_family._elegir_variante` usa el talle
 **disponible** más barato, y el fixture prueba $18.990 frente a $17.990
-agotado. Se emite una serie por producto. El rango elegible es
+agotado. Se emite una serie por producto. El rango de la colección es
 $14.990–$275.990; no se observaron centinelas. Diez variantes de la colección
 traen `compare_at_price`, todas mayores que `price`: `price_normal` conserva
 ese dato declarado, pero la oferta se calcula contra la serie propia de 60
@@ -77,3 +76,39 @@ Verificar el control de stock en la ficha
 `https://spacestore.cl/collections/funko-pop/products/funko-pop-marvel-duende-verde-navideno`
 solo si el servidor vuelve a aceptar consultas; las seis fichas ambiguas
 respondieron 429 al final de la medición y no justifican reintentos ahora.
+
+## Revisión del 2026-11-09 — seis sets y presupuesto
+
+Las fichas individuales de seis sets dieron 429, sin más intentos. Se revisó
+el `body_html` en `products.json`: las páginas 1 y 2 dieron 200 con el
+User-Agent identificable y TLS verificado. Los seis contienen calcetines:
+
+| ID | Página | Contenido identificado |
+|---|---:|---|
+| 8452754178114 | 1 | Tres pares Star Wars y un pin. |
+| 8452749885506 | 1 | Calcetines R2-D2 y un pin. |
+| 8452746674242 | 1 | Calcetines multicolores Star Wars y un pin. |
+| 8452554358850 | 2 | Calcetines Black Panther y un pin. |
+| 8452554260546 | 2 | Calcetines Doctor Strange y un pin. |
+| 8452370989122 | 2 | Tres pares Mickey Mouse y un pin. |
+
+Reproducir con
+`PYTHONPATH=. python research/2026-11-09/spacestore_descriptions.py`.
+El 429 de PDP no impidió comprobar la taxonomía en el catálogo; se quitó
+el filtro por título que dejaba fuera seis productos válidos.
+
+La tajada conectable es de **632 productos**, comparada con las
+59.650 entradas de producto del sitemap medido el 7-nov. El cociente (~1,1%)
+es una referencia de escala, **no una cobertura exacta**: el sitemap no
+resuelve la pertenencia a la taxonomía interna ni garantiza una serie con
+precio y stock para cada entrada. `tazones` y `funko-pop` siguen fuera de la
+migración 56 por categoría, aunque sus 653 IDs se hayan medido.
+
+El costo marginal de la 56 es pequeño, pero el margen de pasada no está
+garantizado. La consulta read-only de `scrape_runs` encontró una pasada
+degradada de **167,8 min el 7-nov**, por encima de `PASS_WINDOW=120 min`, y
+una pasada completa de **99,3 min el 9-nov** tras un intento interrumpido.
+La 54 (ABC/Tricot) se aplicó después de esa última pasada, por lo que todavía
+no hay duración real del conjunto 54+56. Detalle y efecto sobre el ancla en
+[`pass_window.md`](pass_window.md). La proyección anterior de 110 min no
+sustituye esas mediciones.
