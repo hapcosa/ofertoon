@@ -112,3 +112,36 @@ La 54 (ABC/Tricot) se aplicó después de esa última pasada, por lo que todaví
 no hay duración real del conjunto 54+56. Detalle y efecto sobre el ancla en
 [`pass_window.md`](pass_window.md). La proyección anterior de 110 min no
 sustituye esas mediciones.
+
+---
+
+## ⚠️ Los 632 no están en el header de la migración 56, y no pueden estar
+
+La 56 se aplicó en producción el **2026-11-09 15:32:46** con el header que
+decía 626 productos y seis sets excluidos. Después se midió que los seis sets
+**sí** contienen calcetines —sus `body_html` de la colección, consultados en dos
+páginas que respondieron 200— y el adaptador pasó a emitir **632**.
+
+Ese cambio es del **adaptador**, no de la migración: la llave es la misma
+(`calcetines` → `ropa-accesorios`) y el SQL no cambió ni una línea. Pero el
+header sí se había reescrito, y **`migrate.py` calcula el checksum sobre el
+archivo completo, comentarios incluidos**, así que la 56 quedó en
+`checksum_mismatch` contra la versión aplicada y eso bloquea **toda** aplicación
+posterior — no solo la suya.
+
+Por eso el archivo se restauró byte a byte a la versión aplicada y los números
+corregidos viven acá:
+
+    productos emitidos      632  (el header dice 626)
+    variantes               697  (el header dice 691)
+    los seis sets           SÍ son calcetines, confirmado por `body_html`
+    observaciones/pasada    hasta 632
+
+Y el presupuesto, que es lo que el header alcanzó a agregar y también vale:
+`PASS_WINDOW = 120 min`; una pasada degradada del 7-nov duró **167,8 min** y una
+completa de 802 llaves el 9-nov duró **99,3 min**, pero la 54 de ABC/Tricot se
+aplicó después, así que **no hay medición de una pasada con 54 + 56 adentro**.
+Ver `pass_window.md` antes de ampliar la tajada.
+
+**La regla, que no es obvia**: una migración aplicada está congelada **entera**,
+no solo su SQL. Corregir un comentario cuesta lo mismo que corregir una tabla.

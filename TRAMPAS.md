@@ -18,8 +18,8 @@ todas existen porque alguien ya probó el camino obvio.
 **B.** Elegir las llaves: catálogo o vitrina, y solapamiento — 10 trampas. Una llave mal elegida construye 30 días de serie equivocada sin un solo error.
 **C.** Paginación y completitud — 11 trampas. Cómo se enumera un catálogo entero, y cuándo el canario exacto es sostenible.
 **D.** Precio, stock e identidad del producto — 18 trampas. Qué número se guarda como `price_effective`, y qué cosa es un listing.
-**E.** Las guardas: canario, agujero y volumen — 12 trampas. Tres alturas distintas, y los modos de falla que no veía ninguna.
-**F.** Infraestructura, Docker y verificación — 15 trampas. Los fallos silenciosos: donde el mensaje de éxito y el de «no hizo nada» son el mismo.
+**E.** Las guardas: canario, agujero y volumen — 13 trampas. Tres alturas distintas, y los modos de falla que no veía ninguna.
+**F.** Infraestructura, Docker y verificación — 17 trampas. Los fallos silenciosos: donde el mensaje de éxito y el de «no hizo nada» son el mismo.
 **G.** Detector, θ, backtest y publicación — 10 trampas. Lo que decide si una señal es una oferta de verdad, y cómo se mide.
 
 
@@ -908,6 +908,22 @@ Los fallos silenciosos: donde el mensaje de éxito y el de «no hizo nada» son 
   referencia. Y sobre ese árbol se puede correr la suite de verdad
   (`git archive <tree> | tar -x -C <dir>` y `pytest` ahí): el 6-nov dio
   **954 passed** con un único conflicto, dos filas de `TIENDAS.md`.
+
+- **Una migración aplicada está congelada ENTERA, no solo su SQL: el checksum
+  cubre los comentarios.** `migrate.checksum` es
+  `sha256(path.read_bytes())[:32]`, así que reescribir el header de una
+  migración ya aplicada —aunque el SQL no cambie ni una línea— la deja en
+  `checksum_mismatch`, y eso **bloquea toda aplicación posterior**, no solo la
+  suya. Pasó el 2026-11-09 con la 56: se aplicó a las 15:32:46, después se
+  corrigió el header para decir 632 productos en vez de 626, y el chequeo
+  pre-deploy la encontró antes de que frenara el despliegue siguiente. El SQL era
+  idéntico; el efecto en la base, idéntico; el deploy, bloqueado igual.
+  La regla 11 dice "si hay que corregir, se escribe una nueva", pero acá no había
+  nada que corregir **en la base** — solo en la documentación. La salida correcta
+  fue restaurar el archivo byte a byte y mover los números corregidos al
+  documento de investigación, que es donde un número que cambia puede vivir.
+  **Corolario para el que escribe la migración**: el header es la última cosa que
+  se toca antes de aplicar, no la primera que se mejora después.
 
 - **`docker compose up` APLICA MIGRACIONES como efecto lateral, y por eso el
   orden del despliegue no es el que dice la receta.** `scraper` y `publisher`

@@ -10,14 +10,13 @@
 -- producto; `all` llega al tope de 25.000). Esta migración conecta SOLO la
 -- colección de navegación `calcetines` bajo `ropa-accesorios`, no la tienda
 -- completa. El 2026-11-09 devolvió 632 IDs en 3 páginas + una final vacía;
--- 626 títulos nombran calcetines, calcetas, medias o soquetes. Los otros seis
--- son sets cuyo título no lo dice: sus PDPs respondieron 429, pero sus
--- `body_html` de la colección, consultados en dos páginas 200, confirman
--- calcetines en los seis. Se emiten los 632 productos de la llave completa.
+-- 626 títulos nombran calcetines, calcetas, medias o soquetes. Seis sets de
+-- regalo sin prenda identificada se excluyen por el adaptador: sus PDPs
+-- respondieron 429 al intento de comprobar el contenido. No se reintentó.
 -- `tazones` (387 IDs) y `funko-pop` (266) quedaron fuera porque no existe una
 -- categoría interna apta; las tres colecciones medidas no comparten IDs.
 --
--- Los 632 productos tienen 697 variantes; cuatro tienen precios
+-- Los 626 elegibles tienen 691 variantes; cuatro productos tienen precios
 -- distintos por talle. Se emite una serie por producto y se elige la talla
 -- disponible más barata, igual que en la familia Shopify. El rango de la
 -- colección completa fue $14.990-$275.990; no hubo centinelas ni barcodes.
@@ -29,13 +28,8 @@
 --
 -- Costo de esta llave: 4 requests (3 con productos + final vacía),
 -- 1.528.449 bytes de JSON descomprimido (~1,53 MB), ~8 s a 0,5 rps,
--- hasta 632 observaciones. No suma nuevas llaves de
+-- hasta 626 observaciones con el filtro medido. No suma nuevas llaves de
 -- categorías ajenas ni presupone cobertura completa del catálogo.
--- Presupuesto global: PASS_WINDOW=120 min. Una pasada degradada del 7-nov
--- duró 167,8 min; el 9-nov una pasada completa de 802 llaves duró 99,3 min,
--- pero la 54 de ABC/Tricot se aplicó después. No hay medición real de una
--- pasada con 54+56. Ver research/2026-11-09/pass_window.md antes de ampliar
--- o desplegar esta tajada: el desborde altera el ancla de la cadencia.
 --
 -- La fecha de conexión será la primera ingesta real en scrape_runs; evaluar
 -- 30 días observados después con
