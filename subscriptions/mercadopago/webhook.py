@@ -37,6 +37,7 @@ import hmac
 import json
 import logging
 import os
+import re
 import time
 from typing import Any, Mapping
 
@@ -75,29 +76,65 @@ POOL_KEY = web.AppKey("mercadopago_webhook_pool", asyncpg.Pool)
 CLIENT_KEY = web.AppKey("mercadopago_webhook_client", MercadoPagoClient)
 
 
-def _parse_signature_header(value: str) -> tuple[str, str] | None:
-    """`ts=...,v1=...` → `(ts, v1)`. La clave se compara en minúsculas igual que
-    el SDK oficial (`strings.ToLower`), que es lo que decide si un header con
-    `TS=` se acepta o se descarta en silencio.
+#: Versiones de firma que sabemos verificar, en orden de preferencia. Hoy
+#: MercadoPago solo emite `v1`, que es también el default del SDK oficial.
+SUPPORTED_SIGNATURE_VERSIONS = ("v1",)
 
-    ⚠️ Solo `v1`, que es la única versión que MercadoPago firma hoy y el default
-    del SDK oficial. **Si algún día migran a `v2`, esto devuelve `None` y el
-    webhook contesta 401 a todo sin decir por qué** — el SDK documenta ese caso
-    como "la versión cambió, actualizá". Si las notificaciones empiezan a dar
-    401 en masa sin que nadie toque el secreto, mirá acá primero.
+#: Las claves de versión del header, con la forma que usa el SDK (`^v\d+$`).
+#: Reconocer un `v2` que no sabemos verificar **es el punto**: así se distingue
+#: "firma inválida" de "MercadoPago cambió de versión y este código quedó
+#: viejo", que son dos incidentes con dos arreglos distintos.
+_VERSION_KEY = re.compile(r"^v\d+$")
+
+
+def _parse_signature_header(value: str) -> tuple[str, dict[str, str]]:
+    """`ts=...,v1=...` → `(ts, {"v1": hash})`.
+
+    La clave se compara en minúsculas igual que el SDK oficial
+    (`strings.ToLower`), que es lo que decide si un header con `TS=` se acepta o
+    se descarta en silencio. Devuelve TODAS las versiones presentes, no solo la
+    que sabemos usar: elegir cuál se verifica es de `_pick_signature`, y la
+    diferencia importa para poder avisar cuando no hay ninguna que sirva.
     """
     ts = ""
-    v1 = ""
+    hashes: dict[str, str] = {}
     for part in value.split(","):
         key, _, raw = part.strip().partition("=")
         key = key.strip().lower()
+        raw = raw.strip()
+        if not key or not raw:
+            continue
         if key == "ts":
-            ts = raw.strip()
-        elif key == "v1":
-            v1 = raw.strip()
-    if not ts or not v1:
-        return None
-    return ts, v1
+            ts = raw
+        elif _VERSION_KEY.match(key):
+            hashes[key] = raw
+    return ts, hashes
+
+
+def _pick_signature(hashes: Mapping[str, str], *, request_id: str) -> str | None:
+    """El hash de la primera versión soportada, o `None` con un aviso RUIDOSO.
+
+    Este `logger.error` es el cierre de un riesgo que antes quedaba anotado como
+    comentario: si MercadoPago migra a `v2`, sin esto el webhook contesta **401
+    a todo** y el log no dice por qué — el secreto está bien, la firma está
+    bien, y lo único que pasa es que este código no conoce la versión. El SDK
+    oficial documenta exactamente ese caso (`ReasonMissingHash`: "typically
+    indicates MercadoPago has migrated to a new signature version"). Con el
+    aviso, un 401 en masa se diagnostica leyendo una línea.
+    """
+    for version in SUPPORTED_SIGNATURE_VERSIONS:
+        if version in hashes:
+            return hashes[version]
+    if hashes:
+        logger.error(
+            "mercadopago_signature_version_no_soportada versiones=%s soportadas=%s "
+            "request_id=%s — MercadoPago cambió la versión de firma y este webhook "
+            "va a rechazar TODO con 401 hasta que se agregue; no es el secreto",
+            ",".join(sorted(hashes)),
+            ",".join(SUPPORTED_SIGNATURE_VERSIONS),
+            request_id or "-",
+        )
+    return None
 
 
 def _build_manifest(*, data_id: str, request_id: str, ts: str) -> bytes:
@@ -149,10 +186,12 @@ class MercadoPagoWebhookVerifier:
         data_id = query.get("data.id", "").strip().lower()
         if not signature_header or not data_id:
             return False
-        parsed = _parse_signature_header(signature_header)
-        if parsed is None:
+        ts, hashes = _parse_signature_header(signature_header)
+        if not ts:
             return False
-        ts, v1 = parsed
+        v1 = _pick_signature(hashes, request_id=request_id)
+        if v1 is None:
+            return False
         try:
             ts_ms = int(ts)
         except ValueError:

@@ -238,18 +238,54 @@ def test_backtest_el_deadline_de_las_12_no_sobrevive_un_cambio_de_ventana() -> N
     assert disparos > DISPARA_CON_13, "y encima sigue viendo los tres días malos"
 
 
-def test_el_volumen_diario_no_mueve_la_condicion() -> None:
-    """La cuota pasó de 6 a 33 a 160 y la guarda mira lo mismo: el primer post.
+#: Posts publicados **antes del deadline de las 13:00 UTC** en cada régimen de
+#: publicación que el canal tuvo, medidos contra `deal_posts` el 2026-11-09:
+#:
+#:   4  — 4-nov, cuota 33 y `MIN_MINUTES_BETWEEN = 30`
+#:   17 — 5/7/8-nov, mismo régimen con la pasada temprana
+#:   23 — 9-nov, cuota 160 y espaciado a **10 min** (migración 55 + commit
+#:        `03bf888`): el canal publicó 61 en el día contra los 22-25 de antes
+#:
+#: El rango sube y nunca baja, que es la única dirección que le importa a esta
+#: guarda: más volumen = más margen sobre el umbral.
+POSTS_AL_DEADLINE_MEDIDOS = (4, 17, 23)
 
-    `test_backtest_*` ya cubre 6/día (sep-oct) y 22-34/día (nov) con el mismo
-    umbral, así que el re-backtest contra días de cuota 160 no puede cambiar el
-    veredicto de un día sano: el día más cargado de la historia (34 posts, el
-    4-nov) y el más flaco (6) dan la misma cuenta a las 13:00 UTC. Lo que la
-    cuota mueve es el total del día, que esta guarda no mira.
+
+def test_el_volumen_diario_no_mueve_la_condicion() -> None:
+    """El canal duplicó su ritmo y la guarda mira lo mismo: el primer post.
+
+    `test_backtest_*` ya cubre 6/día (sep-oct), 22-34/día (nov con espaciado de
+    30 min) y 61/día (9-nov, espaciado de 10 min) con el mismo umbral. Lo que el
+    ritmo mueve es el total del día y cuántos posts hay al deadline — nunca si
+    hay **alguno**, que es la pregunta que se hace acá.
+
+    Está escrito como test y no como razonamiento a propósito: el bug del `ts`
+    en milisegundos también "se deducía bien" y estaba mal. Los números de
+    `POSTS_AL_DEADLINE_MEDIDOS` salen de la base, no de la cabeza.
     """
-    for total in (6, 33, 160):
-        assert canal_mudo_hoy(posts_hoy=1, posts_ayer=total, ahora=INCIDENTE) is None
-        assert canal_mudo_hoy(posts_hoy=0, posts_ayer=total, ahora=INCIDENTE)
+    for publicados in POSTS_AL_DEADLINE_MEDIDOS:
+        assert (
+            canal_mudo_hoy(posts_hoy=publicados, posts_ayer=25, ahora=INCIDENTE)
+            is None
+        ), f"{publicados} posts al deadline es un día sano y tiene que callar"
+
+    # Y al revés: el volumen de AYER tampoco mueve nada. Con 6, 33, 61 o 160
+    # posts ayer, lo único que decide es si hoy salió el primero.
+    for ayer in (6, 33, 61, 160):
+        assert canal_mudo_hoy(posts_hoy=1, posts_ayer=ayer, ahora=INCIDENTE) is None
+        assert canal_mudo_hoy(posts_hoy=0, posts_ayer=ayer, ahora=INCIDENTE)
+
+
+def test_un_canal_que_llena_la_cuota_antes_del_deadline_tampoco_dispara() -> None:
+    """El caso nuevo que el espaciado de 10 min hizo posible.
+
+    Con la cuota en 160 y un post cada 10 min el canal puede agotar un tema
+    temprano y quedarse callado el resto del día. Visto desde el total eso se
+    parece a una caída; visto desde el primer post es un día perfecto, y por eso
+    la guarda no habla. El modo de falla contrario —el canal se detiene a mitad
+    de jornada— es de volumen y lo mira otra guarda, no esta.
+    """
+    assert canal_mudo_hoy(posts_hoy=160, posts_ayer=160, ahora=INCIDENTE) is None
 
 
 # -----------------------------------------------------------------------------

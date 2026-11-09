@@ -10,7 +10,7 @@ Qué hay ahora, que antes era una propuesta:
 |---|---|
 | `publisher/guarda_canal.py` | `canal_mudo_hoy` (pura) y `posts_hoy_y_ayer` (la query) |
 | `publisher/daemon.py` | `revisar_canal_mudo`, una vuelta por poll, con la memoria del día |
-| `tests/test_guarda_canal.py` | 18 tests: 12 puros + 6 contra Postgres, con el backtest de los 49 días adentro y el par que prueba que **el default apagado no habla** |
+| `tests/test_guarda_canal.py` | 19 tests: 13 puros + 6 contra Postgres, con el backtest de los 49 días adentro, el par que prueba que **el default apagado no habla** y los volúmenes medidos de los tres regímenes de ritmo |
 | `.env.example`, `docker-compose.yml` | `PUBLISHER_ALERTA_CANAL_MUDO` (default **false**) y `PUBLISHER_ALERTA_DEADLINE_HOUR_UTC` (default **13**) |
 
 **Está apagada.** Prenderla es del dueño y son dos líneas — están en
@@ -144,6 +144,43 @@ no movió el arranque, que es lo que esta guarda mira — ahora medido y no
 predicho. De paso quedó verificado en producción el borde de la ventana: a las
 10:57 la guarda calla con `ventana=False`, y a las 11:00 sigue callando porque
 falta el deadline.
+
+**Y el mismo 9-nov el canal duplicó su ritmo, así que el re-backtest se hizo
+contra el régimen nuevo y no contra el que había al escribir esto.** A las
+15:32 UTC se desplegó el espaciado de 10 min (commit `03bf888`, antes 30), y el
+día terminó la tarde con **61 posts** contra los 22-25 de la semana anterior.
+Medido contra `deal_posts`:
+
+```
+día        total  1er post UTC   posts al deadline (13:00 UTC)
+2026-11-04    34    11:03:30       4      cuota 33, espaciado 30 min
+2026-11-05    25    11:04:59      17
+2026-11-07    22    11:00:00      17
+2026-11-08    23    11:01:05      17
+2026-11-09    61    11:03:30      23      cuota 160, espaciado 10 min
+```
+
+Las dos columnas que importan: **el primer post no se movió** (11:03:30, el
+mismo minuto de siempre) y los posts al deadline **subieron** de 4 a 23. El
+margen del umbral crece con el ritmo, nunca se achica — la condición mira si
+salió *alguno*, y un canal más rápido saca el primero igual o antes. Con el
+backtest completo corrido contra los 50 días (el 9-nov incluido), los disparos
+siguen siendo **3 y los mismos tres**.
+
+El ritmo del chat lo acota el poll del publisher, no el espaciado: `run_once`
+manda **un mensaje por chat por vuelta** y el poll son 300 s, así que el techo
+real es ~12/h — 61 posts en 5 h 30 es exactamente eso. Bajar
+`MIN_MINUTES_BETWEEN` de 30 a 10 levantó el límite *por destino*, y el que
+manda ahora es el poll.
+
+⚠️ **Lo que el ritmo nuevo sí cambia es que un caso teórico pasó a ser
+alcanzable**: a 12 posts/h, 160 de cuota son ~13 h de ventana, o sea la jornada
+puede llegar hasta las 23:00 de Santiago = **02:00 UTC del día siguiente**.
+Hasta ahora el último post del día caía 15:00-21:00 UTC y la cola del día nunca
+cruzaba la medianoche UTC. Esa cola ya está cubierta —el conteo va por día
+calendario de Santiago, con dos tests (`test_la_cola_de_la_ventana_es_el_dia_de_santiago`
+y `test_posts_hoy_y_ayer_cuenta_por_dia_de_santiago`)— pero vale decirlo:
+dejó de ser una precaución y es un caso que va a ocurrir.
 
 Un día no es una serie. Lo que hay que re-medir cuando haya 3-4 días, y es una
 línea:

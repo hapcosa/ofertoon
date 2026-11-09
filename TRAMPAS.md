@@ -1022,6 +1022,15 @@ Los fallos silenciosos: donde el mensaje de éxito y el de «no hizo nada» son 
   SDK: el manifiesto firmado **omite los pares vacíos** (sin `x-request-id` es
   `id:X;ts:Y;`, no `id:X;request-id:;ts:Y;`) y la clave del header se compara
   en minúsculas.
+  **Y hay un cuarto modo de falla del mismo color, hoy cerrado**: solo sabemos
+  verificar `v1`, así que el día que MercadoPago migre a `v2` el webhook
+  rechaza todo con el secreto bien y la firma bien. Un comentario no alcanza
+  para eso — ahora cuando llega una versión desconocida se loguea a ERROR
+  nombrándola, así un 401 en masa se diagnostica leyendo una línea en vez de
+  revisando el secreto. La prueba contra una entrega real quedó en
+  `scripts/verificar_firma_mercadopago.py`, que usa el verificador de
+  producción y no una copia: cuando falla imprime el manifiesto, los dos
+  hashes y cuántos dígitos tiene el `ts`.
 
 ---
 
