@@ -250,3 +250,12 @@ El `partial` permanente de las hojas limitadas por robots necesita una señal
 de techo alcanzable; no se cambió la guarda sin decisión del dueño.
 
 **Estado de la 54 al 2026-11-09 13:57 UTC:** ya figuraba aplicada en `schema_migrations` desde las 13:43 UTC. Las frases anteriores que la llaman pendiente describen el estado previo a esa hora.
+
+
+### Corrección del 2026-11-09 — Space Store
+
+Los seis sets antes excluidos de `calcetines` contienen calcetines según las
+descripciones del JSON de colección, que respondió 200 en las dos páginas.
+Los 429 eran de las PDPs. La tajada preparada pasa de 626 a **632 productos**;
+la migración 56 no se aplicó. Evidencia por ID en
+[`research/2026-11-09/spacestore.md`](research/2026-11-09/spacestore.md).
