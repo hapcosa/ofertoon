@@ -393,7 +393,7 @@ decir en cuál está:
 
 ---
 
-## Estado — 2026-11-06
+## Estado — 2026-11-09
 
 Todo lo de esta tabla está **medido contra la base**, no heredado de un
 documento. Si vas a citarlo mañana, volvé a medirlo: lo que más veces se
@@ -401,15 +401,30 @@ desactualizó de este archivo es justo esta sección.
 
 | | |
 |---|---|
-| Tiendas activas / llaves / categorías | **31** / **727** activas (730 filas, 3 desactivadas) / **17** |
-| Tiendas que publican | **29** — `ripley` y `pc-express` con `publish_enabled=false`; `unimarc` entra igual cuando se aplique la 47 |
-| Listings activos | 135.880 |
-| Observaciones por pasada | **~73.000** (pasada del 5-nov 17:00 al 6-nov 04:00 UTC: 727 corridas, 606 `ok`, 115 `partial`, 6 `failed`) |
-| Migraciones aplicadas | **47: 01-46 y 48 — falta la 47**, que está escrita en `feat/unimarc` y sin aplicar |
-| Historia mínima | **20 días en las 17 categorías** (migración 48, aplicada el 6-nov 13:52 UTC) |
-| Publisher y gate | **encendidos**, 7 servicios `running`, cero suscriptores activos (1 membresía `expired`) |
-| Destino | grupo-foro `-1003735174401`, **8 temas** cableados, cuota 33/día |
-| θ | re-medidos el 6-nov: el gate se cumple en **2 de las 7** categorías medibles, y el limitante es el volumen |
+| Tiendas activas / llaves / categorías | **37** / **813** activas / **17** |
+| Tiendas que publican | **34** — `abc`, `tricot` y `spacestore` con `publish_enabled=false`, acumulando historia hasta su aceptación |
+| Listings activos | **151.546** |
+| Observaciones por pasada | **~84.000** (pasada del 9-nov: 802 corridas, 83.624 items) |
+| Migraciones aplicadas | **55: 01-48 y 50-56.** La 49 nunca se escribió y queda muerta a propósito |
+| Historia mínima | **10 días en las 17 categorías** (migración 53) — concesión de período de prueba, ver regla 5 |
+| Destino | grupo-foro `-1003735174401`, **8 temas**, cuota **20 por tema = 160/día** |
+| Espaciado | `MIN_MINUTES_BETWEEN = 10` desde el 9-nov, bajado de 30 porque el reloj era el limitante |
+| Publisher y gate | **encendidos**, cero suscriptores activos (1 membresía `expired`) |
+| Pagos | PayPal cobrando (1 plan activo, USD 6/mes). MercadoPago **desplegado y sin credenciales**: su webhook contesta 503, que es lo correcto |
+
+**El canal duplicó su volumen el 9-nov y está medido:**
+
+    2026-11-03   25        2026-11-07   22
+    2026-11-04   34        2026-11-08   23
+    2026-11-05   25        2026-11-09   49  ← cuota 20 + espaciado 10
+    2026-11-06   23
+
+Y el camino de los tres limitantes, en orden, porque cada uno tapaba al
+siguiente: primero **los topes finos** (`MAX_PER_CATEGORY_PER_DAY = 3` dejaba 8
+de 33 lugares inalcanzables), después **el reloj** (a 30 min de espaciado, en
+2,5 h de ventana caben 5 por tema y por eso el 9-nov publicó 29 antes del
+cambio), y ahora **la cuota**. El cuarto, si se busca más volumen, es
+`MAX_AGE_HOURS = 13`: los candidatos vencen y la ventana dura 15 h.
 
 **El piso de 20 días ya corrió, medido el 2026-11-07.** Tres corridas del
 detector con él puesto: 349 aceptados (6-nov 17:13), 332 (7-nov madrugada) y 249
