@@ -233,3 +233,20 @@ fija. La ficha agotada 611179, con breadcrumb de esa hoja, no estaba en los
 adaptador probado**, en la misma migración 54 sin aplicar. El detalle y los
 límites de stock, cobertura y categorías están en
 [`research/2026-11-07/salesforce.md`](research/2026-11-07/salesforce.md).
+
+
+### Re-medición del 2026-11-09 — Spacestore y canario
+
+Spacestore cambió a **adaptador probado** para la primera tajada `calcetines`:
+632 IDs completos, 626 títulos de prendas emitibles, una llave a
+`ropa-accesorios`, migración 56 escrita sin aplicar. Los otros rubros siguen
+fuera por taxonomía, no por el 403 histórico del `www`. La medición de stock,
+precios, bytes, estabilidad y los seis sets sin clasificar está en
+[`research/2026-11-09/spacestore.md`](research/2026-11-09/spacestore.md).
+
+La revisión del canario de Sparta/Tricot está en
+[`research/2026-11-09/canario_robots.md`](research/2026-11-09/canario_robots.md).
+El `partial` permanente de las hojas limitadas por robots necesita una señal
+de techo alcanzable; no se cambió la guarda sin decisión del dueño.
+
+**Estado de la 54 al 2026-11-09 13:57 UTC:** ya figuraba aplicada en `schema_migrations` desde las 13:43 UTC. Las frases anteriores que la llaman pendiente describen el estado previo a esa hora.

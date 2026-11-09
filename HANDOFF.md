@@ -2067,3 +2067,27 @@ tiene.
 - **El desfase 20/30 entre producción y backtest** es permanente desde la
   migración 48 y todavía no tiene consecuencia medible; recién se puede medir
   sobre noviembre (~diciembre). El cambio y su costo están en el mismo archivo.
+
+
+## 2026-11-09 — continuación de `feat/tiendas-bloqueadas`
+
+Se avanzó `main` por fast-forward hasta `c6d68ac` antes de trabajar. Consulta
+read-only a `schema_migrations` a las 13:57 UTC: **54 migraciones aplicadas**,
+incluida la 54 de ABC/Tricot a las 13:43 UTC; aún no aparecían scrape_runs de
+esas dos tiendas en las últimas 24 h. El estado anterior que la llamaba
+pendiente quedó obsoleto. El canal llevaba 33 posts en el día local al medir.
+
+La migración **56 de Spacestore** y su adaptador están escritos y probados,
+pero **no aplicados ni desplegados**. Conecta solo `calcetines` a
+`ropa-accesorios`, 626 productos filtrados de 632, cuatro requests y 1,53 MB.
+`tazones` y `funko-pop` carecen de categoría interna. Caso de control:
+Funko agotado en el JSON y botón Agotado deshabilitado en PDP. La evidencia,
+riesgos y comandos están en `research/2026-11-09/spacestore.md`.
+
+Sparta tenía 29 `partial` esperados por el techo de primera página permitido
+por robots. `runner.canary_verdict` no distingue ese techo del total comercial;
+`runner.pasadas_flacas` sí sigue sumando `items_ok` y no se contamina por el
+estado `partial`. La propuesta concreta, sin cambiar código, está en
+`research/2026-11-09/canario_robots.md` y requiere decisión del dueño.
+No se aplicaron migraciones, no se reiniciaron servicios, no se hizo commit ni
+push en esta continuación.

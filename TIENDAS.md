@@ -219,3 +219,19 @@ declarados, sin paginar por robots). Ambas nacen con `publish_enabled=false`.
 En una pasada de lectura sin base de datos, los adaptadores emitieron 820 y
 465 observaciones. La migración sigue sin aplicar; no hay fecha de conexión ni
 evaluación de 30 días hasta la primera ingesta real.
+
+
+## Actualización del 2026-11-09 — Space Store, calcetines
+
+La fila antigua de Spacestore como tienda sin categoría corresponde al
+merchandising general. Se preparó una primera tajada verificable:
+[`research/2026-11-09/spacestore.md`](research/2026-11-09/spacestore.md).
+`calcetines` entrega 632 productos en cuatro requests, de los cuales el
+adaptador emite 626 con nombre de prenda a `ropa-accesorios` (Vestuario).
+`tazones` y `funko-pop` siguen sin categoría interna. La migración 56 está
+escrita **sin aplicar**, con `publish_enabled=false`; no hay fecha de conexión
+hasta la primera ingesta real. El costo medido de la llave es 1,53 MB y ~8 s a
+0,5 rps. Un control agotado de la misma tienda confirmó
+`variants.available=false` frente al botón deshabilitado de la ficha.
+
+**Estado de la 54 al 2026-11-09 13:57 UTC:** ya figuraba aplicada en `schema_migrations` desde las 13:43 UTC. Las frases anteriores que la llaman pendiente describen el estado previo a esa hora.

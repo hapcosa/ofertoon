@@ -1,0 +1,176 @@
+{
+  "at_utc": "2026-11-09",
+  "calcetines": [
+    {
+      "id": 8487667007554,
+      "title": "Calcetines sorpresa Monsters, Inc. 25.º aniversario",
+      "handle": "calcetines-sorpresa-monsters-inc-25-º-aniversario",
+      "vendor": "Space Store",
+      "variants": [
+        {
+          "id": 45724540305474,
+          "title": "Default Title",
+          "option1": "Default Title",
+          "option2": null,
+          "option3": null,
+          "sku": "WE-4550586446557",
+          "requires_shipping": true,
+          "taxable": true,
+          "featured_image": null,
+          "available": true,
+          "price": "21990",
+          "grams": 0,
+          "compare_at_price": null,
+          "position": 1,
+          "product_id": 8487667007554,
+          "created_at": "2026-10-23T09:47:19-03:00",
+          "updated_at": "2026-11-09T11:02:45-03:00"
+        }
+      ],
+      "images": [
+        {
+          "src": "https://cdn.shopify.com/s/files/1/0114/1535/5458/files/4550586446557.jpg?v=1792759642"
+        }
+      ]
+    },
+    {
+      "id": 8398034337858,
+      "title": "Calcetines Slytherin de Hogwarts",
+      "handle": "calcetines-slytherin-de-hogwarts",
+      "vendor": "Space Store",
+      "variants": [
+        {
+          "id": 45207308369986,
+          "title": "S/M",
+          "option1": "S/M",
+          "option2": null,
+          "option3": null,
+          "sku": "WE-8950089973997-S-M",
+          "requires_shipping": true,
+          "taxable": true,
+          "featured_image": null,
+          "available": true,
+          "price": "23990",
+          "grams": 0,
+          "compare_at_price": null,
+          "position": 1,
+          "product_id": 8398034337858,
+          "created_at": "2026-09-13T22:54:59-03:00",
+          "updated_at": "2026-11-09T11:02:45-03:00"
+        },
+        {
+          "id": 45207308402754,
+          "title": "M/L",
+          "option1": "M/L",
+          "option2": null,
+          "option3": null,
+          "sku": "WE-8950089973997-M-L",
+          "requires_shipping": true,
+          "taxable": true,
+          "featured_image": null,
+          "available": false,
+          "price": "23990",
+          "grams": 0,
+          "compare_at_price": null,
+          "position": 2,
+          "product_id": 8398034337858,
+          "created_at": "2026-09-13T22:54:59-03:00",
+          "updated_at": "2026-11-09T11:02:45-03:00"
+        }
+      ],
+      "images": [
+        {
+          "src": "https://cdn.shopify.com/s/files/1/0114/1535/5458/files/MineralMascots_Socks_Slytherin.png?v=1789350901"
+        }
+      ]
+    },
+    {
+      "id": 8409380126786,
+      "title": "Calcetines de canalé No-Face de Spirited Away",
+      "handle": "calcetines-de-canale-no-face-de-spirited-away",
+      "variants": [
+        {
+          "id": 45255123533890,
+          "title": "23-25cm",
+          "price": "17990",
+          "compare_at_price": null,
+          "available": false,
+          "barcode": null
+        },
+        {
+          "id": 45255123566658,
+          "title": "25-27cm",
+          "price": "18990",
+          "compare_at_price": null,
+          "available": true,
+          "barcode": null
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": 8410503610434,
+      "title": "Calcetines largos de Snoopy y sus primos",
+      "handle": "calcetines-largos-de-snoopy-y-sus-primos",
+      "variants": [
+        {
+          "id": 45258974363714,
+          "title": "Default Title",
+          "price": "25990",
+          "compare_at_price": "33990",
+          "available": true,
+          "barcode": null
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": 8452754178114,
+      "title": "Set de regalo de naves Star Wars",
+      "handle": "set-de-regalo-de-naves-star-wars",
+      "variants": [
+        {
+          "id": 45525699493954,
+          "title": "Default Title",
+          "price": "175990",
+          "compare_at_price": null,
+          "available": true,
+          "barcode": null
+        }
+      ],
+      "images": []
+    }
+  ],
+  "funko_oos_control": {
+    "id": 8452447993922,
+    "title": "Funko Pop! Marvel Duende Verde Navideño",
+    "handle": "funko-pop-marvel-duende-verde-navideno",
+    "vendor": "Space Store",
+    "variants": [
+      {
+        "id": 45524876197954,
+        "title": "Default Title",
+        "option1": "Default Title",
+        "option2": null,
+        "option3": null,
+        "sku": "BO-35963825",
+        "requires_shipping": true,
+        "taxable": true,
+        "featured_image": null,
+        "available": false,
+        "price": "48990",
+        "grams": 0,
+        "compare_at_price": null,
+        "position": 1,
+        "product_id": 8452447993922,
+        "created_at": "2026-10-11T01:51:15-03:00",
+        "updated_at": "2026-11-09T11:01:31-03:00"
+      }
+    ],
+    "images": [
+      {
+        "src": "https://cdn.shopify.com/s/files/1/0114/1535/5458/files/35963815_hi.jpg?v=1791694277"
+      }
+    ]
+  }
+}
