@@ -23,10 +23,10 @@ este documento describe el **mecanismo**, no el estado del canal en una fecha.
 
 ## 1. Qué está hecho y qué falta
 
-**Hecho y probado** (936 tests el 2026-11-07; **1.012 el 2026-11-09**, 0 fallos
+**Hecho y probado** (936 tests el 2026-11-07; **1.034 el 2026-11-09**, 0 fallos
 en 18 min contra `ofertas_test_mercadopago`, con `main` mergeada —hasta la
-migración 54 y `salesforce_family`—, la guarda del §5 y los cinco tests nuevos
-de la firma del §4 adentro):
+migración 56 y el espaciado de 10 min—, la guarda del §5, los ocho tests de la
+firma del §4 y la regresión de `ferre` del §6 adentro):
 
 - Cliente de MercadoPago Suscripciones (`subscriptions/mercadopago/client.py`):
   crea la *preapproval* (equivalente a una suscripción de PayPal) y valida que
@@ -341,13 +341,59 @@ prueba) antes de pasar a `APP_USR-`.
   pone 4 tests en rojo.
   ⚠️ **Lo que sigue pendiente es la prueba contra una entrega real del
   sandbox** (no hay `MERCADOPAGO_ACCESS_TOKEN` en este repo), y este bug es la
-  razón por la que no es opcional: dar de alta un webhook de prueba, mirar un
-  payload real con sus headers `x-signature`/`x-request-id` y confirmar que
-  `_build_manifest` reproduce el hash.
+  razón por la que no es opcional. **Está lista para copiar y pegar en §4.1.**
+
+- **El riesgo de la versión de firma está cerrado** (2026-11-09). Era un
+  comentario en el código: solo verificamos `v1`, así que si MercadoPago migra a
+  `v2` el webhook contesta **401 a todo** con el secreto bien y la firma bien.
+  Ahora `_pick_signature` reconoce cualquier `vN`, usa la primera soportada
+  (`SUPPORTED_SIGNATURE_VERSIONS`, hoy `("v1",)`) y cuando no hay ninguna loguea
+  a **ERROR** nombrando la versión que llegó:
+  `mercadopago_signature_version_no_soportada versiones=v2 soportadas=v1 …`.
+  Un 401 en masa pasa de misterio a una línea de log. Con tres tests, incluido
+  el **caso de control** de que una firma inválida en `v1` NO dispara ese aviso
+  —si lo disparara en todo rechazo, no distinguiría nada—.
 - ~~**Esta migración (51) no es desplegable sola**~~ — ya no aplica: se aplicó
   el 2026-11-09 en el despliegue conjunto con las 47, 50, 52, 53 y 55. Queda
   escrito porque la regla que lo explicaba sigue viva (§Trabajo multi-agente 5
   de `CLAUDE.md`), no porque haya algo pendiente.
+
+### 4.1 La prueba de la firma, lista para pegar
+
+`scripts/verificar_firma_mercadopago.py` pasa los tres valores de una
+notificación real por **el mismo verificador que corre en producción**, no por
+una copia — que es justo el error que produjo el bug del `ts`.
+
+De dónde salen los tres valores: panel de MercadoPago → **Tus integraciones →
+Webhooks → el detalle de un envío**; o del log del contenedor si ya está
+recibiendo. El `data.id` es el del **query string** de la URL llamada, no el del
+body: la firma cubre ese.
+
+```bash
+set -a && . ./.env && set +a
+python -m scripts.verificar_firma_mercadopago \
+  --x-signature 'ts=1742505638683,v1=ced36ab6d33566bb1e16c125819b8d84...' \
+  --x-request-id 'b4f7a0f2-7f3a-4a5e-9e8c-1d2b3c4d5e6f' \
+  --data-id '123456789'
+```
+
+⚠️ Las comillas simples del `--x-signature` no son adorno: sin ellas la shell
+parte el valor y el `v1=` termina adentro del `ts`. El script detecta ese caso y
+lo dice.
+
+Si el payload lo capturaste hace más de 10 minutos, agregá **`--sin-ventana`**:
+la tolerancia de replay lo va a rechazar por viejo y eso no dice nada sobre si
+el HMAC calza, que es lo que estás probando.
+
+Cuando falla **no contesta `False`, diagnostica**: imprime el manifiesto que
+armó, el hash calculado contra el recibido, cuántos dígitos tiene el `ts` (10 =
+segundos, el bug viejo; 13 = milisegundos, lo correcto), su antigüedad, y qué
+versiones de firma trajo el header. Las seis rutas de salida —válida, `data.id`
+cambiado, `ts` en segundos, header cortado, versión `v2`, y un payload viejo con
+`--sin-ventana`— están probadas a mano el 2026-11-09.
+
+Cuando dé ✅ con una entrega real, **anotá la fecha en el §4**: ahí es donde
+este riesgo se cierra de verdad.
 
 ## 5. La guarda del canal mudo — escrita, probada y **apagada**
 
@@ -493,3 +539,14 @@ UPDATE telegram_tier_plans SET is_active = FALSE
 Recomiendo **A** mientras `ferre` no sea un producto: una fila consistente que
 dice "no se vende" es más barata que una a medio completar. Pero es un cambio de
 producto y no lo aplico.
+
+**Lo que sí hice, porque no decide nada: congelar el segundo candado en un
+test.** `test_un_plan_activo_sin_ids_de_cobro_no_se_ofrece_ni_con_el_tier_activo`
+(en `tests/test_onboarding_bot_payments.py`) reproduce la forma exacta de la
+fila 4 —plan activo, tier activo, cero ids de proveedor— y afirma que
+`fetch_active_plans` devuelve `[]`. Antes eso era una medición mía con un
+`SELECT` sobre producción, o sea un hecho con fecha; ahora es una regresión:
+verificado por mutación, sacarle a la query el requisito de id de proveedor pone
+el test en rojo. Re-medido el 2026-11-09 a las 16:40 UTC y la fila sigue igual
+—`is_active=false`, sin canal, sin ids, 0 membresías, 0 temas, 2
+`telegram_tier_categories`— así que la tabla de arriba está vigente.

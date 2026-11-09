@@ -485,6 +485,64 @@ def test_sin_request_id_la_firma_sigue_validando(monkeypatch):
     assert verifier.verify(headers, {"data.id": "123456"}, now=now) is True
 
 
+def test_una_version_de_firma_desconocida_avisa_fuerte(monkeypatch, caplog):
+    """El riesgo de `v1` cerrado: si MercadoPago migra, el log lo dice.
+
+    Antes esto era un comentario en el código. El modo de falla es cruel: el
+    secreto está bien, la firma está bien, y el webhook contesta **401 a todo**
+    porque no conoce la versión — sin una línea que lo explique. El SDK oficial
+    documenta el caso como "migraron de versión, actualizá", así que acá se
+    loguea a ERROR nombrando la versión que vino.
+    """
+    monkeypatch.setenv("MERCADOPAGO_WEBHOOK_SECRET", _SECRET)
+    verifier = mp_webhook_api.MercadoPagoWebhookVerifier()
+    now = time.time()
+    ts = str(int(now * 1000))
+    # Una firma perfectamente válida… pero anunciada como v2.
+    signature = _firmar(data_id="123456", request_id="req-1", ts=ts)
+    headers = {"x-signature": f"ts={ts},v2={signature}", "x-request-id": "req-1"}
+
+    with caplog.at_level("ERROR", logger="ofertascl.mercadopago_webhook"):
+        assert verifier.verify(headers, {"data.id": "123456"}, now=now) is False
+
+    assert "mercadopago_signature_version_no_soportada" in caplog.text
+    assert "versiones=v2" in caplog.text
+    assert "req-1" in caplog.text
+
+
+def test_una_firma_invalida_no_dispara_el_aviso_de_version(monkeypatch, caplog):
+    """El caso de control: una firma mala con `v1` es 401 SIN el aviso.
+
+    Sin esto, el test de arriba pasaría igual con un `logger.error` puesto en
+    todo rechazo — y entonces el aviso no distinguiría nada, que es justo lo
+    único que tiene que hacer.
+    """
+    monkeypatch.setenv("MERCADOPAGO_WEBHOOK_SECRET", _SECRET)
+    verifier = mp_webhook_api.MercadoPagoWebhookVerifier()
+    now = time.time()
+    ts = str(int(now * 1000))
+    headers = {"x-signature": f"ts={ts},v1={'0' * 64}", "x-request-id": "req-1"}
+
+    with caplog.at_level("ERROR", logger="ofertascl.mercadopago_webhook"):
+        assert verifier.verify(headers, {"data.id": "123456"}, now=now) is False
+
+    assert "version_no_soportada" not in caplog.text
+
+
+def test_v1_gana_cuando_el_header_trae_varias_versiones(monkeypatch):
+    """Convivencia durante una migración: si viene `v1` y algo más, usa `v1`."""
+    monkeypatch.setenv("MERCADOPAGO_WEBHOOK_SECRET", _SECRET)
+    verifier = mp_webhook_api.MercadoPagoWebhookVerifier()
+    now = time.time()
+    ts = str(int(now * 1000))
+    signature = _firmar(data_id="123456", request_id="req-1", ts=ts)
+    headers = {
+        "x-signature": f"ts={ts},v1={signature},v2=deadbeef",
+        "x-request-id": "req-1",
+    }
+    assert verifier.verify(headers, {"data.id": "123456"}, now=now) is True
+
+
 def test_la_clave_del_header_se_compara_en_minusculas(monkeypatch):
     monkeypatch.setenv("MERCADOPAGO_WEBHOOK_SECRET", _SECRET)
     verifier = mp_webhook_api.MercadoPagoWebhookVerifier()
