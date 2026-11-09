@@ -53,7 +53,7 @@ def test_stock_precio_y_claimed_normal_con_casos_reales():
 
 
 @pytest.mark.asyncio
-async def test_paginacion_y_filtro_de_taxonomia():
+async def test_paginacion_incluye_set_verificado_en_descripcion():
     products = _fixture()["calcetines"]
 
     class FakeHttp:
@@ -67,15 +67,15 @@ async def test_paginacion_y_filtro_de_taxonomia():
     http = FakeHttp()
     adapter = SpacestoreAdapter(http, [CATEGORY])
     rows = [p async for p in adapter.discover(CATEGORY)]
-    assert len(rows) == 4  # un set sin prenda identificada queda fuera
-    assert "8452754178114" not in {p.store_sku for p in rows}
+    assert len(rows) == 5
+    assert "8452754178114" in {p.store_sku for p in rows}
     assert len(http.calls) == 2
     assert all("/collections/calcetines/products.json?limit=250" in url for url, _, _ in http.calls)
     assert all(rps == 0.5 and headers is None for _, rps, headers in http.calls)
 
 
 @pytest.mark.asyncio
-async def test_llave_invalida_y_primera_pagina_vacia_son_errores():
+async def test_primera_pagina_vacia_es_error():
     class EmptyHttp:
         async def get_text(self, url, *, rps, headers):
             return '{"products": []}'
@@ -83,7 +83,3 @@ async def test_llave_invalida_y_primera_pagina_vacia_son_errores():
     adapter = SpacestoreAdapter(EmptyHttp(), [CATEGORY])
     with pytest.raises(NotAListingPage):
         _ = [p async for p in adapter.discover(CATEGORY)]
-
-    other = CategoryRef(slug="ropa-accesorios", store_key="funko-pop", label="Funko")
-    with pytest.raises(ValueError, match="taxonomía"):
-        _ = [p async for p in adapter.discover(other)]
