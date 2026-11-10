@@ -35,21 +35,40 @@
 -- **35 requests ≈ 70 segundos** a 0,5 rps. Contra los ~187 min que yo había
 -- calculado, y contra los 120 de `PASS_WINDOW`.
 --
---     tienda                    productos   requests   agotados   barcode
---     www.biopetshop.cl             2.324         24     52,3%       0,1%
---     www.todoparasumascota.cl        865          9     77,3%      89,6%
---     lamascota.cl                    105          2      0,0%      73,3%
---                                   -----       ----
---                                   3.294         35
+--     tienda                    productos  filas  requests  seg  GTIN usable
+--     www.biopetshop.cl             2.324   2.959       24   46,6        0,3%
+--     www.todoparasumascota.cl        865     865        9   16,6       51,8%
+--     lamascota.cl                    105     131        2    2,3       60,3%
+--                                   -----   -----     ----  ----
+--                                   3.294   3.955       35   65,5
+--
+-- Las **filas** son más que los productos porque las variantes se emiten aparte
+-- (§3). Los segundos son **reloj de pared de una corrida real de `discover()`**,
+-- no aritmética: **65,5 s para las tres**, que es **0,87%** de la pasada de hoy
+-- (~125 min con 815 corridas) y queda lejísimos de `PASS_WINDOW = 2 h`. Se midió
+-- con reloj porque Líder entró recortada justo por ese límite.
 --
 -- 1. 🟢 LO QUE ESTA FAMILIA APORTA Y NINGUNA OTRA: **GTIN**
 -- `PLAN_EXPANSION.md` §1 pregunta 7 dice que el GTIN "es lo único que
 -- desbloquearía el cross-store, que hoy da **cero mensajes**". Ninguna familia
 -- del repo lo trae en esta vertical: Shopify 0 de 9.773 variantes
 -- (Prat/Doite/Lippi) y 0 de 5.042 en las tres Shopify de mascotas; Woo, ningún
--- atributo de EAN. **Dos de estas tres lo traen**: `todoparasumascota` 775 de
--- 865 (89,6%, de los que 329 son EAN-13 con dígito verificador correcto) y
--- `lamascota` 77 de 105 (73,3%).
+-- atributo de EAN.
+--
+-- ⚠️ **Y hay que distinguir dos números, porque yo los confundí primero.** La
+-- cobertura **cruda** del campo es 89,6% en `todoparasumascota` y 73,3% en
+-- `lamascota`. El **GTIN usable**, después de que `normalize_gtin` descarte lo
+-- que no es GTIN y medido sobre las filas que la familia emite de verdad, es
+-- **51,8%** y **60,3%**. El primero es el que se reporta fácil; el segundo es el
+-- que sirve.
+--
+-- 🔎 **La brecha es un apóstrofo**: de los 775 barcodes de `todoparasumascota`,
+-- **324 (41,8%) no son solo dígitos** — vienen como `'742832770620`, con el
+-- prefijo que Excel agrega para no reformatear el número. Los otros descartes
+-- son 3 (largos 7, 11 y 15). **Limpiar ese apóstrofo subiría el GTIN usable de
+-- 51,8% a ~89% y es la mejora de mayor retorno que queda**, pero no se hace acá:
+-- tocar la identidad del producto es una decisión aparte y el orden es primero
+-- entrar los GTIN y después medir el cross-store.
 --
 -- ⚠️ **Pero es por tienda y no por plataforma**: `biopetshop` trae 2 de 2.324
 -- (0,1%). Y el campo viene sucio: largos 11, 12, 14 y 15, y al menos un barcode

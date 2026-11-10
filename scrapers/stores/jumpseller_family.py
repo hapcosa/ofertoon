@@ -25,14 +25,26 @@ Lo que trae y pocas familias del repo tienen juntas:
   filtra es que devuelve `false`: 1.216 de 2.324 en `biopetshop` y 669 de 865 en
   `todoparasumascota`. ⚠️ Ojo con la descripción de `list_products`, que dice
   "List **available** products": ese "available" es *publicado*, no *con stock*.
-- 🟢 **`barcode`, o sea GTIN** — 89,6% en `todoparasumascota` y 73,3% en
-  `lamascota`. Ninguna otra familia lo aporta en esta vertical (Shopify: 0 de
-  9.773 variantes; Woo: ningún atributo de EAN). **Pero es por tienda y no por
-  plataforma**: `biopetshop` trae 0,1%, así que hay que medirlo en cada una.
-  El campo va crudo a `normalize_gtin`, que descarta los largos que no son GTIN
-  —medidos: 11 y 15 dígitos aparecen— y el caso de la tienda que pone su propio
-  SKU ahí. La familia **expone el GTIN cuando está y no lo inventa cuando no**
-  (regla 6).
+- 🟢 **`barcode`, o sea GTIN** — y hay que distinguir dos números, porque yo
+  los confundí primero. **Cobertura cruda del campo**: 89,6% en
+  `todoparasumascota`, 73,3% en `lamascota`, 0,1% en `biopetshop`.
+  **GTIN usable después de `normalize_gtin`**, medido sobre las filas que la
+  familia emite de verdad: **51,8%**, **60,3%** y **0,3%**. Ninguna otra familia
+  del repo aporta nada en esta vertical (Shopify: 0 de 9.773 variantes; Woo:
+  ningún atributo de EAN), así que incluso el 51,8% es todo lo que hay.
+
+  ⚠️ **La brecha es un apóstrofo.** De los 775 barcodes de
+  `todoparasumascota`, **324 (41,8%) no son solo dígitos**: vienen como
+  `'742832770620`, con el prefijo que Excel pone para que no le reformatee el
+  número. `normalize_gtin` los descarta —correctamente, porque no puede saber
+  que es un artefacto— y ahí se van 37 puntos de cobertura. **Limpiarlo es la
+  mejora de mayor retorno que queda en esta familia y no la hice acá**: tocar la
+  identidad del producto es una decisión aparte y el orden es primero entrar los
+  GTIN y después medir el cross-store (regla 6: ante la duda no se agrupa).
+  Los otros descartes son 3 de 775: largos 7, 11 y 15.
+
+  **Pero es por tienda y no por plataforma**: `biopetshop` trae 10 GTIN usables
+  en 2.959 filas, así que hay que medirlo en cada una.
 
 UNA FILA POR VARIANTE CUANDO HAY VARIANTES, Y ESO SE MIDIÓ
 ----------------------------------------------------------
@@ -450,10 +462,13 @@ class TodoparasumascotaAdapter(_JumpsellerFamilyAdapter):
     **865 productos en 9 requests**, y la que más GTIN aporta de todo el repo en
     esta vertical.
 
-    - 🟢 **`barcode` en 775 de 865 (89,6%)**, de los cuales **329 son EAN-13
-      válidos** por dígito verificador. El resto son largos 14 (211), 12 (116),
-      15 (7) y 11 (6): `normalize_gtin` acepta 12, 13 y 14 y descarta 11 y 15,
-      así que el filtrado ya está resuelto y la familia no inventa nada.
+    - 🟢 **GTIN: 448 usables de 865 filas (51,8%)** — el mayor aporte de
+      identidad del repo en esta vertical. ⚠️ El campo crudo trae 775 (89,6%),
+      y la diferencia **no son largos raros sino un apóstrofo**: 324 de los 775
+      (41,8%) vienen como `'742832770620`, el prefijo de Excel.
+      `normalize_gtin` los descarta bien —no puede saber que es un artefacto— y
+      limpiarlo subiría la cobertura usable de 51,8% a ~89%. Los otros descartes
+      son 3: largos 7, 11 y 15.
     - **Stock real**: 669 agotados de 865 (**77,3%**) — la tasa más alta de las
       tres, y conviene saberlo antes de calcular volumen de ofertas.
     - **Cero variantes** en los 865: todas sus filas son por producto.
@@ -491,7 +506,8 @@ class LamascotaAdapter(_JumpsellerFamilyAdapter):
     La lección, y es la del repo: **el fixture pasaba en verde**. Lo que corrigió
     la conclusión fue correr el adaptador de verdad.
 
-    - **`barcode` en 77 de 105 (73,3%)**, 53 de ellos EAN-13 válidos.
+    - **GTIN: 79 usables de 131 filas (60,3%)**; el campo crudo trae 77 de 105
+      productos (73,3%) y las variantes aportan los suyos.
     - **23 productos con variantes** de 105.
     - **Orden estable**: cobertura 1,0000, mismo orden.
     - Precio máximo $109.990, sin centinelas. `compare_at_price` en 25,7%.
