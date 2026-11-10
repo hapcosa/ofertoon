@@ -527,13 +527,41 @@ miente, y el día que se complete a medias el error va a ser silencioso.
 UPDATE telegram_tier_plans SET is_active = FALSE
  WHERE tier_id = (SELECT id FROM telegram_tiers WHERE slug = 'ferre');
 
--- B) completarlo de verdad: canal + ids + precios + temas, y recién después
---    activar el tier. Todo lo que falta, en orden:
---      telegram_tiers.telegram_channel_id   (hoy NULL — sin esto no hay destino)
---      telegram_tier_plans.paypal_plan_id   y/o  mercadopago_plan_id + price_clp
---      telegram_topics del tier             (hoy 0 — sin esto cae al canal plano)
---      telegram_tiers.is_active             (último, cuando lo de arriba esté)
---      telegram_tiers.gate_enabled          (último de todos, regla 8)
+-- B) completarlo de verdad. El ORDEN importa: activar el tier antes de que haya
+--    con qué cobrar deja un tier visible sin forma de pagar, y prender el gate
+--    antes de todo lo demás expulsa gente (regla 8). Los cinco pasos, literales:
+
+-- B1. el destino. Sin esto `poster.load_active_tiers` ni lo mira.
+UPDATE telegram_tiers SET telegram_channel_id = <chat_id del canal ferre>
+ WHERE slug = 'ferre';
+
+-- B2. con qué cobrar: PayPal, MercadoPago, o los dos. Basta UNO para que el
+--     plan aparezca, pero tiene que estar completo (id + precio > 0).
+UPDATE telegram_tier_plans p
+   SET paypal_plan_id      = '<P-XXXXXXXX>',       -- de PayPal, opcional
+       mercadopago_plan_id = '<2c93808...>',       -- de §2.2, opcional
+       price_clp           = <entero CLP>          -- obligatorio si va MercadoPago
+  FROM telegram_tiers t
+ WHERE t.id = p.tier_id AND t.slug = 'ferre' AND p.period = 'monthly';
+
+-- B3. los temas del grupo-foro, si ferre va a ser un foro y no un canal plano.
+--     El message_thread_id lo lee el dueño del link de un mensaje del tema.
+INSERT INTO telegram_topics (tier_id, slug, name, message_thread_id, daily_quota)
+SELECT t.id, 'ferreteria', 'Ferretería', <thread>, 20
+  FROM telegram_tiers t WHERE t.slug = 'ferre'
+ON CONFLICT (tier_id, slug) DO UPDATE SET message_thread_id = EXCLUDED.message_thread_id;
+
+-- B4. recién ahora el tier se enciende. Verificá ANTES que esto devuelva ≥1 fila,
+--     o estarás ofreciendo un tier sin plan pagable (hoy devuelve 0):
+--       SELECT p.id FROM telegram_tier_plans p JOIN telegram_tiers t ON t.id=p.tier_id
+--        WHERE t.slug='ferre' AND p.is_active AND t.is_active
+--          AND ((p.paypal_plan_id <> '' AND p.price_usd > 0)
+--            OR (p.mercadopago_plan_id <> '' AND p.price_clp > 0));
+UPDATE telegram_tiers SET is_active = TRUE WHERE slug = 'ferre';
+
+-- B5. el gate último, y su default es apagado (regla 8). Un gate encendido
+--     contra un tier mal configurado expulsa gente y no se deshace con revert.
+UPDATE telegram_tiers SET gate_enabled = TRUE WHERE slug = 'ferre';
 ```
 
 Recomiendo **A** mientras `ferre` no sea un producto: una fila consistente que

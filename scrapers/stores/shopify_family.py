@@ -531,3 +531,57 @@ class LippiAdapter(_ShopifyFamilyAdapter):
     base_url = "https://www.lippioutdoor.com"
     emitir_por_producto = True
     dedupe_across_categories = True
+
+
+class PetvetAdapter(_ShopifyFamilyAdapter):
+    """PetVet. `store_key` = handle de colección; la única es **all**.
+
+    Segunda tienda de la vertical `mascotas`, investigada el 2026-11-09
+    (`INVESTIGACION_mascotas.md`). `robots.txt` solo prohíbe `sort_by` y no
+    declara `Crawl-delay`, así que rige el default de la familia.
+
+    🔴 **BROWSER_HEADERS da 403 — es el patrón de Lippi, no el de Prat.**
+    Verificado el 2026-11-09 aislando la variable, 4 intentos de cada juego
+    contra `/collections/all/products.json`:
+
+        DEFAULT_USER_AGENT   200, 200, 200, 200
+        BROWSER_USER_AGENT   200, 200, 200, 200
+        BROWSER_HEADERS      403, 403, 403, 403
+
+    O sea **el UA identificable con `(+ofertascl-bot)` pasa** y lo que bloquea es
+    el juego completo de headers de navegador. Por eso esta clase **no define
+    `_headers`**: hereda el `None` de la familia. **No copiar el `_headers` de
+    `PratAdapter` acá** — en Prat es al revés y copiarlo trae el 403.
+
+    **Una sola llave `all`, y cubre el catálogo entero**: `/collections/all`
+    devuelve los **2.390** productos, los mismos que el recorrido sin colección.
+    Sus 250+ colecciones cross-listan masivamente —`alimentos-perros` **declara
+    2.615**, más productos que el catálogo completo— así que cualquier conjunto
+    de handles sería solapado; `all` es disjunta consigo misma y no pierde nada,
+    porque todo va a la categoría interna `mascotas`.
+
+    Medido sobre el catálogo completo:
+
+    - **1,15 variantes por producto**, así que `emitir_por_producto` queda en el
+      default `False`: acá la variante es un formato real (el kilaje del saco de
+      alimento) con su precio y su stock, como en Prat y no como en Lippi.
+    - **Stock real**: 17,6% de variantes agotadas (485 de 2.759).
+    - **Orden estable**: dos recorridos de 1.000 productos, cobertura **1,000**.
+    - **Sin barcode**: 0 de 2.759 variantes, consistente con el resto de la
+      familia (0 de 9.773 en Prat/Doite/Lippi).
+    - **Sin centinelas**: máximo $140.680 sobre el catálogo completo. ⚠️ Esto la
+      distingue de las otras dos Shopify de la vertical, que **sí** los usan y
+      por debajo del techo global: `bpets.cl` marca $1.111.111 y `vetera.cl`
+      $9.999.999 — ver `INVESTIGACION_mascotas.md` §3.
+    - **Costo**: 10 requests por pasada (`limit=250`).
+
+    ⚠️ **`compare_at_price` es descuento declarado perpetuo**: 2.605 de 2.759
+    variantes (**94,4%**) tienen `compare_at > price`. No es el margen fijo de
+    10% de Prat ni el abanico de promociones de Lippi: es casi todo el catálogo
+    "en oferta" siempre. No cambia nada operativamente —el descuento se mide
+    contra la baseline propia, regla 1— pero significa que **el θ no se puede
+    fijar midiendo el `price_normal` de esta tienda**.
+    """
+
+    slug = "petvet"
+    base_url = "https://petvet.cl"

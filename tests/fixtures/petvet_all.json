@@ -1,0 +1,114 @@
+{
+ "products": [
+  {
+   "id": 7437742014625,
+   "title": "Acana Freshwater Fish Perro",
+   "handle": "acana-freshwater-fish-perro",
+   "vendor": "ACANA",
+   "product_type": "Perro Alimento Seco",
+   "images": [
+    {
+     "src": "https://cdn.shopify.com/s/files/1/0556/8898/6785/files/acana-freshwater-fish-perro-942053.png?v=1714140346"
+    }
+   ],
+   "variants": [
+    {
+     "id": 43111863189665,
+     "title": "11.4 KG",
+     "price": "74990",
+     "compare_at_price": "83990",
+     "available": true,
+     "sku": "F1B201032K11400",
+     "barcode": null
+    },
+    {
+     "id": 43156322058401,
+     "title": "5.9 KG",
+     "price": "43870",
+     "compare_at_price": null,
+     "available": false,
+     "sku": "F1B201032K05900",
+     "barcode": null
+    }
+   ]
+  },
+  {
+   "id": 8453628297377,
+   "title": "Add Calm 30 Cápsulas",
+   "handle": "add-calm-30-cap",
+   "vendor": "TRAPER",
+   "product_type": "Perro y Gato Farmacia Suplementos",
+   "images": [
+    {
+     "src": "https://cdn.shopify.com/s/files/1/0556/8898/6785/files/add-calm-30-cap.png?v=1773152288"
+    }
+   ],
+   "variants": [
+    {
+     "id": 45805725352097,
+     "title": "Default Title",
+     "price": "16990",
+     "compare_at_price": "19990",
+     "available": false,
+     "sku": "VEANAADD2052",
+     "barcode": null
+    }
+   ]
+  },
+  {
+   "id": 7730875007137,
+   "title": "60 Bolsas Higiénicas Hey!",
+   "handle": "hey-caja-4-rollos-x-15-bolsas-higienicas",
+   "vendor": "HEY!",
+   "product_type": "Perro y Gato Higiene y Belleza",
+   "images": [
+    {
+     "src": "https://cdn.shopify.com/s/files/1/0556/8898/6785/files/60-bolsas-higienicas-hey-839562.png?v=1714140347"
+    }
+   ],
+   "variants": [
+    {
+     "id": 43109930074273,
+     "title": "Default Title",
+     "price": "1490",
+     "compare_at_price": "1990",
+     "available": true,
+     "sku": "HEYBAG4",
+     "barcode": null
+    }
+   ]
+  },
+  {
+   "id": 7347375603873,
+   "title": "Acana Bountiful Catch Gato",
+   "handle": "acana-bountiful-catch-gato",
+   "vendor": "ACANA",
+   "product_type": "Gato Alimento Seco",
+   "images": [
+    {
+     "src": "https://cdn.shopify.com/s/files/1/0556/8898/6785/files/acana-bountiful-catch-gato-626827.png?v=1714140346"
+    }
+   ],
+   "variants": [
+    {
+     "id": 41857724350625,
+     "title": "4.5 KG",
+     "price": "46970",
+     "compare_at_price": "59990",
+     "available": true,
+     "sku": "F2B200632K04500",
+     "barcode": null
+    },
+    {
+     "id": 41857724317857,
+     "title": "1.8 KG",
+     "price": "22970",
+     "compare_at_price": "29990",
+     "available": true,
+     "sku": "F2B200633K01800",
+     "barcode": null
+    }
+   ]
+  }
+ ]
+}
