@@ -1,0 +1,569 @@
+{
+  "products": [
+    {
+      "id": 15560617820403,
+      "title": "Camisa Hombre Go to Shirt",
+      "handle": "camisa-hombre-go-to-shirt",
+      "body_html": "<p><span>Una Camisa de manga corta ligera y ultra cómoda, hecha con una tela de algodón orgánico/poliéster reciclado de fácil cuidado</span></p>\n<p>Calce</p>\n<ul>\n<li>Slim Fit</li>\n</ul>\n<p>Ajuste más entallado. Se pueden usar prendas técnicas slim sobre las capas base y las capas intermedias ligeras.</p>\n<p>Características</p>\n<ul>\n<li>Combinación de Telas Ligera y Respirable<br>\n</li>\n<li>Hecha de tejido liso ligero y respirable 60% algodón orgánico/40% poliéster reciclado para una comodidad de fácil cuidado</li>\n<li>El estilo simple con botones en la parte delantera combina con la mayoría de las ocasiones</li>\n<li>Bolsillo en el lado izquierdo del pecho para tus lentes de sol</li>\n<li>El dobladillo redondeado mantiene tu Camisa en su lugar</li>\n<li>Peso 159 g (5.6 oz)<br>\n</li>\n</ul>\n<p>Materiales</p>\n<ul>\n<li>Tejido liso de 60% algodón orgánico/40% poliéster reciclado de 3.2-oz (91-g)</li>\n</ul>",
+      "published_at": "2026-11-09T13:13:46-03:00",
+      "created_at": "2026-11-09T13:06:08-03:00",
+      "updated_at": "2026-11-10T14:45:18-03:00",
+      "vendor": "PATAGONIA",
+      "product_type": "Poleras y camisas",
+      "tags": [
+        "Camisas",
+        "Hombre",
+        "Poleras y primera capa",
+        "Sale",
+        "Vestuario"
+      ],
+      "variants": [
+        {
+          "id": 68856743690483,
+          "title": "Green / S",
+          "option1": "Green",
+          "option2": "S",
+          "option3": null,
+          "sku": "196924991415",
+          "requires_shipping": true,
+          "taxable": true,
+          "featured_image": {
+            "id": 51787777966323,
+            "product_id": 15560617820403,
+            "position": 1,
+            "created_at": "2026-11-10T14:16:44-03:00",
+            "updated_at": "2026-11-10T14:16:45-03:00",
+            "alt": null,
+            "width": 1800,
+            "height": 1800,
+            "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/A1_1800x1800_1282f9db-5e77-4d5d-9ff9-922491938b7c.webp?v=1794331005",
+            "variant_ids": [
+              68856743690483,
+              68856743723251,
+              68856743756019
+            ]
+          },
+          "available": true,
+          "price": "55200",
+          "grams": 250,
+          "compare_at_price": "59000",
+          "position": 1,
+          "product_id": 15560617820403,
+          "created_at": "2026-11-09T13:06:08-03:00",
+          "updated_at": "2026-11-10T14:45:18-03:00"
+        },
+        {
+          "id": 68856743723251,
+          "title": "Green / M",
+          "option1": "Green",
+          "option2": "M",
+          "option3": null,
+          "sku": "196924991422",
+          "requires_shipping": true,
+          "taxable": true,
+          "featured_image": {
+            "id": 51787777966323,
+            "product_id": 15560617820403,
+            "position": 1,
+            "created_at": "2026-11-10T14:16:44-03:00",
+            "updated_at": "2026-11-10T14:16:45-03:00",
+            "alt": null,
+            "width": 1800,
+            "height": 1800,
+            "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/A1_1800x1800_1282f9db-5e77-4d5d-9ff9-922491938b7c.webp?v=1794331005",
+            "variant_ids": [
+              68856743690483,
+              68856743723251,
+              68856743756019
+            ]
+          },
+          "available": true,
+          "price": "55200",
+          "grams": 250,
+          "compare_at_price": "59000",
+          "position": 2,
+          "product_id": 15560617820403,
+          "created_at": "2026-11-09T13:06:08-03:00",
+          "updated_at": "2026-11-10T14:45:18-03:00"
+        },
+        {
+          "id": 68856743756019,
+          "title": "Green / L",
+          "option1": "Green",
+          "option2": "L",
+          "option3": null,
+          "sku": "196924991439",
+          "requires_shipping": true,
+          "taxable": true,
+          "featured_image": {
+            "id": 51787777966323,
+            "product_id": 15560617820403,
+            "position": 1,
+            "created_at": "2026-11-10T14:16:44-03:00",
+            "updated_at": "2026-11-10T14:16:45-03:00",
+            "alt": null,
+            "width": 1800,
+            "height": 1800,
+            "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/A1_1800x1800_1282f9db-5e77-4d5d-9ff9-922491938b7c.webp?v=1794331005",
+            "variant_ids": [
+              68856743690483,
+              68856743723251,
+              68856743756019
+            ]
+          },
+          "available": true,
+          "price": "55200",
+          "grams": 250,
+          "compare_at_price": "59000",
+          "position": 3,
+          "product_id": 15560617820403,
+          "created_at": "2026-11-09T13:06:08-03:00",
+          "updated_at": "2026-11-10T14:45:18-03:00"
+        }
+      ],
+      "images": [
+        {
+          "id": 51787777966323,
+          "created_at": "2026-11-10T14:16:44-03:00",
+          "position": 1,
+          "updated_at": "2026-11-10T14:16:45-03:00",
+          "product_id": 15560617820403,
+          "variant_ids": [
+            68856743690483,
+            68856743723251,
+            68856743756019
+          ],
+          "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/A1_1800x1800_1282f9db-5e77-4d5d-9ff9-922491938b7c.webp?v=1794331005",
+          "width": 1800,
+          "height": 1800
+        },
+        {
+          "id": 51787777933555,
+          "created_at": "2026-11-10T14:16:44-03:00",
+          "position": 2,
+          "updated_at": "2026-11-10T14:16:45-03:00",
+          "product_id": 15560617820403,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/A2_1800x1800_e55a6a54-432b-4202-899e-e68f2dc17ef7.webp?v=1794331005",
+          "width": 1800,
+          "height": 1800
+        },
+        {
+          "id": 51787777900787,
+          "created_at": "2026-11-10T14:16:44-03:00",
+          "position": 3,
+          "updated_at": "2026-11-10T14:16:46-03:00",
+          "product_id": 15560617820403,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/A3_1800x1800_a32392ea-4b7f-42f9-9560-72cb850af91e.webp?v=1794331006",
+          "width": 1800,
+          "height": 1800
+        }
+      ],
+      "options": [
+        {
+          "name": "Color",
+          "position": 1,
+          "values": [
+            "Green"
+          ]
+        },
+        {
+          "name": "TALLA",
+          "position": 2,
+          "values": [
+            "S",
+            "M",
+            "L"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9680047276275,
+      "title": "Chaqueta Hombre PowSlayer",
+      "handle": "chaqueta-hombre-powslayer",
+      "body_html": "<div class=\"product__description quick-add-hidden rte\">\n<p>Si lo quieres todo en una sola chaqueta para la nieve, la PowSlayer Jacket te va a encantar. Combina una tela exterior de 3-capas GORE-TEX ePE Pro —un tejido ligero, respirable y empacable— con un diseño minimalista para ofrecer protección duradera cuando el tiempo se pone hostil en la montaña. Producto confeccionado en una fábrica que cuenta con certificación Fair Trade.</p>\n</div>\n<p>Caracteristricas:</p>\n<ul>\n<li>Tejido exterior de GORE-TEX ePE Pro de triple capa: ligero, transpirable y plegable para brindar máxima protección impermeable, transpirable y cortaviento</li>\n<li>La capucha fija y ajustable con paneles elásticos ocultos se puede colocar sobre un casco incluso cuando el cuello está totalmente cerrado. La visera laminada ayuda a mantener una buena visibilidad en condiciones climáticas adversas</li>\n<li>La Cierre frontal central y del bolsillo revestido es Vislon®, y las Cierres de ventilación son estancas, duraderas y fáciles de subir y bajar</li>\n<li>Las Cierres de ventilación en las sisas liberan rápidamente el calor; puños discretos que se ajustan por encima o por debajo de los guantes</li>\n<li>Faldón para nieve ajustable que se puede ceñir para un sellado hermético y dejar plano cuando no se usa</li>\n<li>Dos bolsillos en el pecho grandes con fuelle y Cierre para pieles de foca o productos voluminosos, uno de ellos con un compartimento seguro para guardar dispositivos; dos bolsillos calientamanos con cierre; un bolsillo con cierre en la parte superior del brazo; un bolsillo interior con cierre y un bolsillo interior de fácil acceso</li>\n<li>Reflector RECCO® integrado; producto confeccionado en una fábrica que cuenta con Certificación Fair Trade™<br>El reflector RECCO® oculto permite a los equipos de rescate localizarlo; producto confeccionado en una fábrica que cuenta con Certificación Fair Trade™, lo que significa que las personas que hicieron este producto recibieron una remuneración justa por su trabajo</li>\n<li>Peso 630 g</li>\n</ul>",
+      "published_at": "2026-07-28T16:05:41-04:00",
+      "created_at": "2026-07-23T12:34:46-04:00",
+      "updated_at": "2026-11-10T14:45:18-03:00",
+      "vendor": "PATAGONIA",
+      "product_type": "Chaquetas",
+      "tags": [
+        "Chaquetas",
+        "Hombre",
+        "Impermeable",
+        "impermeables",
+        "Sale"
+      ],
+      "variants": [
+        {
+          "id": 49954171388147,
+          "title": "Cascade Green / S",
+          "option1": "Cascade Green",
+          "option2": "S",
+          "option3": null,
+          "sku": "198077322665",
+          "requires_shipping": true,
+          "taxable": true,
+          "featured_image": {
+            "id": 47239359430899,
+            "product_id": 9680047276275,
+            "position": 2,
+            "created_at": "2026-07-23T12:40:04-04:00",
+            "updated_at": "2026-07-23T12:40:06-04:00",
+            "alt": null,
+            "width": 2000,
+            "height": 2000,
+            "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/30306_CASG_KT1.webp?v=1784824806",
+            "variant_ids": [
+              49954171388147,
+              49954171420915,
+              49954171453683,
+              49954182758643
+            ]
+          },
+          "available": true,
+          "price": "487200",
+          "grams": 500,
+          "compare_at_price": "609000",
+          "position": 1,
+          "product_id": 9680047276275,
+          "created_at": "2026-07-23T12:34:47-04:00",
+          "updated_at": "2026-11-10T14:45:18-03:00"
+        },
+        {
+          "id": 49954171420915,
+          "title": "Cascade Green / M",
+          "option1": "Cascade Green",
+          "option2": "M",
+          "option3": null,
+          "sku": "198077322672",
+          "requires_shipping": true,
+          "taxable": true,
+          "featured_image": {
+            "id": 47239359430899,
+            "product_id": 9680047276275,
+            "position": 2,
+            "created_at": "2026-07-23T12:40:04-04:00",
+            "updated_at": "2026-07-23T12:40:06-04:00",
+            "alt": null,
+            "width": 2000,
+            "height": 2000,
+            "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/30306_CASG_KT1.webp?v=1784824806",
+            "variant_ids": [
+              49954171388147,
+              49954171420915,
+              49954171453683,
+              49954182758643
+            ]
+          },
+          "available": true,
+          "price": "487200",
+          "grams": 500,
+          "compare_at_price": "609000",
+          "position": 2,
+          "product_id": 9680047276275,
+          "created_at": "2026-07-23T12:34:47-04:00",
+          "updated_at": "2026-11-10T14:45:18-03:00"
+        },
+        {
+          "id": 49954171453683,
+          "title": "Cascade Green / L",
+          "option1": "Cascade Green",
+          "option2": "L",
+          "option3": null,
+          "sku": "198077322689",
+          "requires_shipping": true,
+          "taxable": true,
+          "featured_image": {
+            "id": 47239359430899,
+            "product_id": 9680047276275,
+            "position": 2,
+            "created_at": "2026-07-23T12:40:04-04:00",
+            "updated_at": "2026-07-23T12:40:06-04:00",
+            "alt": null,
+            "width": 2000,
+            "height": 2000,
+            "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/30306_CASG_KT1.webp?v=1784824806",
+            "variant_ids": [
+              49954171388147,
+              49954171420915,
+              49954171453683,
+              49954182758643
+            ]
+          },
+          "available": false,
+          "price": "609000",
+          "grams": 500,
+          "compare_at_price": "609000",
+          "position": 3,
+          "product_id": 9680047276275,
+          "created_at": "2026-07-23T12:34:47-04:00",
+          "updated_at": "2026-11-10T14:45:18-03:00"
+        },
+        {
+          "id": 49954182758643,
+          "title": "Cascade Green / XL",
+          "option1": "Cascade Green",
+          "option2": "XL",
+          "option3": null,
+          "sku": "198077322696",
+          "requires_shipping": true,
+          "taxable": true,
+          "featured_image": {
+            "id": 47239359430899,
+            "product_id": 9680047276275,
+            "position": 2,
+            "created_at": "2026-07-23T12:40:04-04:00",
+            "updated_at": "2026-07-23T12:40:06-04:00",
+            "alt": null,
+            "width": 2000,
+            "height": 2000,
+            "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/30306_CASG_KT1.webp?v=1784824806",
+            "variant_ids": [
+              49954171388147,
+              49954171420915,
+              49954171453683,
+              49954182758643
+            ]
+          },
+          "available": true,
+          "price": "487200",
+          "grams": 500,
+          "compare_at_price": "609000",
+          "position": 4,
+          "product_id": 9680047276275,
+          "created_at": "2026-07-23T12:35:33-04:00",
+          "updated_at": "2026-11-10T14:45:18-03:00"
+        }
+      ],
+      "images": [
+        {
+          "id": 47239359070451,
+          "created_at": "2026-07-23T12:40:03-04:00",
+          "position": 1,
+          "updated_at": "2026-07-23T12:40:05-04:00",
+          "product_id": 9680047276275,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/30306_CASG.webp?v=1784824805",
+          "width": 493,
+          "height": 493
+        },
+        {
+          "id": 47239359430899,
+          "created_at": "2026-07-23T12:40:04-04:00",
+          "position": 2,
+          "updated_at": "2026-07-23T12:40:06-04:00",
+          "product_id": 9680047276275,
+          "variant_ids": [
+            49954171388147,
+            49954171420915,
+            49954171453683,
+            49954182758643
+          ],
+          "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/30306_CASG_KT1.webp?v=1784824806",
+          "width": 2000,
+          "height": 2000
+        }
+      ],
+      "options": [
+        {
+          "name": "Color",
+          "position": 1,
+          "values": [
+            "Cascade Green"
+          ]
+        },
+        {
+          "name": "Talla",
+          "position": 2,
+          "values": [
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9367388258547,
+      "title": "Pantalón Primera Capa Mujer Synth Light",
+      "handle": "pantalon-primera-capa-mujer-synth-light",
+      "body_html": "<p><span>Primera capa versátil, cómoda y respirable. Recomendada para condiciones exigentes en días invernales.</span></p>\n<p>Primera capa para mujer, versátil, cómoda y respirable. Recomendada para condiciones exigentes en días invernales. </p>\n<p>Su tela Knit_Tech™ mejora la ventilación y la termoregulación con propiedades antibacteriales gracias a su tratamiento de Polygine, el cual previene el crecimiento de hongos y bacterias garantizando un perfecto control del olor.</p>\n<ul>\n<li>Construida a partir de 90% Poliamida (Reciclada), 7% de Polipropileno y 3% de elastano.</li>\n<li>Uso recomendado para montaña, running y esquí de travesía.</li>\n<li>Resistente a los olores.</li>\n<li>Posee costuras planas que reducen el roce proporcionando mayor comodidad.</li>\n<li>Atractivo diseño ceñido a la piel.</li>\n<li>Peso según fabricante: 113 gr.</li>\n</ul>\n<p>Materiales    :</p>\n<ul>\n<li>90% de Poliamida reciclada, reduciendo así la dependencia del petróleo.</li>\n<li>7% de Polipropileno.</li>\n<li>3% de Elastano.</li>\n</ul>",
+      "published_at": "2026-01-30T14:09:00-03:00",
+      "created_at": "2026-01-26T17:45:02-03:00",
+      "updated_at": "2026-11-10T14:45:18-03:00",
+      "vendor": "LA SPORTIVA",
+      "product_type": "Pantalones",
+      "tags": [
+        "Mujer",
+        "Pantalones",
+        "Primera capa",
+        "Sale"
+      ],
+      "variants": [
+        {
+          "id": 48432983539955,
+          "title": "Storm Blue/Electric Blue / S",
+          "option1": "Storm Blue/Electric Blue",
+          "option2": "S",
+          "option3": null,
+          "sku": "8020647220014",
+          "requires_shipping": true,
+          "taxable": true,
+          "featured_image": {
+            "id": 45863826456819,
+            "product_id": 9367388258547,
+            "position": 1,
+            "created_at": "2026-01-26T17:45:44-03:00",
+            "updated_at": "2026-01-26T17:45:55-03:00",
+            "alt": null,
+            "width": 1000,
+            "height": 1000,
+            "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/m58_639638_2.jpg?v=1769460355",
+            "variant_ids": [
+              48432983539955,
+              48432983572723,
+              48432983605491
+            ]
+          },
+          "available": false,
+          "price": "44910",
+          "grams": 1000,
+          "compare_at_price": "49900",
+          "position": 1,
+          "product_id": 9367388258547,
+          "created_at": "2026-01-26T17:45:02-03:00",
+          "updated_at": "2026-11-10T14:45:18-03:00"
+        },
+        {
+          "id": 48432983572723,
+          "title": "Storm Blue/Electric Blue / M",
+          "option1": "Storm Blue/Electric Blue",
+          "option2": "M",
+          "option3": null,
+          "sku": "8020647220021",
+          "requires_shipping": true,
+          "taxable": true,
+          "featured_image": {
+            "id": 45863826456819,
+            "product_id": 9367388258547,
+            "position": 1,
+            "created_at": "2026-01-26T17:45:44-03:00",
+            "updated_at": "2026-01-26T17:45:55-03:00",
+            "alt": null,
+            "width": 1000,
+            "height": 1000,
+            "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/m58_639638_2.jpg?v=1769460355",
+            "variant_ids": [
+              48432983539955,
+              48432983572723,
+              48432983605491
+            ]
+          },
+          "available": false,
+          "price": "44910",
+          "grams": 1000,
+          "compare_at_price": "49900",
+          "position": 2,
+          "product_id": 9367388258547,
+          "created_at": "2026-01-26T17:45:02-03:00",
+          "updated_at": "2026-11-10T14:45:18-03:00"
+        },
+        {
+          "id": 48432983605491,
+          "title": "Storm Blue/Electric Blue / L",
+          "option1": "Storm Blue/Electric Blue",
+          "option2": "L",
+          "option3": null,
+          "sku": "8020647220038",
+          "requires_shipping": true,
+          "taxable": true,
+          "featured_image": {
+            "id": 45863826456819,
+            "product_id": 9367388258547,
+            "position": 1,
+            "created_at": "2026-01-26T17:45:44-03:00",
+            "updated_at": "2026-01-26T17:45:55-03:00",
+            "alt": null,
+            "width": 1000,
+            "height": 1000,
+            "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/m58_639638_2.jpg?v=1769460355",
+            "variant_ids": [
+              48432983539955,
+              48432983572723,
+              48432983605491
+            ]
+          },
+          "available": false,
+          "price": "44910",
+          "grams": 1000,
+          "compare_at_price": "49900",
+          "position": 3,
+          "product_id": 9367388258547,
+          "created_at": "2026-01-26T17:45:02-03:00",
+          "updated_at": "2026-11-10T14:45:18-03:00"
+        }
+      ],
+      "images": [
+        {
+          "id": 45863826456819,
+          "created_at": "2026-01-26T17:45:44-03:00",
+          "position": 1,
+          "updated_at": "2026-01-26T17:45:55-03:00",
+          "product_id": 9367388258547,
+          "variant_ids": [
+            48432983539955,
+            48432983572723,
+            48432983605491
+          ],
+          "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/m58_639638_2.jpg?v=1769460355",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "id": 45863826424051,
+          "created_at": "2026-01-26T17:45:44-03:00",
+          "position": 2,
+          "updated_at": "2026-01-26T17:45:55-03:00",
+          "product_id": 9367388258547,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/m58_639638_01.jpg?v=1769460355",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "id": 45863826391283,
+          "created_at": "2026-01-26T17:45:44-03:00",
+          "position": 3,
+          "updated_at": "2026-01-26T17:45:55-03:00",
+          "product_id": 9367388258547,
+          "variant_ids": [],
+          "src": "https://cdn.shopify.com/s/files/1/0601/7813/7331/files/m58_639638_02.jpg?v=1769460355",
+          "width": 1000,
+          "height": 1000
+        }
+      ],
+      "options": [
+        {
+          "name": "Color",
+          "position": 1,
+          "values": [
+            "Storm Blue/Electric Blue"
+          ]
+        },
+        {
+          "name": "Talla",
+          "position": 2,
+          "values": [
+            "S",
+            "M",
+            "L"
+          ]
+        }
+      ]
+    }
+  ]
+}

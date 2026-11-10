@@ -135,6 +135,8 @@ al canal con dos precios.
 
 **Casa Royal — actualización 2026-11-10:** investigación de las doce preguntas completa para `3/27` Almacenamiento: 176 productos, 101 con stock y 75 agotados en la medición, cuatro requests y 2,74 MB por pasada. Adaptador, fixture y migración 60 preparados en `feat/tiendas-bloqueadas`; publicación inicial apagada y despliegue pendiente. [Medición y límites](research/2026-11-10/casaroyal.md). Under Armour queda pendiente por HTTP 429 en la revalidación del 10-nov; Stanley 1913 necesita categoría y θ inicial no calibrado.
 
+**Volkanica y Under Armour — revalidación 2026-11-10:** con el UA real del proyecto ambas colecciones JSON respondieron 200 en dos barridos completos. Volkanica `vestuario` tiene 286 prendas y 2.349 variantes; se preparó la migración 61 a `deporte-vestuario`, una serie por variante y publicación apagada. Under Armour `calzado` tiene 552 productos, pero su ficha de compra respondió 429 y sigue en investigación. [Medición y doce preguntas](research/2026-11-10/volkanica_y_underarmour.md).
+
 ---
 
 ## 4. Necesitan más medición antes de decidir
