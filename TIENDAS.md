@@ -149,6 +149,7 @@ al canal con dos precios.
 | **imperial** | 🔴 `occ_family` (Oracle Commerce Cloud) | [Revalidación 6-nov](research/2026-11-06/IMPERIAL.md): 403 «Access Denied» en 6/6 intentos; el 5-nov hubo 11 precios en una respuesta y luego 520. Sin fuente estable |
 | **myshop**, **winpy**, **maconline**, **mercadodigital**, **bip**, **pchardware** | 🔴 nuevo | Plataforma sin determinar. Winpy declara `generator: Winpy.cl` (hecho en casa); su `Crawl-delay` real es **5, no 10** |
 | ~~**unimarc**~~ | ✅ **adaptador probado** — `scrapers.stores.unimarc` | Las doce preguntas contestadas el 2026-11-06 (`research/2026-11-06/INVESTIGACION_unimarc.md`). 8 llaves, 8.213 entradas, 169 requests/pasada. El canal de venta quedó fijado en `co_sc=39` (el precio **sí** dependía de él) y la condición del precio viaja hasta el copy (`price_condition`, migración 47 **sin aplicar**). Nace con `publish_enabled = FALSE`: ingesta desde el día uno, canal recién tras la aceptación del **2026-12-06**. Lo que sigue abierto: qué sucursal física es el canal 39 — el endpoint que lo traduce exige sesión |
+| **lider** | 🟢 conectado el 9-nov — `scrapers.stores.lider` | [Investigación y verificación](research/2026-11-09/lider.md): migración 57 aplicada, dos llaves de abarrotes y aseo, 999 EAN del sitemap. Dos pasadas `ok` dejaron 575 listings activos y 1.145 puntos al 10-nov. Publicación habilitada por decisión del dueño, sujeta a **10 días distintos y 10 observaciones** como mínimo; aceptación el **2026-12-09**. No usa `/search`, que su robots prohíbe. |
 | **pc-express** | 🟢 conectado el 6-nov; publicación pausada | [8 llaves públicas, 458/458 SKU y 458 puntos iniciales en producción](research/2026-11-06/PC_EXPRESS.md). Precio principal: transferencia. Falta control negativo de stock antes de publicar |
 | **latamairlines** | 🔴 nuevo | Pasa con `BROWSER_HEADERS`; su `sitemapindex` da timeout |
 
@@ -165,8 +166,9 @@ Detalle y razón medida en [`TIENDAS_PROHIBIDAS.md`](TIENDAS_PROHIBIDAS.md). Res
   con EAN) y **PC Express** (el host real es `tienda.pc-express.cl`, al que
   `www.pc-express.cl` redirige 301). Detalle y la letra chica de las promociones
   de multicompra y del Club Unimarc en `TIENDAS_PROHIBIDAS.md`.
-- 🟠 **Prohibido por su propio `robots.txt`**: **Doite** (`/collections/*`), **Lider**
-  (`/search*`), **Kayak** (`/flights/` y `/hotels/`).
+- 🟠 **Rutas prohibidas por su `robots.txt`**: **Doite** (`/collections/*`),
+  **Lider** (`/search*`, pero sus fichas `/ip/` sí están permitidas), **Kayak**
+  (`/flights/` y `/hotels/`).
 - 🔴 **Precio de un tercero que rota** (rompe la baseline por SKU): Kayak,
   **solotodo.cl**, MercadoLibre.
 - 🔴 **Tarifa inaccesible**: **JetSmart** (motor de reservas prohibido por su

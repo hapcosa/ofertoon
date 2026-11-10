@@ -55,10 +55,10 @@ completo, el que destrabó Tottus y Nike). Todas siguen igual que en
 
 ## 🟠 POLÍTICA — la tienda nos dice que no, por escrito
 
-| Tienda | Qué dice | Medición del 2026-11-04 |
+| Tienda | Qué dice | Medición y fecha |
 |---|---|---|
 | **Doite** (`doite.cl`) | `Disallow: /collections/*` en el bloque `User-agent: *` | **Es el hallazgo de hoy y contradice `PLAN_EXPANSION.md` §2.1**, que la daba por viable con "`/products.json` verificado". Verdad a medias: el endpoint funciona, pero es `/collections/{handle}/products.json` — exactamente lo que su robots prohíbe (línea 261, dentro del bloque `*` que va de la 16 a la 308). Su robots trae **287 `Disallow` en nuestro bloque**, incluidos 207 handles de colección nombrados uno por uno: es una política editada a mano ("Editado por Cheil Chile"), no un descuido. Y **la vía alternativa está cerrada por el servidor**: `/products.json` de raíz —que su robots **no** prohíbe— responde **403**. Dos razones independientes, cada una suficiente. |
-| **Lider** (`lider.cl`) | `Disallow: /search*` | home **200** (744 KB). Técnicamente funciona: `super.lider.cl/search?q=` devuelve 200 con precios en `__NEXT_DATA__`. Pero esa es la ruta que su robots prohíbe, y el repo ya decidió no apoyarse en el tecnicismo. Queda la vía limpia de sus cuatro sitemaps, al costo que `PLAN_TIENDAS.md` §Lider documenta: **tajada chica y elegida a mano**, no la tienda completa. |
+| **Lider** (`super.lider.cl`) | `Disallow: /search*` | Revalidado el **2026-11-09**: `/search` sigue descartada. El sitemap ofrece 104.986 fichas `/ip/` permitidas. La migración 57 conecta una tajada de **999 EAN** de abarrotes y aseo mediante esas fichas; ver [investigación](research/2026-11-09/lider.md). Esta fila prohíbe la ruta de búsqueda, no la tienda. |
 
 ⚠️ **Sparta no está en esta lista, y conviene decir por qué**: su `robots.txt`
 trae `Disallow: /*?`, `/*?*`, `/*&*`, `/*?limit=*` y

@@ -441,6 +441,15 @@ afuera. **Eso hay que resolverlo antes de prometer comparación entre cadenas.**
 
 ### Fase 5 — Lider, solo si hace falta
 
+**Actualización 2026-11-10:** Líder quedó conectado en producción con la
+migración 57: dos grupos de abarrotes y aseo (999 EAN, ~0,8 GB/pasada estimados)
+mediante sitemaps y fichas `/ip/`. Dos pasadas correctas dejaron 575 listings
+activos y 1.145 puntos. Por decisión del dueño, la publicación está habilitada
+pero el detector exige al menos 10 días distintos y 10 observaciones; la
+aceptación se mide a los 30 días.
+La investigación, el costo y el estado de ingesta están en
+[`research/2026-11-09/lider.md`](research/2026-11-09/lider.md).
+
 Sigue siendo costo por SKU (752 KB por ficha, 102.880 SKUs). Su valor único es el
 **100% de EAN en la URL**, que resolvería el cross-store de un golpe. Entra solo
 como tajada elegida a mano y con el presupuesto de red medido: ~3.500 SKUs por
