@@ -2,8 +2,8 @@
 
 Los listados /v/ permiten solo 48 productos por URL: ?page=2 y ?page=999
 repiten la primera página. El sitemap de productos sí enumera el catálogo,
-pero cada ficha pesa ~0,8 MB. La migración limita la ingesta a cinco grupos
-disjuntos de abarrotes y aseo; ampliar exige medir el presupuesto de red.
+pero cada ficha pesa ~0,8 MB. La migración activa dos grupos disjuntos de
+abarrotes y aseo; ampliar exige medir el presupuesto de red.
 """
 from __future__ import annotations
 

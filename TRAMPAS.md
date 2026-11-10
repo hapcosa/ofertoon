@@ -14,7 +14,7 @@ todas existen porque alguien ya probó el camino obvio.
 
 ## Índice
 
-**A.** Llegar al catálogo: robots, User-Agent y bloqueos — 9 trampas. Todo lo que hace que una tienda parezca inaccesible sin estarlo — y al revés.
+**A.** Llegar al catálogo: robots, User-Agent y bloqueos — 10 trampas. Todo lo que hace que una tienda parezca inaccesible sin estarlo — y al revés.
 **B.** Elegir las llaves: catálogo o vitrina, y solapamiento — 10 trampas. Una llave mal elegida construye 30 días de serie equivocada sin un solo error.
 **C.** Paginación y completitud — 11 trampas. Cómo se enumera un catálogo entero, y cuándo el canario exacto es sostenible.
 **D.** Precio, stock e identidad del producto — 18 trampas. Qué número se guarda como `price_effective`, y qué cosa es un listing.
@@ -59,6 +59,26 @@ Todo lo que hace que una tienda parezca inaccesible sin estarlo — y al revés.
   una paginación completa (5 págs, 241/241, cinco 200), no solo sobre requests
   sueltas. **Moraleja: los tres juegos se prueban aislando la variable, no se
   copia el del adaptador de al lado.**
+
+- **`Crawl-delay` no es el único presupuesto que una tienda declara, y hay dos
+  directivas que el proyecto no conoce.** Medido el 2026-11-10 en el bloque `*`
+  de `all-vet.cl`:
+
+      Crawl-delay: 60
+      Request-rate: 6/60m          ← seis requests por HORA
+      Request-rate: 3/60m 1200-0300  ← tres, fuera de la ventana
+      Visit-time: 0300-1200        ← solo se puede recorrer de 03:00 a 12:00
+
+  `Request-rate` y `Visit-time` **no las lee nada del sistema**: el
+  `RateLimiter` solo entiende rps. O sea una tienda puede declarar un
+  presupuesto que el adaptador no sabe honrar, y respetarlo o no es una decisión
+  que hoy no está en ningún lado. Con 6 requests/hora, un catálogo de 300
+  productos tarda **50 horas** — no entra en ninguna pasada, y el problema no es
+  el techo de página 1 sino el presupuesto.
+  **Al investigar, leer el bloque entero y no solo los `Disallow`.** Una sonda
+  que busca `crawl-delay` y disallows deja estas dos invisibles: pasó con el
+  documento de candidatos del 9-nov, que registró de `all-vet.cl` solo el
+  `Disallow: /*?`.
 
 - **Ferretek bloquea por User-Agent.** El Varnish que tiene adelante responde
   `403 Empty UA blocked` a cualquier cosa que no parezca un navegador —el
@@ -236,6 +256,35 @@ Una llave mal elegida construye 30 días de serie equivocada sin un solo error.
   **cero SKUs cruzados** entre sus tres categorías internas en dos mediciones
   (2026-11-04 y 2026-11-06; 1.208 SKUs únicos en la segunda). El dedupe queda
   dentro de cada categoría. Ver `research/2026-11-07/sparta.md`.
+
+- 🔴 **Separar una categoría nueva de una llave que ya ingesta NO mueve ni un
+  listing, y el backfill no se puede escribir como un `UPDATE`.** Dos cosas
+  distintas, las dos medidas el 2026-11-09 al separar `mascotas` de
+  `supermercado` (migración 58):
+  1. `db.upsert_listing` hace `category_id = COALESCE(listings.category_id,
+     EXCLUDED.category_id)` a propósito —si mandara la última pasada, un listing
+     rebotaría de categoría y con él su θ—. Así que re-apuntar la llave solo
+     afecta a los SKUs **nuevos**: los 1.497 que ya estaban siguen en la
+     categoría vieja para siempre. Y "nuevos" es poco: el régimen estable de las
+     cuatro cadenas de supermercado es de **23 a 90 listings nuevos por día en
+     todas sus llaves juntas**, o sea 1-5 de la categoría que se separa. Para
+     llenar un tema eso no es lento, es inviable.
+  2. El arreglo obvio —`UPDATE listings SET category_id … WHERE la llave es X`—
+     **no es expresable**: `store_key` existe en `store_categories` (la config) y
+     en `scrape_runs` (la corrida), **en ninguna tabla de items**. `listings` no
+     guarda qué llave lo encontró y `price_points` solo tiene `listing_id`. Por
+     URL tampoco: son slugs de producto, no rutas (de 30.799 listings de
+     supermercado, 46 tienen "mascota" en la URL, y
+     `alimen-cong-perro-cerdo-barf-200g` es alimento para perro y no está entre
+     ellos). Por nombre es fuzzy y la regla 6 lo deja afuera.
+     Lo único honesto es re-leer la llave de la fuente —una pasada devuelve sus
+     `store_sku`, y `(store_id, store_sku)` sí identifica un listing— y eso es un
+     script más una corrida del scraper, **no una migración**.
+  Y hay dos efectos laterales que conviene saber antes: re-apuntar una llave le
+  **resetea la historia al canario** (busca por `(store_id, category_id,
+  store_key)`, así que las primeras 3 corridas van solo contra el piso de 5
+  items) y **cambia el orden del dedupe** dentro de la pasada, porque
+  `load_store_targets` ordena por `category_slug`.
 
 
 ---
@@ -531,6 +580,41 @@ Qué número se guarda como `price_effective`, y qué cosa es un listing.
   antes de tocarlo, porque el arreglo (usar `productId` como identidad) **cambia
   la identidad de todos los listings VTEX ya ingeridos** y eso no se deshace.
   Afecta a Nike y a cualquier tienda que entre por esta familia.
+
+- 🔴 **`MAX_PLAUSIBLE_CLP` no atrapa los centinelas de todos los rubros: hay
+  verticales que los usan cien veces más chicos.** El techo de 100.000.000
+  existe por los $99.999.999.999 de Falabella. Medido el 2026-11-09 en la
+  vertical de mascotas y veterinarias, sobre el catálogo completo:
+
+      vetera.cl    $9.999.999   VETPLUS SAMYLIN MEDIUM BREED TABS, SMALL BREED
+      bpets.cl     $1.111.111   Synoquin ×4, Samylin ×3, PROMAX ×3, Coatex, Cystaid
+
+  Los dos **pasan el techo global limpios** y envenenarían la baseline de ese
+  SKU para siempre, que es exactamente lo que la regla 4 existe para evitar.
+  Dos señales de que no es una curiosidad de una tienda:
+  son **repdigits** (`9999999`, `1111111`) —el placeholder típico de "sin precio
+  de lista"— y son **los mismos productos en dos tiendas sin relación**, ambos de
+  VetPlus. O sea es cómo el rubro marca "pedilo por receta / consultá precio".
+  ⇒ Antes de conectar una tienda, **mirar el máximo observado sobre el catálogo
+  completo** (pregunta 10) y no confiar en que el techo global alcanza. Si la
+  tienda los usa, hace falta un techo por tienda o un filtro de repdigits.
+  `petvet.cl` y `dandipet.cl` entraron en la migración 59 justamente porque sus
+  máximos son $140.680 y $89.990.
+
+- **Una petshop cross-lista por tres ejes a la vez, y es peor que Sparta.**
+  Especie × tipo de producto × etapa de vida, todo sobre el mismo catálogo.
+  Medido el 2026-11-09 sobre ids reales: `dandipet.cl` declara **1.871**
+  productos en 60 categorías sobre **446** reales (**4,2×**), `lionpetshop.cl`
+  1.031 sobre 305 (3,4×), y en `petvet.cl` la colección `alimentos-perros`
+  **declara 2.615, más que el catálogo completo de 2.390**. Las contenciones son
+  totales: `Farmacia Perro` ⊂ `Farmacia`, `Etapa de vida` ⊂ `Perros`.
+  La salida que funcionó no fue elegir hojas disjuntas sino **usar la llave que
+  ES el catálogo entero** (`todos los productos` en Woo, `all` en Shopify): una
+  llave sola es trivialmente disjunta consigo misma. ⚠️ Eso vale **solo cuando
+  toda la tienda rutea a una misma categoría interna** —si no, se pierde el θ por
+  categoría, que es lo que hacía distinto al caso Sparta—. Y ojo con las llaves
+  que parecen catálogo y son **vitrina**: `BLACK FRIDAY` (139) y `SALE` (104) en
+  dandipet; Prat perdió 240 series cuando el comerciante reeditó una.
 
 ---
 
