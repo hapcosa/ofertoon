@@ -112,6 +112,35 @@ Tomá **máximo + 1** y escribilo en la primera línea del header, como hiciste 
 la 58 y la 59. Si este prompt dice un número y el barrido dice otro, **gana el
 barrido**.
 
+RE-MEDIDO POR LA COORDINADORA EL 2026-11-10 16:00 UTC — esto reemplaza los
+números de arriba donde difiera
+  * ✅ **El 405 del MCP es real en las tres**, pero **dos necesitan `www.`**:
+    `biopetshop.cl/api/mcp` y `todoparasumascota.cl/api/mcp` contestan **301** y
+    recién el `www.` da 405. Sin seguir el redirect se lee como "no existe" —
+    usá `-L` o el host con `www.`.
+  * ✅ **Tu permiso para sondearlo está confirmado.** Volqué el `robots.txt`
+    completo de `lamascota.cl`: los `Disallow` de `/api/` son **`/api/analytics/`,
+    `/api/cart` y `/api/cart/`** — **`/api/mcp` no está prohibido**.
+  * ✅ **Y confirmo la corrección del `Crawl-delay`**: el bloque `User-agent: *`
+    **no declara ninguno**. El 60 está bajo `SemrushBot`, hay un bloque de 10
+    compartido por doce bots y uno de 5 para `PetalBot`.
+  * ⚠️ **El número de migración libre es el 61, no el 60.** El otro agente ya
+    escribió `60_casaroyal_almacenamiento.sql` (en `ofertoon-bloqueadas`, sin
+    commitear). Barré los ocho árboles: máximo global **60**. Igual **barré vos
+    de nuevo justo antes de escribir** — gana el barrido, no este prompt.
+  * ⚠️ **Tus números de escala para contar centinelas cambiaron**: son **38
+    tiendas**, **815 llaves activas** y **156.195 listings activos** (el prompt
+    decía 151.546). Y la cuenta de migraciones aplicadas es **56 filas**, no 57:
+    el archivo más alto es el `57_` y la 49 nunca existió.
+  * 🟢 **Tu 58 y tu 59 ya están integradas en `main`** (merge b1c9c04) y
+    **pendientes de aplicar**. Verifiqué que `shopify_family:PetvetAdapter` y
+    `woo_family:DandipetAdapter` **resuelven** desde `main`, con caso de control.
+    No las toques ni las renumeres.
+  * 🔴 **Para contar los centinelas, trabajá sobre tu propia base de test o leé
+    producción en SOLO LECTURA.** Y ojo con un detalle que te va a morder: la
+    lista de `reject_reason` de la regla 7 del CLAUDE.md está **vencida** — la
+    base tiene además `refurbished` (1.763 en 12 h) y `server_hw` (27).
+
 QUÉ NO TOCAR
   * Las Jumpseller de **artesanos** (`mgmimportaciones`, `maderagarage`,
     `arte-insumos`) → del otro agente. ⚠️ Pero el MCP es de la **plataforma**, no
