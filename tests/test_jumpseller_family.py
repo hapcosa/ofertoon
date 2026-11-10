@@ -1,0 +1,270 @@
+"""Contract test de `jumpseller_family` contra un payload real del MCP.
+
+El fixture `jumpseller_mcp.json` son **7 de 100** productos de respuestas reales
+de `tools/call` → `list_products` del **2026-11-10**, podadas a los campos que el
+parser lee y a 3 variantes por producto. Vienen de dos tiendas a propósito,
+porque **ningún payload de una sola las tenía todas**:
+
+- `www.biopetshop.cl` (págs. 1-3 y 12) aporta los **agotados** —sus primeras tres
+  páginas no tienen ni uno, los agotados viven desde la pág. 12— y las
+  **variantes con precio distinto**.
+- `www.todoparasumascota.cl` (pág. 1) aporta los **barcode**, porque biopetshop
+  trae 2 en 2.324 (0,1%).
+
+Los casos que cubre, y por qué cada uno:
+
+1. agotado sin variantes → la guarda de stock (§Pasos 1.4: el camino feliz no la
+   ejercita)
+2. agotado **con** variante → que el stock se lea de la variante y no del padre
+3. variantes con **precio distinto** del producto → la razón por la que esta
+   familia emite por variante
+4. `compare_at_price` por encima del precio → `price_normal`
+5. barcode **EAN-13 válido** → el GTIN que esta familia aporta y ninguna otra
+6. barcode **sucio de verdad**: empieza con apóstrofo (`'742832770620`), tal
+   como lo publica la tienda → que `normalize_gtin` lo descarte en vez de
+   inventar una identidad
+7. barcode de 12 dígitos (`52742462806`) → que el largo 12 **sí** se acepte,
+   porque `normalize_gtin` admite 12, 13 y 14
+
+⚠️ El caso 5 se eligió mal la primera vez y **el test lo atrapó**: filtré por
+`len(barcode) == 13` y me quedé con `'742832770620`, que son 12 dígitos **más el
+apóstrofo**. O sea elegí el sucio creyendo que era el limpio. El EAN-13 válido
+de verdad (`8022967049030`) se agregó después.
+
+Evidencia de las doce preguntas en `research/2026-11-10/MCP_JUMPSELLER.md`.
+"""
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+
+from scrapers.base import CategoryRef
+from scrapers.stores.jumpseller_family import (
+    PAGE_SIZE,
+    BiopetshopAdapter,
+    LamascotaAdapter,
+    MCPError,
+    TodoparasumascotaAdapter,
+    _desempaquetar,
+    parse_listing,
+    parse_price,
+)
+
+FIXTURE = Path(__file__).parent / "fixtures" / "jumpseller_mcp.json"
+CAT = CategoryRef(slug="mascotas", store_key="all", label="todo el catálogo")
+NOW = datetime(2026, 11, 10, 12, 0, tzinfo=timezone.utc)
+
+
+@pytest.fixture(scope="module")
+def payload():
+    return json.loads(FIXTURE.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def productos(payload):
+    return parse_listing(
+        payload, store_slug="biopetshop", category=CAT, scraped_at=NOW
+    )
+
+
+# -----------------------------------------------------------------------------
+# El precio
+# -----------------------------------------------------------------------------
+
+
+def test_el_precio_llega_entero_en_clp(productos):
+    """Regla 3: nunca float para dinero. El MCP manda `19990.0`."""
+    assert productos
+    for p in productos:
+        assert isinstance(p.price_effective, Decimal)
+        assert p.price_effective == p.price_effective.to_integral_value()
+        assert p.price_effective > 0
+
+
+def test_un_precio_no_entero_se_descarta_no_se_redondea():
+    """Medido: 3.294 de 3.294 precios son enteros, así que esta rama no debería
+    activarse nunca. Está afirmada porque si se activa es que la plataforma
+    cambió, y redondear inventaría un precio que la tienda no publica."""
+    assert parse_price(19990.0) == Decimal(19990)
+    assert parse_price(19990.5) is None
+    assert parse_price(0) is None
+    assert parse_price(-100) is None
+    assert parse_price(None) is None
+    assert parse_price("no-es-un-precio") is None
+
+
+def test_el_antes_solo_cuenta_si_esta_por_encima(productos):
+    con_antes = [p for p in productos if p.price_normal is not None]
+    assert con_antes, "el fixture perdió el caso de compare_at_price"
+    for p in con_antes:
+        assert p.price_normal > p.price_effective
+
+
+# -----------------------------------------------------------------------------
+# El stock: la guarda que el camino feliz no ejercita
+# -----------------------------------------------------------------------------
+
+
+def test_el_stock_discrimina(productos):
+    """52,3% de `biopetshop` está agotado; el fixture trae los dos lados."""
+    agotados = [p for p in productos if not p.in_stock]
+    vivos = [p for p in productos if p.in_stock]
+    assert agotados, "sin agotados el fixture no prueba la guarda de stock"
+    assert vivos, "y sin vivos no hay caso de control"
+
+
+def test_el_stock_de_una_variante_no_lo_hereda_del_padre(payload):
+    """El caso 2 del fixture: producto agotado CON variante.
+
+    Si el parser leyera `stock_available` del producto para las filas de
+    variante, una variante disponible de un padre agotado quedaría marcada mal
+    —o al revés— y el detector publicaría algo que no se puede comprar.
+    """
+    crudos = [i["product"] for i in payload]
+    padre = next(
+        p for p in crudos if p.get("stock_available") is False and p.get("variants")
+    )
+    esperado = bool(padre["variants"][0].get("stock_available"))
+    filas = parse_listing(
+        [{"product": padre}], store_slug="biopetshop", category=CAT, scraped_at=NOW
+    )
+    assert filas, "el producto con variantes no produjo filas"
+    assert filas[0].in_stock == esperado
+
+
+# -----------------------------------------------------------------------------
+# La granularidad: una fila por variante cuando hay variantes
+# -----------------------------------------------------------------------------
+
+
+def test_emite_una_fila_por_variante_y_el_sku_lleva_prefijo(payload):
+    """De 1.248 variantes de biopetshop, 378 (30,3%) tienen precio distinto.
+
+    El prefijo `v` separa las dos secuencias de GID de Jumpseller
+    (`Product/…` y `ProductVariant/…`), que podrían coincidir numéricamente y
+    hacer que dos listings se peleen la misma serie.
+    """
+    crudos = [i["product"] for i in payload]
+    con_var = next(p for p in crudos if len(p.get("variants") or []) >= 2)
+    filas = parse_listing(
+        [{"product": con_var}], store_slug="biopetshop", category=CAT, scraped_at=NOW
+    )
+    assert len(filas) == len(con_var["variants"])
+    assert all("v" in f.store_sku for f in filas)
+    assert len({f.store_sku for f in filas}) == len(filas), "store_sku duplicado"
+
+
+def test_un_producto_sin_variantes_emite_una_fila_con_el_id_pelado(payload):
+    crudos = [i["product"] for i in payload]
+    simple = next(p for p in crudos if not p.get("variants"))
+    filas = parse_listing(
+        [{"product": simple}], store_slug="biopetshop", category=CAT, scraped_at=NOW
+    )
+    assert len(filas) == 1
+    assert filas[0].store_sku.isdigit(), "sin variantes el sku es el id del producto"
+
+
+# -----------------------------------------------------------------------------
+# El GTIN, que es lo que esta familia aporta y ninguna otra en esta vertical
+# -----------------------------------------------------------------------------
+
+
+def test_expone_el_gtin_valido(productos):
+    """`todoparasumascota` trae barcode en el 89,6%. Acá va el EAN-13 válido."""
+    con_gtin = [p for p in productos if p.gtin]
+    assert con_gtin, "el fixture perdió el caso del barcode válido"
+    assert all(g.gtin.isdigit() for g in con_gtin)
+    assert all(len(g.gtin) in (12, 13, 14) for g in con_gtin)
+
+
+def test_el_barcode_sucio_se_descarta_en_vez_de_inventar_identidad(payload):
+    """El caso real: la tienda publica `'742832770620`, con apóstrofo.
+
+    Regla 6: ante la duda no se agrupa. Un GTIN faltante degrada el copy; uno
+    equivocado **publica el producto que no es** y puede fusionar dos productos
+    distintos de dos tiendas.
+    """
+    crudos = [i["product"] for i in payload]
+    sucio = next(
+        (p for p in crudos if (p.get("barcode") or "").strip()
+         and not (p.get("barcode") or "").strip().isdigit()),
+        None,
+    )
+    assert sucio is not None, "el fixture perdió el barcode con apóstrofo"
+    filas = parse_listing(
+        [{"product": sucio}], store_slug="x", category=CAT, scraped_at=NOW
+    )
+    assert filas[0].gtin is None
+
+
+# -----------------------------------------------------------------------------
+# El transporte JSON-RPC
+# -----------------------------------------------------------------------------
+
+
+def test_desempaqueta_json_plano_y_sse():
+    """El Streamable HTTP puede contestar de las dos formas, y se vieron las dos."""
+    plano = '{"jsonrpc":"2.0","id":1,"result":{"ok":true}}'
+    assert _desempaquetar(plano)["result"] == {"ok": True}
+    sse = 'event: message\ndata: {"jsonrpc":"2.0","id":1,"result":{"ok":true}}\n\n'
+    assert _desempaquetar(sse)["result"] == {"ok": True}
+
+
+def test_un_error_jsonrpc_no_se_confunde_con_catalogo_vacio():
+    """El falso verde que importa: un `error` tragado como "cero productos"
+    dejaría la llave en `ok` con cero items, y el canario no lo ve."""
+    with pytest.raises(MCPError):
+        _desempaquetar('{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"x"}}')
+    with pytest.raises(MCPError):
+        _desempaquetar("<html>503</html>")
+
+
+def test_parse_listing_tolera_las_dos_envolturas():
+    """Se vieron las dos en vivo: lista de `{"product":…}` y lista pelada."""
+    crudo = {
+        "id": "gid://jumpseller/Product/123", "name": "X", "price": 1000.0,
+        "url": "https://x.cl/p", "stock_available": True, "variants": [],
+    }
+    a = parse_listing([{"product": crudo}], store_slug="x", category=CAT, scraped_at=NOW)
+    b = parse_listing([crudo], store_slug="x", category=CAT, scraped_at=NOW)
+    c = parse_listing({"products": [crudo]}, store_slug="x", category=CAT, scraped_at=NOW)
+    assert len(a) == len(b) == len(c) == 1
+    assert a[0].store_sku == b[0].store_sku == c[0].store_sku == "123"
+
+
+def test_descarta_lo_que_no_tiene_identidad_o_precio():
+    """Sin id, sin nombre, sin url o sin precio no hay serie que seguir."""
+    base = {"id": "gid://jumpseller/Product/1", "name": "X", "price": 1000.0,
+            "url": "https://x.cl/p", "stock_available": True}
+    for falta in ("id", "name", "price", "url"):
+        roto = dict(base); roto.pop(falta)
+        assert parse_listing([roto], store_slug="x", category=CAT, scraped_at=NOW) == []
+    # control: con los cuatro, sí entra
+    assert len(parse_listing([base], store_slug="x", category=CAT, scraped_at=NOW)) == 1
+
+
+# -----------------------------------------------------------------------------
+# Las subclases
+# -----------------------------------------------------------------------------
+
+
+def test_las_tres_subclases_declaran_host_final_con_www():
+    """Dos de los tres hosts contestan 301 sin `www.` y un 301 en POST puede
+    degradarse a GET según el cliente. El `base_url` lleva el host final."""
+    assert BiopetshopAdapter.base_url == "https://www.biopetshop.cl"
+    assert TodoparasumascotaAdapter.base_url == "https://www.todoparasumascota.cl"
+    assert LamascotaAdapter.base_url == "https://lamascota.cl"
+    for cls in (BiopetshopAdapter, TodoparasumascotaAdapter, LamascotaAdapter):
+        assert cls.slug
+        assert cls.rate_limit_rps == 0.5
+        assert cls(None, ()).\
+            _endpoint == f"{cls.base_url}/api/mcp"
+
+
+def test_el_tope_de_pagina_es_el_que_declara_el_schema():
+    """`list_products` declara `limit` máx 100 en su propio inputSchema."""
+    assert PAGE_SIZE == 100

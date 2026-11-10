@@ -1,0 +1,97 @@
+[
+ {
+  "product": {
+   "id": "gid://jumpseller/Product/18211142",
+   "name": "Bravecto Perro 1 Comprimido",
+   "sku": null,
+   "barcode": null,
+   "brand": "BRAVECTO",
+   "price": 25990.0,
+   "compare_at_price": null,
+   "stock_available": true,
+   "url": "https://www.biopetshop.cl/bravecto-perro-1-comprimido",
+   "permalink": "bravecto-perro-1-comprimido",
+   "images": [],
+   "variants": [
+    {
+     "id": "gid://jumpseller/ProductVariant/90746268",
+     "price": 25990.0,
+     "compare_at_price": null,
+     "sku": "67397732081431",
+     "barcode": "",
+     "stock_available": true,
+     "image": "https://images.jumpseller.com/store/bio-pet-shop-tienda-de-mascotas/18211142/Bravecto2a4.5k.jpg?1779333314"
+    },
+    {
+     "id": "gid://jumpseller/ProductVariant/90746269",
+     "price": 26990.0,
+     "compare_at_price": null,
+     "sku": "67397728437128",
+     "barcode": "",
+     "stock_available": true,
+     "image": "https://images.jumpseller.com/store/bio-pet-shop-tienda-de-mascotas/18211142/BRAVECTO_DOG_4_5-10KG.png?1779333314"
+    },
+    {
+     "id": "gid://jumpseller/ProductVariant/90746270",
+     "price": 29990.0,
+     "compare_at_price": null,
+     "sku": "67397724659513",
+     "barcode": "",
+     "stock_available": false,
+     "image": "https://images.jumpseller.com/store/bio-pet-shop-tienda-de-mascotas/18211142/IMG_7586.jpeg?1779333314"
+    }
+   ]
+  }
+ },
+ {
+  "product": {
+   "id": "gid://jumpseller/Product/18211087",
+   "name": "Monge Puppy GastroIntestinal  1.5K",
+   "sku": "67708434200060",
+   "barcode": null,
+   "brand": "Monge",
+   "price": 19990.0,
+   "compare_at_price": null,
+   "stock_available": true,
+   "url": "https://www.biopetshop.cl/monge-puppy-gastrointestinal-15k",
+   "permalink": "monge-puppy-gastrointestinal-15k",
+   "images": [],
+   "variants": []
+  }
+ },
+ {
+  "product": {
+   "id": "gid://jumpseller/Product/18211358",
+   "name": "Pro Plan Gatitos hasta 12 Meses",
+   "sku": null,
+   "barcode": null,
+   "brand": "PRO PLAN",
+   "price": 28990.0,
+   "compare_at_price": "29990.0",
+   "stock_available": true,
+   "url": "https://www.biopetshop.cl/proplan-gatitos-hasta-12-meses",
+   "permalink": "proplan-gatitos-hasta-12-meses",
+   "images": [],
+   "variants": [
+    {
+     "id": "gid://jumpseller/ProductVariant/90746474",
+     "price": 53990.0,
+     "compare_at_price": null,
+     "sku": "66301999857335",
+     "barcode": "",
+     "stock_available": true,
+     "image": null
+    },
+    {
+     "id": "gid://jumpseller/ProductVariant/90746475",
+     "price": 28990.0,
+     "compare_at_price": 29990.0,
+     "sku": "66301998948940",
+     "barcode": "",
+     "stock_available": true,
+     "image": null
+    }
+   ]
+  }
+ }
+]
