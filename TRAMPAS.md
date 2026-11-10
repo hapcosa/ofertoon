@@ -14,7 +14,7 @@ todas existen porque alguien ya probó el camino obvio.
 
 ## Índice
 
-**A.** Llegar al catálogo: robots, User-Agent y bloqueos — 9 trampas. Todo lo que hace que una tienda parezca inaccesible sin estarlo — y al revés.
+**A.** Llegar al catálogo: robots, User-Agent y bloqueos — 10 trampas. Todo lo que hace que una tienda parezca inaccesible sin estarlo — y al revés.
 **B.** Elegir las llaves: catálogo o vitrina, y solapamiento — 10 trampas. Una llave mal elegida construye 30 días de serie equivocada sin un solo error.
 **C.** Paginación y completitud — 11 trampas. Cómo se enumera un catálogo entero, y cuándo el canario exacto es sostenible.
 **D.** Precio, stock e identidad del producto — 18 trampas. Qué número se guarda como `price_effective`, y qué cosa es un listing.
@@ -59,6 +59,26 @@ Todo lo que hace que una tienda parezca inaccesible sin estarlo — y al revés.
   una paginación completa (5 págs, 241/241, cinco 200), no solo sobre requests
   sueltas. **Moraleja: los tres juegos se prueban aislando la variable, no se
   copia el del adaptador de al lado.**
+
+- **`Crawl-delay` no es el único presupuesto que una tienda declara, y hay dos
+  directivas que el proyecto no conoce.** Medido el 2026-11-10 en el bloque `*`
+  de `all-vet.cl`:
+
+      Crawl-delay: 60
+      Request-rate: 6/60m          ← seis requests por HORA
+      Request-rate: 3/60m 1200-0300  ← tres, fuera de la ventana
+      Visit-time: 0300-1200        ← solo se puede recorrer de 03:00 a 12:00
+
+  `Request-rate` y `Visit-time` **no las lee nada del sistema**: el
+  `RateLimiter` solo entiende rps. O sea una tienda puede declarar un
+  presupuesto que el adaptador no sabe honrar, y respetarlo o no es una decisión
+  que hoy no está en ningún lado. Con 6 requests/hora, un catálogo de 300
+  productos tarda **50 horas** — no entra en ninguna pasada, y el problema no es
+  el techo de página 1 sino el presupuesto.
+  **Al investigar, leer el bloque entero y no solo los `Disallow`.** Una sonda
+  que busca `crawl-delay` y disallows deja estas dos invisibles: pasó con el
+  documento de candidatos del 9-nov, que registró de `all-vet.cl` solo el
+  `Disallow: /*?`.
 
 - **Ferretek bloquea por User-Agent.** El Varnish que tiene adelante responde
   `403 Empty UA blocked` a cualquier cosa que no parezca un navegador —el
