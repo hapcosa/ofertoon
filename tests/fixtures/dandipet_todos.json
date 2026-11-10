@@ -1,0 +1,220 @@
+[
+ {
+  "id": 22108,
+  "name": "Arena Aglutinante Michi Love Extra-Lavanda 20 kg",
+  "sku": "MICHI&#8211;LOVE20",
+  "permalink": "https://dandipet.cl/producto/arena-aglutinante-michi-love-extra-lavanda-20-kilos/",
+  "is_in_stock": false,
+  "prices": {
+   "price": "13900",
+   "regular_price": "13900",
+   "sale_price": "13900",
+   "price_range": null,
+   "currency_code": "CLP",
+   "currency_symbol": "$",
+   "currency_minor_unit": 0,
+   "currency_decimal_separator": ",",
+   "currency_thousand_separator": ".",
+   "currency_prefix": "$",
+   "currency_suffix": ""
+  },
+  "categories": [
+   {
+    "id": 203,
+    "name": "ARENAS"
+   },
+   {
+    "id": 177,
+    "name": "GATO"
+   }
+  ],
+  "attributes": [],
+  "images": [
+   {
+    "src": "https://dandipet.cl/wp-content/uploads/2026/10/miZXmYGncXDIWmWE.jpg"
+   }
+  ]
+ },
+ {
+  "id": 22096,
+  "name": "Arena Turbo Clean Aglutinante 10kg",
+  "sku": "TURBO10KG",
+  "permalink": "https://dandipet.cl/producto/arena-turbo-clean-aglutinante-10kg/",
+  "is_in_stock": false,
+  "prices": {
+   "price": "8000",
+   "regular_price": "8000",
+   "sale_price": "8000",
+   "price_range": null,
+   "currency_code": "CLP",
+   "currency_symbol": "$",
+   "currency_minor_unit": 0,
+   "currency_decimal_separator": ",",
+   "currency_thousand_separator": ".",
+   "currency_prefix": "$",
+   "currency_suffix": ""
+  },
+  "categories": [
+   {
+    "id": 203,
+    "name": "ARENAS"
+   },
+   {
+    "id": 177,
+    "name": "GATO"
+   }
+  ],
+  "attributes": [],
+  "images": [
+   {
+    "src": "https://dandipet.cl/wp-content/uploads/2026/10/DzRfWDmTgPqYYQVt.jpg"
+   }
+  ]
+ },
+ {
+  "id": 26219,
+  "name": "Traje Navideño Verde Grinch hembra y macho",
+  "sku": "verde",
+  "permalink": "https://dandipet.cl/producto/traje-navideno-verde-hembra-y-macho/",
+  "is_in_stock": true,
+  "prices": {
+   "price": "2500",
+   "regular_price": "2500",
+   "sale_price": "2500",
+   "price_range": {
+    "min_amount": "2500",
+    "max_amount": "3900"
+   },
+   "currency_code": "CLP",
+   "currency_symbol": "$",
+   "currency_minor_unit": 0,
+   "currency_decimal_separator": ",",
+   "currency_thousand_separator": ".",
+   "currency_prefix": "$",
+   "currency_suffix": ""
+  },
+  "categories": [
+   {
+    "id": 228,
+    "name": "CAPA"
+   },
+   {
+    "id": 232,
+    "name": "NAVIDAD"
+   },
+   {
+    "id": 181,
+    "name": "ROPA"
+   }
+  ],
+  "attributes": [
+   {
+    "id": 0,
+    "name": "Tipo",
+    "taxonomy": null,
+    "has_variations": true,
+    "terms": [
+     {
+      "id": 0,
+      "name": "Macho",
+      "slug": "Macho"
+     },
+     {
+      "id": 0,
+      "name": "Hembra",
+      "slug": "Hembra"
+     }
+    ]
+   },
+   {
+    "id": 0,
+    "name": "Talla",
+    "taxonomy": null,
+    "has_variations": true,
+    "terms": [
+     {
+      "id": 0,
+      "name": "1",
+      "slug": "1"
+     },
+     {
+      "id": 0,
+      "name": "2",
+      "slug": "2"
+     },
+     {
+      "id": 0,
+      "name": "3",
+      "slug": "3"
+     },
+     {
+      "id": 0,
+      "name": "4",
+      "slug": "4"
+     },
+     {
+      "id": 0,
+      "name": "5",
+      "slug": "5"
+     },
+     {
+      "id": 0,
+      "name": "6",
+      "slug": "6"
+     },
+     {
+      "id": 0,
+      "name": "7",
+      "slug": "7"
+     },
+     {
+      "id": 0,
+      "name": "8",
+      "slug": "8"
+     }
+    ]
+   }
+  ],
+  "images": [
+   {
+    "src": "https://dandipet.cl/wp-content/uploads/2026/11/Bulldogs-elfos-junto-al-arbol-navideno.png"
+   }
+  ]
+ },
+ {
+  "id": 20383,
+  "name": "Cubre Asiento Auto para Mascotas Funda Cobertor",
+  "sku": "XOO3ZOIPS7",
+  "permalink": "https://dandipet.cl/producto/cubre-asiento-auto-para-mascotas-funda-cobertor/",
+  "is_in_stock": false,
+  "prices": {
+   "price": "17900",
+   "regular_price": "20990",
+   "sale_price": "17900",
+   "price_range": null,
+   "currency_code": "CLP",
+   "currency_symbol": "$",
+   "currency_minor_unit": 0,
+   "currency_decimal_separator": ",",
+   "currency_thousand_separator": ".",
+   "currency_prefix": "$",
+   "currency_suffix": ""
+  },
+  "categories": [
+   {
+    "id": 192,
+    "name": "ACCESORIOS"
+   },
+   {
+    "id": 168,
+    "name": "PERRO"
+   }
+  ],
+  "attributes": [],
+  "images": [
+   {
+    "src": "https://dandipet.cl/wp-content/uploads/2026/10/AKJKLWbYHEiYoRXA.jpg"
+   }
+  ]
+ }
+]

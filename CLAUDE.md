@@ -447,6 +447,34 @@ produjo. `price_points` y `deal_posts` lo tienen escrito.
 
 **Decisiones del dueño abiertas** (ninguna la toma un agente):
 
+- ✅ **Los medicamentos veterinarios SÍ entran al canal.** Decisión del dueño del
+  **2026-11-10**, y cierra la pregunta que la vertical de mascotas había dejado
+  abierta: entre el 15% y el 67% de su catálogo son fármacos —antiparasitarios,
+  antipulgas, antibióticos, antiinflamatorios—, medido por tienda el 9-nov con
+  una heurística deliberadamente sobre-inclusiva (`petvet` 18%, `dandipet` 21%,
+  `solvet` 25%, `agropets` 35%, `vetera` **67%**).
+  Lo que la decisión habilita: **`vetera` puede existir** aunque sea una farmacia
+  de marca propia, **`solvet` no queda descartada por estar sesgada a
+  `Farmacia`** (su 46% de cobertura disjunta sigue siendo un problema aparte, y
+  ése no lo resuelve esta decisión), y **no hay que recortar `petvet` ni
+  `dandipet`**, que la migración 59 ya conecta.
+  ⚠️ Lo que **no** cambia: el repo sigue excluyendo **ópticas** —receta médica
+  humana— por un motivo distinto, que es que un lente graduado no es un SKU
+  seguible. No confundir las dos exclusiones.
+  Evidencia en [`INVESTIGACION_mascotas.md`](INVESTIGACION_mascotas.md) §5.
+- **`mascotas`: cablear el tema y decidir el backfill** (migración **58**,
+  escrita y sin aplicar). Las cuatro llaves que ya traen mascotas —jumbo,
+  santaisabel, tottus y unimarc, **1.497 SKUs por pasada**— pasan a categoría
+  propia con θ 0.250 **sin calibrar** y tema de cuota 20 (el chat pasa a 9 × 20
+  = 180/día de techo teórico). Faltan dos cosas que una migración no puede
+  hacer: el `message_thread_id`, que sale del link de un mensaje del tema, y la
+  decisión del **backfill**. Esta última importa porque `upsert_listing` no pisa
+  la categoría de un listing existente: sin backfill esos 1.497 SKUs siguen
+  publicándose como supermercado **para siempre** y el tema se llena a 1-5
+  listings por día (medido). El backfill no se puede escribir como un `UPDATE`
+  —ninguna tabla guarda qué llave encontró cada listing— y la variante
+  ejecutable necesita una pasada del scraper. Todo medido, con el costo de cada
+  camino, en el header de la 58.
 - **Los θ.** Tabla medida en `research/2026-11-06/BACKTEST_theta.md` (rango
   2026-08-15 → 2026-10-07, 51 días de mercado). Solo 7 de las 17 categorías son
   medibles; **la precisión va de 90% a 97% contra el 80% que pide el gate**, y lo
