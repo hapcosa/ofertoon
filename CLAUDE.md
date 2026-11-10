@@ -31,7 +31,7 @@ Lo que necesitás leer depende de lo que vas a hacer. **No leas todo.**
 | retomar una sesión | [`HANDOFF.md`](HANDOFF.md) · [`HANDOFF_MERCADOPAGO.md`](HANDOFF_MERCADOPAGO.md) |
 | saber qué está LOCKED | `~/.claude/plans/aprovechancho-el-sistema-de-toasty-squid.md` — **fuera del repo** |
 
-[`TRAMPAS.md`](TRAMPAS.md) son **88 trampas verificadas contra producción**,
+[`TRAMPAS.md`](TRAMPAS.md) son **89 trampas verificadas contra producción**,
 agrupadas por situación. Cada una existe porque alguien ya probó el camino obvio
 y perdió tiempo. Buscá tu sección, no leas el archivo.
 
@@ -124,8 +124,14 @@ En este orden. Saltearse el 1 es el error más caro del repo.
    **Nada más se toca**: el runner, la persistencia y el detector solo conocen
    `RawProduct`.
    Si la familia ya existe (`vtex_family`, `magento_html`, `shopify_family`,
-   `woo_family`, `falabella_family`, `cencosud_family`), **no se escribe código**:
-   solo la fila.
+   `woo_family`, `falabella_family`, `cencosud_family`, `salesforce_family`), lo
+   que falta es **poco código, no cero** — y la diferencia importa.
+   ⚠️ Este párrafo decía "no se escribe código: solo la fila" y era falso, medido
+   el 2026-11-10: las familias tienen **una subclase por tienda** con `slug` y
+   `base_url` de clase, y `stores.adapter` apunta a esa clase, no a la familia.
+   Son ~5 líneas más su docstring. **Y eso obliga a reconstruir la imagen antes
+   de migrar** (paso 7), que es justo lo que "solo la fila" hacía creer que no
+   hacía falta — y lo que deja las llaves en `failed` si se saltea.
 4. **Fixture con payload real** en `tests/fixtures/`, recortado, con un
    comentario que diga de qué URL salió, en qué fecha y qué se podó. Si la tienda
    tiene stock en el listado, **el fixture tiene que incluir productos agotados**:
