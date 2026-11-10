@@ -120,9 +120,17 @@ def test_el_stock_discrimina(productos):
 def test_el_stock_de_una_variante_no_lo_hereda_del_padre(payload):
     """El caso 2 del fixture: producto agotado CON variante.
 
-    Si el parser leyera `stock_available` del producto para las filas de
-    variante, una variante disponible de un padre agotado quedaría marcada mal
-    —o al revés— y el detector publicaría algo que no se puede comprar.
+    ⚠️ **Este test NO discrimina el bug de herencia, y conviene que lo diga.**
+    El único padre `False` del fixture tiene su variante también en `False`, así
+    que leer el padre o la variante da **el mismo resultado** y esto pasa igual
+    con el parser roto — verificado mutando
+    `variante.get("stock_available")` por `entry.get(...)`.
+
+    Lo que sí verifica es que una variante de un padre agotado **no se pierde ni
+    se marca disponible por accidente**, que es una dirección real del dato. El
+    caso que discrimina de verdad es el de abajo
+    (`test_una_variante_agotada_de_un_padre_DISPONIBLE_queda_agotada`), y es el
+    que hay que mirar si se toca la lectura del stock.
     """
     crudos = [i["product"] for i in payload]
     padre = next(
@@ -186,6 +194,73 @@ def test_emite_una_fila_por_variante_y_el_sku_lleva_prefijo(payload):
     assert len(filas) == len(con_var["variants"])
     assert all("v" in f.store_sku for f in filas)
     assert len({f.store_sku for f in filas}) == len(filas), "store_sku duplicado"
+
+
+def test_cada_variante_lleva_su_PROPIO_precio(payload):
+    """El agujero gemelo del de stock, encontrado mutando y no leyendo.
+
+    `test_emite_una_fila_por_variante_…` contaba filas y afirmaba que los
+    `store_sku` no se repiten, pero **no miraba un solo precio**. Verificado
+    mutando `parse_price(variante.get("price"))` por `entry.get(...)`: **los 16
+    tests seguían pasando.**
+
+    Y es el caso que decide más series que el de stock: de las 1.248 variantes de
+    `biopetshop`, **378 (30,3%) tienen un precio distinto del producto**. Si el
+    parser heredara el del padre, esas 378 series registrarían un precio que la
+    tienda no cobra por ese formato — y el detector compararía peras con
+    manzanas dentro del mismo SKU.
+
+    El fixture trae un producto con **tres precios distintos** (25.990 / 26.990 /
+    29.990), así que acá las dos lecturas difieren de verdad.
+    """
+    crudos = [i["product"] for i in payload]
+    padre = next(
+        p for p in crudos
+        if len({v.get("price") for v in (p.get("variants") or [])}) >= 2
+    )
+    filas = parse_listing(
+        [{"product": padre}], store_slug="biopetshop", category=CAT, scraped_at=NOW
+    )
+    esperado = [Decimal(str(int(v["price"]))) for v in padre["variants"]]
+    assert [f.price_effective for f in filas] == esperado
+    assert len(set(esperado)) >= 2, "el fixture dejó de tener precios que difieran"
+    # Y que NO sea el del padre, que es el error concreto que se muta.
+    assert any(f.price_effective != Decimal(str(int(padre["price"]))) for f in filas)
+
+
+def test_un_antes_por_debajo_del_precio_de_la_variante_se_descarta():
+    """El `compare_at_price` de una variante también se filtra.
+
+    Mismo agujero que el anterior y encontrado igual: el filtro
+    `antes <= precio` existía en las dos ramas del parser, pero solo la de
+    producto estaba afirmada. Mutando la de variante, los 16 tests pasaban.
+
+    El fixture no tiene el caso —ninguna variante real trae un "antes" por
+    debajo— así que el payload es sintético, que es lo correcto para una
+    afirmación sobre el parser puro: lo que se prueba es la regla, no el dato.
+    Un `price_normal` por debajo del efectivo quedaría guardado como evidencia
+    de un descuento que no existe.
+    """
+    crudo = {
+        "id": "gid://jumpseller/Product/1",
+        "name": "X",
+        "price": 10000.0,
+        "url": "https://x.cl/p",
+        "stock_available": True,
+        "variants": [
+            # antes POR DEBAJO del precio: no es un "antes", se descarta
+            {"id": "gid://jumpseller/ProductVariant/11", "price": 10000.0,
+             "compare_at_price": 9000.0, "stock_available": True},
+            # antes IGUAL al precio: tampoco
+            {"id": "gid://jumpseller/ProductVariant/12", "price": 10000.0,
+             "compare_at_price": 10000.0, "stock_available": True},
+            # antes POR ENCIMA: éste sí, y es el caso de control
+            {"id": "gid://jumpseller/ProductVariant/13", "price": 10000.0,
+             "compare_at_price": 12000.0, "stock_available": True},
+        ],
+    }
+    filas = parse_listing([crudo], store_slug="x", category=CAT, scraped_at=NOW)
+    assert [f.price_normal for f in filas] == [None, None, Decimal(12000)]
 
 
 def test_un_producto_sin_variantes_emite_una_fila_con_el_id_pelado(payload):
