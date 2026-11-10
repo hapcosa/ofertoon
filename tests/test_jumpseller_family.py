@@ -136,6 +136,36 @@ def test_el_stock_de_una_variante_no_lo_hereda_del_padre(payload):
     assert filas[0].in_stock == esperado
 
 
+def test_una_variante_agotada_de_un_padre_DISPONIBLE_queda_agotada(payload):
+    """La dirección que de verdad publica algo incomprable, y la que falta.
+
+    El test de arriba elige un padre con `stock_available: False`, y el único
+    del fixture tiene su variante también en `False`: padre y variante
+    **coinciden**, así que leer uno o el otro da lo mismo y el test pasa con el
+    parser correcto y con el roto. Verificado mutando
+    `variante.get("stock_available")` por `entry.get(...)`: **los 15 tests
+    seguían pasando.**
+
+    El caso que discrimina es el inverso, y es justo el bug medido en
+    `lamascota`: un padre `True` con una variante `False`. Si el parser hereda
+    del padre, esa variante sale `in_stock=True` y el detector publica un
+    producto agotado.
+    """
+    crudos = [i["product"] for i in payload]
+    padre = next(
+        p
+        for p in crudos
+        if p.get("stock_available") is True
+        and any(v.get("stock_available") is False for v in (p.get("variants") or []))
+    )
+    filas = parse_listing(
+        [{"product": padre}], store_slug="biopetshop", category=CAT, scraped_at=NOW
+    )
+    esperado = [bool(v.get("stock_available")) for v in padre["variants"]]
+    assert [f.in_stock for f in filas] == esperado
+    assert False in esperado, "el fixture dejó de tener el caso que discrimina"
+
+
 # -----------------------------------------------------------------------------
 # La granularidad: una fila por variante cuando hay variantes
 # -----------------------------------------------------------------------------
