@@ -133,6 +133,12 @@ al canal con dos precios.
 | **marathon** | 🔴 `salesforce_family` | Sumaría la cuarta a esa familia |
 | **cruceros.cl** | 🔴 adaptador nuevo | 🟢 14.285 zarpadas con sitemap propio. Pendiente del **soporte de moneda** (cotiza en USD, aprobado por el dueño el 5-nov) |
 
+**Casa Royal — actualización 2026-11-10:** investigación de las doce preguntas completa para `3/27` Almacenamiento: 176 productos, 101 con stock y 75 agotados en la medición, cuatro requests y 2,74 MB por pasada. Adaptador, fixture y migración 60 preparados en `feat/tiendas-bloqueadas`; publicación inicial apagada y despliegue pendiente. [Medición y límites](research/2026-11-10/casaroyal.md). Under Armour queda pendiente por HTTP 429 en la revalidación del 10-nov; Stanley 1913 necesita categoría y θ inicial no calibrado.
+
+**Volkanica y Under Armour — revalidación 2026-11-10:** con el UA real del proyecto ambas colecciones JSON respondieron 200 en dos barridos completos. Volkanica `vestuario` tiene 286 prendas y 2.349 variantes; se preparó la migración 61 a `deporte-vestuario`, una serie por variante y publicación apagada. Under Armour `calzado` tiene 552 productos, pero su ficha de compra respondió 429 y sigue en investigación. [Medición y doce preguntas](research/2026-11-10/volkanica_y_underarmour.md).
+
+**TecnoPlaza — actualización 2026-11-10:** la categoría Woo 58 de audio declaró y entregó 154 IDs en dos barridos idénticos; cuatro presentadores mal categorizados se excluyen. Se preparó la migración 63 a `tecno-audio`, publicación apagada y despliegue pendiente. La 62 está reservada para Jumpseller en otro worktree. [Investigación y límites](research/2026-11-10/tecnoplaza.md).
+
 ---
 
 ## 4. Necesitan más medición antes de decidir
