@@ -137,6 +137,8 @@ al canal con dos precios.
 
 **Volkanica y Under Armour — revalidación 2026-11-10:** con el UA real del proyecto ambas colecciones JSON respondieron 200 en dos barridos completos. Volkanica `vestuario` tiene 286 prendas y 2.349 variantes; se preparó la migración 61 a `deporte-vestuario`, una serie por variante y publicación apagada. Under Armour `calzado` tiene 552 productos, pero su ficha de compra respondió 429 y sigue en investigación. [Medición y doce preguntas](research/2026-11-10/volkanica_y_underarmour.md).
 
+**TecnoPlaza — actualización 2026-11-10:** la categoría Woo 58 de audio declaró y entregó 154 IDs en dos barridos idénticos; cuatro presentadores mal categorizados se excluyen. Se preparó la migración 63 a `tecno-audio`, publicación apagada y despliegue pendiente. La 62 está reservada para Jumpseller en otro worktree. [Investigación y límites](research/2026-11-10/tecnoplaza.md).
+
 ---
 
 ## 4. Necesitan más medición antes de decidir
