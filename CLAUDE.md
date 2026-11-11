@@ -89,11 +89,22 @@ producto que este proyecto existe para no ser.
    agresivo descartando. El fuzzy sobre nombres está deliberadamente afuera.
 7. **Todo candidato se persiste con su motivo**, aceptado o rechazado: ese
    dataset es lo que permite mover un umbral con evidencia en vez de a ojo. Los
-   valores de `reject_reason` —`out_of_stock`, `history`, `ramp`, `threshold`,
-   `above_floor`, `cooldown`— son `VARCHAR(32)` y **cambiarlos rompe la
-   comparabilidad del histórico**. Única excepción:
-   `detector.UNPERSISTED_REJECTS` (los ~10.800 rechazos por `history` por corrida,
-   que no calibran nada).
+   valores de `reject_reason` son `VARCHAR(32)` y **cambiarlos rompe la
+   comparabilidad del histórico**. Los **siete** que la base tiene hoy, medidos
+   el 2026-11-10 con su total histórico y el día en que aparecieron:
+
+       threshold    1.456.772   2026-09-01     above_floor    4.175   2026-09-01
+       refurbished     79.747   2026-10-11     out_of_stock   1.841   2026-08-04
+       ramp            46.562   2026-09-01     server_hw        990   2026-10-21
+       cooldown         6.737   2026-09-22
+
+   ⚠️ `refurbished` y `server_hw` **no estaban en esta lista** y son guardas
+   reales desde octubre: la lista llevaba seis valores y la base tenía siete.
+   Si vas a enumerarlos, medilos — `SELECT reject_reason, count(*) FROM
+   deal_candidates GROUP BY 1`.
+   `history` **no aparece** y es correcto: es la única excepción, va en
+   `detector.UNPERSISTED_REJECTS` (los ~10.800 rechazos por corrida, que no
+   calibran nada).
 8. **El gate se prende último y su default es apagado.** Gate efectivo =
    `AND(env GATE_ENABLED, telegram_tiers.gate_enabled)`. Un gate encendido contra
    tiers mal configurados **expulsa gente, y eso no se deshace con un git revert**.
