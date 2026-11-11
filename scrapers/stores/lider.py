@@ -26,6 +26,77 @@ BASE_URL = "https://super.lider.cl"
 INDEX_URL = f"{BASE_URL}/siteindex.xml"
 GTIN_RE = re.compile(r"\d{8,14}\Z")
 
+#: Largos que `catalog.normalize.normalize_gtin` acepta como GTIN. Reconstruir a
+#: un largo que no esté acá no sirve: el valor se descarta igual más adelante.
+_GTIN_LENGTHS = frozenset({8, 12, 13, 14})
+
+
+def _digito_control(digitos: str) -> str:
+    """Dígito de control GS1: pesos 3 y 1 alternados desde la derecha.
+
+    El mismo algoritmo para EAN-8, UPC-12, EAN-13 y GTIN-14, y por eso los ceros
+    a la izquierda son irrelevantes: aportan 0 a la suma.
+
+    >>> _digito_control("780465534252")
+    '1'
+    >>> _digito_control("7809815")
+    '2'
+    """
+    total = sum(int(d) * (3 if i % 2 == 0 else 1) for i, d in enumerate(reversed(digitos)))
+    return str(-total % 10)
+
+
+def gtin_desde_sku(sku: str) -> str | None:
+    """El EAN verdadero detrás del identificador de Líder, o None.
+
+    Líder publica en `sku` —y en el slug de la URL, y en su propio campo
+    `gtin13`— el GTIN **sin su dígito de control**, rellenado con ceros a la
+    izquierda hasta 14 caracteres. Medido el 2026-11-11 en la ficha de la sal:
+
+        JSON-LD de Líder   "gtin13":"00780465534252"   ← 14 chars, no es EAN-13
+        EAN-13 verdadero    7804655342521              ← no aparece en la página
+
+    Pasarlo crudo tenía dos consecuencias, las dos medidas en producción. Entraba
+    a `gtin_raw` **idéntico a `store_sku`**, así que `normalize_gtin` lo
+    descartaba por su guarda de "la tienda rellenó el barcode con su SKU
+    interno" —la guarda estaba bien, lo falso era la premisa— y con `model_raw`
+    NULL no quedaba fallback: **0 de 581 listings de Líder vinculados a
+    `products`**, contra 7.985 de 8.177 en Unimarc. Y el lote de
+    `assign_products` se rescaneaba dos veces por día sin avanzar nunca.
+
+    La reconstrucción está verificada **contra Unimarc**, que publica el EAN
+    completo: de los 211 códigos que las dos tiendas comparten, los 211 tienen
+    como último dígito exactamente el que calcula `_digito_control`. Control
+    negativo con el dígito equivocado: 0. Y sobre los 7.707 EAN-13 de Unimarc el
+    algoritmo valida 7.697 (99,87%), que es el control inverso.
+
+    Los cuatro largos de núcleo que Líder tiene hoy, medidos sobre sus 581:
+
+        núcleo  n     reconstruido      estándar
+          12   506    13 dígitos        EAN-13     ← probado contra Unimarc
+          11    43    12 dígitos        UPC-A
+          10    30    12 dígitos        UPC-A      ← probado contra Unimarc
+           7     2     8 dígitos        EAN-8      ← probado contra Unimarc
+
+    >>> gtin_desde_sku("00780465534252")
+    '7804655342521'
+    >>> gtin_desde_sku("00003077209094")
+    '030772090947'
+    >>> gtin_desde_sku("00000007809815")
+    '78098152'
+    >>> gtin_desde_sku("00000000000123")
+    """
+    if not sku.isdigit():
+        return None
+    core = sku.lstrip("0")
+    code = core + _digito_control(core)
+    if len(code) == 11:
+        # UPC-A al que Líder le comió también el cero inicial: la marca es
+        # estadounidense (Downy 030772…, Badia 033844…, Ariel 020800…) y el
+        # código real tiene 12 dígitos. Rellenar no toca el dígito de control.
+        code = code.zfill(12)
+    return code if len(code) in _GTIN_LENGTHS else None
+
 
 def sitemap_locations(xml: str) -> list[str]:
     root = ET.fromstring(xml)
@@ -87,7 +158,7 @@ def product_from_page(html: str, url: str, category: CategoryRef, scraped_at: da
         price_effective=price,
         scraped_at=scraped_at,
         brand=brand_name if isinstance(brand_name, str) else None,
-        gtin=sku,
+        gtin=gtin_desde_sku(sku),
         category_path=category.store_key,
         image_url=product.get("image") if isinstance(product.get("image"), str) else None,
         raw_payload={"product": product},
