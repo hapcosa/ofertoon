@@ -1,13 +1,12 @@
 # Casa Royal — almacenamiento VTEX, 2026-11-10
 
 **Estado:** adaptador y migración 60 preparados en `feat/tiendas-bloqueadas`, sin
-aplicar. La migración 60 espera la integración de 58 (tema mascotas) y 59
-(tiendas mascotas) y no se ejecuta desde este worktree. Además, la versión
-commiteada de la 57 en esta rama todavía no coincide con la 57 aplicada en
-producción: antes de cualquier despliegue hay que integrar byte a byte la
-versión canónica de `main`, sin editar la migración aplicada. Publicación inicial
-apagada; la evaluación de aceptación ocurre 30 días después de la primera
-ingesta real.
+aplicar. La 57 canónica se integró desde `main` y sus checksums, junto con las
+58 migraciones aplicadas en producción, se verificaron sin diferencias el
+10-nov. La 58 (tema mascotas) y la 59 (tiendas mascotas) ya estaban aplicadas
+entonces. La 60 sigue pendiente de despliegue con una imagen que incluya el
+adaptador. Publicación inicial apagada; la evaluación de aceptación ocurre 30
+días después de la primera ingesta real.
 
 ## Las doce preguntas
 
@@ -24,7 +23,13 @@ ingesta real.
 11. **Llaves y solapamiento:** se conecta **solo `3/27`**. `3/28` Redes tiene 73 productos y dos IDs coincidentes con `3/27`; se excluye para evitar doble categoría. `7/53` Mascotas tiene 11 productos y corresponde al trabajo de mascotas. `3/27` mapea a `tecno-componentes`, como Almacenamiento de Falabella.
 12. **Costo:** cuatro requests, 2.735.793 bytes de JSON descomprimido por pasada; ~8 segundos a 0,5 rps, más latencia. Los dos ciclos de producción ya medidos con Lider fueron 67:53 y 67:23 frente a `PASS_WINDOW = 120 min`. Tuvieron 8 y 10 llaves `partial` de otras tiendas, principalmente canarios de Andesgear y cuatro llaves vacías de Lippi el 10-nov; por eso el margen es provisional. Una llave pequeña cabe probablemente, pero no se infiere un costo marginal exacto hasta su primera pasada.
 
-## Otras candidatas medidas, sin conectar
+## Otras candidatas: mediciones iniciales del 9–10 de noviembre
+
+Los párrafos siguientes conservan la primera medición. La revalidación posterior
+preparó Volkanica (migración 61) y TecnoPlaza (63); Under Armour sigue en
+investigación porque su ficha respondió 429 aun cuando el listado fue accesible.
+Ver [Volkanica y Under Armour](volkanica_y_underarmour.md),
+[TecnoPlaza](tecnoplaza.md) y el estado actual en [`TIENDAS.md`](../../TIENDAS.md).
 
 - **Under Armour, calzado deportivo:** Shopify, colección `calzado` con 555 productos y 6.417 variantes; tres páginas con productos y una vacía, 4.674.329 bytes descomprimidos. Dos barridos del 9-nov dieron los mismos 555 IDs. Todas las fichas de la colección tenían al menos una variante comprable; 468 tenían algunas tallas agotadas. Habría que emitir **una serie por producto** y mapear a `deporte-calzado`, que ya existe. El 10-nov el primer request de revalidación respondió **429**, así que no se prepara su migración hasta comprobar acceso estable. Robots permitía `/collections/` el 9-nov.
 - **Stanley 1913, recipientes y termos:** Shopify, `collections/all` tenía 308 IDs en dos barridos del 9-nov, 250+58 y página final vacía; ~1.224.355 bytes descomprimidos. 12–13 productos agotados según el momento. Hay 306 SKU llenos, cero barcodes. Un PDP agotado respondió 200 y mostraba «agotado». Es una buena vertical para Hogar, pero requiere categoría y θ inicial explícitamente **no calibrado**; no se conecta sin esa decisión de producto.

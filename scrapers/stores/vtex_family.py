@@ -18,10 +18,10 @@ Tres cosas de VTEX que no son obvias y que definen este módulo:
    **exacto** del runner, que es la guarda más barata que tiene. Por eso esta
    familia usa `get_with_headers` y no `get_text`.
 
-3. **Un producto tiene N items y los items son los talles.** Un zapato es un
-   `product` con 10 `items`, todos al mismo precio. Emitir uno por talle
-   multiplicaría los listings por 10 con series idénticas, así que se emite **uno
-   por producto** (ver `_elegir_item`).
+3. **Un producto tiene N items y los items son los talles.** El modo usual emite
+   uno por producto (ver `_elegir_item`). ASICS usa el modo por item: 11/165
+   prendas tenían precios distintos según talla y 647/1003 tallas estaban
+   agotadas el 10-nov-2026. La identidad de precio y stock allí es el item.
 
 El `store_key` es el path de categorías de VTEX **sin** barras de los extremos:
 `2/3` es `nike/calzado`. Se arma `fq=C:/2/3/`.
@@ -125,8 +125,12 @@ def parse_listing(
     store_slug: str,
     category: CategoryRef,
     scraped_at: datetime,
+    por_item: bool = False,
 ) -> list[RawProduct]:
     """Productos de una respuesta de `products/search`.
+
+    Por defecto elige una talla por producto. `por_item=True` emite una serie
+    por talla para tiendas donde cambian precio o stock entre variantes.
 
     Lo que se descarta y por qué:
 
@@ -144,57 +148,64 @@ def parse_listing(
     salida: list[RawProduct] = []
     for producto in payload:
         items = producto.get("items") or []
-        item = _elegir_item(items)
-        if item is None:
-            continue
+        elegidos = items if por_item else [_elegir_item(items)]
+        for item in elegidos:
+            if item is None:
+                continue
 
-        oferta = _oferta(item)
-        precio = _clp(oferta.get("Price"))
-        if precio is None:
-            continue
+            oferta = _oferta(item)
+            precio = _clp(oferta.get("Price"))
+            if precio is None:
+                continue
 
-        lista = _clp(oferta.get("ListPrice"))
-        normal = lista if lista is not None and lista > precio else None
+            lista = _clp(oferta.get("ListPrice"))
+            normal = lista if lista is not None and lista > precio else None
 
-        sku = str(item.get("itemId") or producto.get("productId") or "").strip()
-        if not sku:
-            continue
+            sku_source = item.get("itemId")
+            if not por_item:
+                sku_source = sku_source or producto.get("productId")
+            sku = str(sku_source or "").strip()
+            if not sku:
+                continue
 
-        # `in_stock` mira TODOS los talles: el producto es comprable si alguno
-        # está disponible, aunque el talle que da el precio no lo esté.
-        hay_stock = any(_disponible(i) for i in items)
+            link = str(producto.get("link") or "")
+            if por_item:
+                link += ("&" if "?" in link else "?") + f"skuId={sku}"
 
-        try:
-            salida.append(
-                RawProduct(
-                    store_slug=store_slug,
-                    store_sku=sku,
-                    url=str(producto.get("link") or ""),
-                    name=str(producto.get("productName") or item.get("name") or "").strip(),
-                    price_effective=precio,
-                    scraped_at=scraped_at,
-                    in_stock=hay_stock,
-                    brand=(producto.get("brand") or None),
-                    # `productReference` es el código de modelo del fabricante
-                    # (`CW2288-111`), que es lo que `catalog/identity` usa como
-                    # modelo cuando no hay GTIN.
-                    model=(producto.get("productReference") or None),
-                    gtin=(str(item.get("ean")).strip() or None) if item.get("ean") else None,
-                    category_path=_categoria_path(producto),
-                    price_normal=normal,
-                    image_url=_imagen(item),
-                    claimed_discount=None,
+            # En modo por producto basta que haya un talle comprable. En modo
+            # por item, cada talla conserva su propio precio y su propio stock.
+            hay_stock = _disponible(item) if por_item else any(_disponible(i) for i in items)
+            nombre = item.get("name") if por_item else producto.get("productName")
+            nombre = str(nombre or producto.get("productName") or item.get("name") or "").strip()
+
+            try:
+                salida.append(
+                    RawProduct(
+                        store_slug=store_slug,
+                        store_sku=sku,
+                        url=link,
+                        name=nombre,
+                        price_effective=precio,
+                        scraped_at=scraped_at,
+                        in_stock=hay_stock,
+                        brand=(producto.get("brand") or None),
+                        # `productReference` es el código de modelo del fabricante.
+                        model=(producto.get("productReference") or None),
+                        gtin=(str(item.get("ean")).strip() or None) if item.get("ean") else None,
+                        category_path=_categoria_path(producto),
+                        price_normal=normal,
+                        image_url=_imagen(item),
+                        claimed_discount=None,
+                    )
                 )
-            )
-        except ValueError as exc:
-            # Centinela de precio: se descarta el producto, no la categoría.
-            logger.warning(
-                "precio_implausible store=%s categoria=%s sku=%s: %s",
-                store_slug,
-                category.slug,
-                sku,
-                exc,
-            )
+            except ValueError as exc:
+                logger.warning(
+                    "precio_implausible store=%s categoria=%s sku=%s: %s",
+                    store_slug,
+                    category.slug,
+                    sku,
+                    exc,
+                )
     return salida
 
 
@@ -217,6 +228,7 @@ class _VtexFamilyAdapter:
     slug: str = ""
     base_url: str = ""
     rate_limit_rps: float = 0.5
+    emitir_por_item: bool = False
     #: Headers de navegador con `Accept: application/json`. Para las tiendas VTEX
     #: detrás de Cloudflare —Nike es una— un cliente HTTP pelado recibe 403: lo
     #: que delata no es el User-Agent sino la ausencia de `Accept-Language` y la
@@ -284,6 +296,7 @@ class _VtexFamilyAdapter:
                 store_slug=self.slug,
                 category=category,
                 scraped_at=scraped_at,
+                por_item=self.emitir_por_item,
             ):
                 if producto.store_sku in vistos:
                     continue
