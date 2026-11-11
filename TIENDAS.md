@@ -139,15 +139,15 @@ al canal con dos precios.
 
 **TecnoPlaza — actualización 2026-11-10:** la categoría Woo 58 de audio declaró y entregó 154 IDs en dos barridos idénticos; cuatro presentadores mal categorizados se excluyen. Se preparó la migración 63 a `tecno-audio`, publicación apagada y despliegue pendiente. La 62 está reservada para Jumpseller en otro worktree. [Investigación y límites](research/2026-11-10/tecnoplaza.md).
 
+**ASICS — actualización 2026-11-10:** `Ropas` VTEX (llave `35`) entregó 165/165 productos en dos barridos idénticos. Sus 1003 tallas tenían EAN; 995 precio y 647 estaban agotadas. Once prendas tenían precios distintos entre tallas, por lo que se preparó la migración 64 a `deporte-vestuario`, con una serie por `itemId`, publicación apagada y despliegue pendiente. El UA identificable recibió 429; el de navegador abrió la API cuatro veces. [Investigación y límites](research/2026-11-10/asics.md).
+
 ---
 
 ## 4. Necesitan más medición antes de decidir
 
 | tienda | familia probable | qué falta |
 |---|---|---|
-| **casaroyal**, **asics** | `vtex_family` | `category/tree` responde; faltan las 11 preguntas restantes |
-| **volkanica**, **stanley1913**, **underarmour** | `shopify_family` | El endpoint responde; falta todo lo demás |
-| **tecnoplaza** | `woo_family` | Su endpoint de categorías agotó **3 reintentos con `ReadTimeout`** en dos corridas |
+| **stanley1913**, **underarmour** | `shopify_family` | Stanley necesita categoría y θ inicial; Under Armour requiere resolver su ficha HTTP 429 y stock por producto/talla. Ver investigaciones del 10-nov. |
 | **alltec**, **todoclick**, **compuchile**, **globalmac** | 🔴 `presta_family` | Solo firma de PrestaShop; no hay familia |
 | **sipoonline**, **toptec**, **rutaoutdoor** | 🔴 `jumpseller_family` | Solo firma. Las tres con `Crawl-delay` 60/10/5 |
 | **todoparasumascota**, **lamascota**, **biopetshop** | 🔴 `jumpseller_family` — **medido el 2026-11-09, NO entran** | No hay endpoint JSON: `/products.json` y `/api/v1/products.json` dan **404 en las tres**, solo queda el sitemap (o sea parseo HTML, no "una familia más"). Y el `Crawl-delay: 60` decide solo: 2.418 / 935 / 371 URLs de sitemap → ~121 / 47 / 19 min de listados = **~187 min para las tres**, contra los **120 de `PASS_WINDOW`** y una pasada que ya dura 99-168 min. Por fichas serían 40 h solo biopetshop. ⇒ `jumpseller_family` **no se justifica por mascotas**; si se escribe por los candidatos de artesanos, estas tres igual quedan afuera por costo. Ver [`INVESTIGACION_mascotas.md`](INVESTIGACION_mascotas.md) §4 |
