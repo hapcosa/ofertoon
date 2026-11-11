@@ -8,6 +8,28 @@ Pegá lo que está dentro del bloque.
 ---
 
 ```
+PRIMERO, LO QUE CERRASTE Y VERIFIQUÉ — tres tiendas y una guarda mejor que la mía
+
+  * **Todoclick, Alltec y BIP** preparadas, las tres con publicación apagada y
+    las doce respuestas. Y en BIP el `verify_price_condition` **falla cerrado**,
+    que es la decisión correcta: si el grid deja de representar efectivo o
+    transferencia, la pasada se cae en vez de ingerir precios de otra condición.
+    Probaste que al quitar la guarda del archivo **en disco** su test falla, no en
+    memoria. Es la vara.
+
+  * 🟢 **Tu alerta de centinela es mejor que lo que yo te propuse, y lo medisteen
+    vez de aceptarlo.** Yo te dije "avisá cuando un mismo precio se repita en
+    SKUs distintos todos agotados". Medido sobre los 741: ese patrón da **29
+    precios y 28 son plausibles** —$699.990 aparece en 13 agotados—, o sea mi
+    propuesta tenía **97% de falsos positivos**. Vos agregaste la condición que
+    la vuelve útil: **precio por encima del mayor precio comprable del mismo
+    barrido** ($3.873.990), y ahí el falso positivo es **0 de 28**.
+    Y dejaste escrito el límite —un placeholder nuevo dentro del rango comprable
+    no activa la alerta— en vez de venderla como completa. Eso es exactamente
+    cómo se propone una guarda.
+
+Ahora lo nuevo.
+
 Tarea nueva pedida por el dueño: **repuestos de autos**. Y arrancás con ventaja,
 porque **la vertical ya está diseñada en el repo y no hay que rediseñarla**:
 `PLAN_EXPANSION.md` §7 la analizó y partió "automotriz" en tres negocios
