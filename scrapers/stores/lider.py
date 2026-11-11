@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 from selectolax.parser import HTMLParser
 
 from scrapers.base import MAX_PLAUSIBLE_CLP, CategoryRef, RawProduct
-from scrapers.http import FetchError, HttpClient
+from scrapers.http import BROWSER_USER_AGENT, FetchError, HttpClient
 
 logger = logging.getLogger(__name__)
 BASE_URL = "https://super.lider.cl"
@@ -138,7 +138,14 @@ class LiderAdapter:
         urls = (await self._load_urls())[category.store_key]
         for url in urls:
             try:
-                html = await self._http.get_text(url, rps=self.rate_limit_rps)
+                # 2026-11-11: el UA identificable recibe HTTP 200 en /blocked
+                # ("Robot or human?") para las fichas /ip/. El UA de navegador
+                # abrió ambos controles 4/4 veces; los sitemaps siguen con el UA
+                # identificable, que ya funcionaba en producción.
+                html = await self._http.get_text(
+                    url, rps=self.rate_limit_rps,
+                    headers={"User-Agent": BROWSER_USER_AGENT},
+                )
             except FetchError as exc:
                 if exc.status_code == 404:
                     logger.warning("Líder: ficha ausente del sitemap: %s", url)

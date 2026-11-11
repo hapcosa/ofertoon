@@ -253,6 +253,26 @@ async def _recoger(ad, cat):
 
 
 @pytest.mark.asyncio
+async def test_modo_default_emite_un_producto_aunque_dos_tallas_tengan_precios_distintos():
+    """Nike y Colloky siguen en modo producto; ASICS opta por modo item.
+
+    Dos tallas con precios distintos hacen que los modos den resultados
+    diferentes: el default debe elegir la disponible más barata una sola vez.
+    """
+    producto = _prod(1, precio=90000)
+    barata = json.loads(json.dumps(producto["items"][0]))
+    barata["itemId"] = "s1_barata"
+    barata["sellers"][0]["commertialOffer"]["Price"] = 80000
+    producto["items"].append(barata)
+
+    adapter = NikeAdapter(FakeHttp([[producto]]), [CATEGORY])
+    rows = await _recoger(adapter, CATEGORY)
+    assert [(row.store_sku, row.price_effective) for row in rows] == [
+        ("s1_barata", Decimal(80000)),
+    ]
+
+
+@pytest.mark.asyncio
 async def test_pagina_hasta_que_la_pagina_viene_corta():
     http = FakeHttp([[_prod(i) for i in range(PAGE_SIZE)], [_prod(100), _prod(101)]])
     ad = NikeAdapter(http, [CATEGORY])
