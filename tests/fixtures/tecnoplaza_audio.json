@@ -1,0 +1,329 @@
+[
+  {
+    "id": 630,
+    "name": "JBL PartyBox AI karaoke Mic -Black",
+    "slug": "jbl-partybox-ai-karaoke-mic-black",
+    "parent": 0,
+    "type": "simple",
+    "variation": "",
+    "permalink": "https://tecnoplaza.cl/product/jbl-partybox-ai-karaoke-mic-black/",
+    "sku": "MM909JBL98",
+    "short_description": "",
+    "description": "<p>JBL PartyBox AI karaoke Mic -Black</p>",
+    "on_sale": false,
+    "prices": {
+      "price": "155587",
+      "regular_price": "155587",
+      "sale_price": "155587",
+      "price_range": null,
+      "currency_code": "CLP",
+      "currency_symbol": "$",
+      "currency_minor_unit": 0,
+      "currency_decimal_separator": ",",
+      "currency_thousand_separator": ".",
+      "currency_prefix": "$ ",
+      "currency_suffix": ""
+    },
+    "price_html": "<span class=\"woocommerce-Price-amount amount\"><span class=\"woocommerce-Price-currencySymbol\">$</span>&nbsp;155.587</span>",
+    "average_rating": "0",
+    "review_count": 0,
+    "images": [],
+    "categories": [
+      {
+        "id": 58,
+        "name": "Audio y Audífonos",
+        "slug": "audio-audifonos",
+        "link": "https://tecnoplaza.cl/product-category/audio-audifonos/"
+      }
+    ],
+    "tags": [],
+    "brands": [],
+    "attributes": [
+      {
+        "id": 1,
+        "name": "Marca",
+        "taxonomy": "pa_marca",
+        "has_variations": false,
+        "terms": [
+          {
+            "id": 60,
+            "name": "JBL",
+            "slug": "jbl"
+          }
+        ]
+      }
+    ],
+    "variations": [],
+    "grouped_products": [],
+    "has_options": false,
+    "is_purchasable": true,
+    "is_in_stock": true,
+    "is_on_backorder": false,
+    "low_stock_remaining": null,
+    "stock_availability": {
+      "text": "",
+      "class": "in-stock"
+    },
+    "sold_individually": false,
+    "weight": "",
+    "dimensions": {
+      "length": "",
+      "width": "",
+      "height": ""
+    },
+    "formatted_weight": "N/D",
+    "formatted_dimensions": "N/D",
+    "add_to_cart": {
+      "text": "Agregar al carrito",
+      "description": "Agregar al carrito: &ldquo;JBL PartyBox AI karaoke Mic -Black&rdquo;",
+      "url": "/wp-json/wc/store/v1/products?per_page=100&#038;page=1&#038;category=58&#038;add-to-cart=630",
+      "single_text": "Agregar al carrito",
+      "minimum": 1,
+      "maximum": 9999,
+      "multiple_of": 1
+    },
+    "is_password_protected": false,
+    "extensions": {},
+    "_links": {
+      "self": [
+        {
+          "href": "https://tecnoplaza.cl/wp-json/wc/store/v1/products/630",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://tecnoplaza.cl/wp-json/wc/store/v1/products"
+        }
+      ],
+      "related": [
+        {
+          "embeddable": true,
+          "href": "https://tecnoplaza.cl/wp-json/wc/store/v1/products?related=630&per_page=10"
+        }
+      ]
+    }
+  },
+  {
+    "id": 620,
+    "name": "KNS PRESENTADOR INALAMBRICO LASER VERDE PRO 2,4Ghz, 50 MTS",
+    "slug": "kns-presentador-inalambrico-laser-verde-pro-24ghz-50-mts",
+    "parent": 0,
+    "type": "simple",
+    "variation": "",
+    "permalink": "https://tecnoplaza.cl/product/kns-presentador-inalambrico-laser-verde-pro-24ghz-50-mts/",
+    "sku": "MM001KNS01",
+    "short_description": "<p>RF-negro</p>",
+    "description": "<p>KNS PRESENTADOR INALAMBRICO LASER VERDE PRO 2,4Ghz, 50 MTS — RF-negro</p>",
+    "on_sale": false,
+    "prices": {
+      "price": "32750",
+      "regular_price": "32750",
+      "sale_price": "32750",
+      "price_range": null,
+      "currency_code": "CLP",
+      "currency_symbol": "$",
+      "currency_minor_unit": 0,
+      "currency_decimal_separator": ",",
+      "currency_thousand_separator": ".",
+      "currency_prefix": "$ ",
+      "currency_suffix": ""
+    },
+    "price_html": "<span class=\"woocommerce-Price-amount amount\"><span class=\"woocommerce-Price-currencySymbol\">$</span>&nbsp;32.750</span>",
+    "average_rating": "0",
+    "review_count": 0,
+    "images": [],
+    "categories": [
+      {
+        "id": 58,
+        "name": "Audio y Audífonos",
+        "slug": "audio-audifonos",
+        "link": "https://tecnoplaza.cl/product-category/audio-audifonos/"
+      }
+    ],
+    "tags": [],
+    "brands": [],
+    "attributes": [
+      {
+        "id": 1,
+        "name": "Marca",
+        "taxonomy": "pa_marca",
+        "has_variations": false,
+        "terms": [
+          {
+            "id": 87,
+            "name": "Kensington",
+            "slug": "kensington"
+          }
+        ]
+      }
+    ],
+    "variations": [],
+    "grouped_products": [],
+    "has_options": false,
+    "is_purchasable": true,
+    "is_in_stock": true,
+    "is_on_backorder": false,
+    "low_stock_remaining": null,
+    "stock_availability": {
+      "text": "",
+      "class": "in-stock"
+    },
+    "sold_individually": false,
+    "weight": "",
+    "dimensions": {
+      "length": "",
+      "width": "",
+      "height": ""
+    },
+    "formatted_weight": "N/D",
+    "formatted_dimensions": "N/D",
+    "add_to_cart": {
+      "text": "Agregar al carrito",
+      "description": "Agregar al carrito: &ldquo;KNS PRESENTADOR INALAMBRICO LASER VERDE PRO 2,4Ghz, 50 MTS&rdquo;",
+      "url": "/wp-json/wc/store/v1/products?per_page=100&#038;page=1&#038;category=58&#038;add-to-cart=620",
+      "single_text": "Agregar al carrito",
+      "minimum": 1,
+      "maximum": 9999,
+      "multiple_of": 1
+    },
+    "is_password_protected": false,
+    "extensions": {},
+    "_links": {
+      "self": [
+        {
+          "href": "https://tecnoplaza.cl/wp-json/wc/store/v1/products/620",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://tecnoplaza.cl/wp-json/wc/store/v1/products"
+        }
+      ],
+      "related": [
+        {
+          "embeddable": true,
+          "href": "https://tecnoplaza.cl/wp-json/wc/store/v1/products?related=620&per_page=10"
+        }
+      ]
+    }
+  },
+  {
+    "id": 613,
+    "name": "Xtech Aud¡fonos &#8211; Xtech Aurax Headphones wth mic Wireless BT",
+    "slug": "xtech-audfonos-xtech-aurax-headphones-wth-mic-wireless-bt",
+    "parent": 0,
+    "type": "simple",
+    "variation": "",
+    "permalink": "https://tecnoplaza.cl/product/xtech-audfonos-xtech-aurax-headphones-wth-mic-wireless-bt/",
+    "sku": "MM221XTK29",
+    "short_description": "<p>Wireless-Aurax</p>",
+    "description": "<p>Xtech Aud¡fonos &#8211; Xtech Aurax Headphones wth mic Wireless BT — Wireless-Aurax</p>",
+    "on_sale": false,
+    "prices": {
+      "price": "9565",
+      "regular_price": "9565",
+      "sale_price": "9565",
+      "price_range": null,
+      "currency_code": "CLP",
+      "currency_symbol": "$",
+      "currency_minor_unit": 0,
+      "currency_decimal_separator": ",",
+      "currency_thousand_separator": ".",
+      "currency_prefix": "$ ",
+      "currency_suffix": ""
+    },
+    "price_html": "<span class=\"woocommerce-Price-amount amount\"><span class=\"woocommerce-Price-currencySymbol\">$</span>&nbsp;9.565</span>",
+    "average_rating": "0",
+    "review_count": 0,
+    "images": [],
+    "categories": [
+      {
+        "id": 58,
+        "name": "Audio y Audífonos",
+        "slug": "audio-audifonos",
+        "link": "https://tecnoplaza.cl/product-category/audio-audifonos/"
+      }
+    ],
+    "tags": [],
+    "brands": [],
+    "attributes": [
+      {
+        "id": 1,
+        "name": "Marca",
+        "taxonomy": "pa_marca",
+        "has_variations": false,
+        "terms": [
+          {
+            "id": 67,
+            "name": "Xtech",
+            "slug": "xtech"
+          }
+        ]
+      }
+    ],
+    "variations": [],
+    "grouped_products": [],
+    "has_options": false,
+    "is_purchasable": true,
+    "is_in_stock": true,
+    "is_on_backorder": false,
+    "low_stock_remaining": null,
+    "stock_availability": {
+      "text": "",
+      "class": "in-stock"
+    },
+    "sold_individually": false,
+    "weight": "",
+    "dimensions": {
+      "length": "",
+      "width": "",
+      "height": ""
+    },
+    "formatted_weight": "N/D",
+    "formatted_dimensions": "N/D",
+    "add_to_cart": {
+      "text": "Agregar al carrito",
+      "description": "Agregar al carrito: &ldquo;Xtech Aud¡fonos &#8211; Xtech Aurax Headphones wth mic Wireless BT&rdquo;",
+      "url": "/wp-json/wc/store/v1/products?per_page=100&#038;page=1&#038;category=58&#038;add-to-cart=613",
+      "single_text": "Agregar al carrito",
+      "minimum": 1,
+      "maximum": 9999,
+      "multiple_of": 1
+    },
+    "is_password_protected": false,
+    "extensions": {},
+    "_links": {
+      "self": [
+        {
+          "href": "https://tecnoplaza.cl/wp-json/wc/store/v1/products/613",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://tecnoplaza.cl/wp-json/wc/store/v1/products"
+        }
+      ],
+      "related": [
+        {
+          "embeddable": true,
+          "href": "https://tecnoplaza.cl/wp-json/wc/store/v1/products?related=613&per_page=10"
+        }
+      ]
+    }
+  }
+]

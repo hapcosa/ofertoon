@@ -213,7 +213,36 @@ reporto y lo dejo escrito como requisito previo de esas dos.**
 
 ---
 
-## 4. Jumpseller: medido, y NO vale la pena para estas tres
+## 4. ~~Jumpseller: medido, y NO vale la pena para estas tres~~
+
+> 🔴 **CORREGIDO EL 2026-11-10: esta sección estaba mal y la conclusión era la
+> opuesta.** Todo el cálculo de abajo se apoya en un `Crawl-delay: 60` que **no
+> nos aplica**: el documento de candidatos lo leyó buscando la directiva en todo
+> el `robots.txt` en vez del bloque `User-agent: *`, donde el 60 está bajo
+> `SemrushBot`. El bloque que nos aplica **no declara ningún presupuesto**.
+>
+> Y hay una fuente que no miré: el `robots.txt` de las tres **anuncia un endpoint
+> MCP en su primera línea**. Es un MCP server JSON-RPC sin credenciales que
+> sirve el catálogo paginado con **precio entero en CLP, `stock_available` y
+> `barcode`** — GTIN, que ninguna familia del repo aporta en esta vertical.
+>
+> **El costo real: 3.294 productos de las tres en 35 requests ≈ 70 segundos**,
+> contra los ~187 min que calculé acá. Jumpseller pasa a ser la plataforma de
+> **mejor** retorno, no la peor.
+>
+> Medición completa en
+> [`research/2026-11-10/MCP_JUMPSELLER.md`](research/2026-11-10/MCP_JUMPSELLER.md).
+>
+> **Lo único de abajo que sigue en pie** es que no hay endpoint JSON *clásico*
+> (`/products.json`, `/api/v1/products.json`): nueve rutas de nueve fallan. El
+> catálogo está, pero por MCP.
+>
+> La lección, que es la de este repo y me la aplico: **si un número de un
+> documento decide tu trabajo, re-medilo.** Yo heredé el 60 y construí una
+> conclusión entera encima sin volver a leer el robots.
+
+### Lo que decía (incorrecto, conservado para que la corrección se entienda)
+
 
 El prompt pedía decidirlo con el número delante. Acá está.
 
@@ -246,6 +275,26 @@ el adaptador contando seis tiendas cuando son tres.
 
 ## 5. Lo que recomiendo conectar, y lo que no
 
+> 🔧 **Refinado el 2026-11-10, sobre `solvet.cl`.** Con la decisión del dueño de
+> ese día —los fármacos entran— lo único que frenaba a `solvet` era su cobertura
+> disjunta, que yo había medido en **46% con 3 llaves**. Ese número salió de
+> correr el greedy sobre las **18 categorías mayores de 100**. Rehecho sobre
+> **las 100**, el mejor conjunto disjunto da **22 llaves y 655 SKUs = 71%** del
+> universo alcanzable (917; el catálogo es 1.102, así que 185 productos no
+> cuelgan de ninguna categoría listable). Control de disjunción par a par:
+> cero solapes.
+>
+> **Pero sigue en pausa, y por una razón mejor que la cobertura**: de esas 22
+> llaves, muchas son **ejes de marca** con 6 a 13 productos (`Gigwi`,
+> `Indomitable`, `Goofy`, `Bil-Jac`). Eso son 22 corridas de `scrape_runs` por
+> pasada, y en las de menos de ~15 productos el canario queda apenas arriba de
+> `CANARY_MIN_ITEMS = 5`, o sea casi ciego. Contra `dandipet` y `petvet`, que
+> cubren 98,4% y 100% con **una** llave, es un diseño frágil: cualquier categoría
+> nueva del comerciante queda afuera en silencio.
+>
+> ⇒ `solvet` entra el día que tenga una llave de catálogo, o si el dueño acepta
+> 22 llaves de marca a cambio del 59% de su catálogo real.
+
 **Conectar ahora (3):** `petvet.cl`, `solvet.cl`, `dandipet.cl`. Catálogo limpio,
 sin centinelas, stock real, costo despreciable, orden estable, y son
 `shopify_family` + `woo_family` → **no se escribe código, solo la fila**.
@@ -261,7 +310,15 @@ grande (12.785) y la más sucia — 59,2% agotados y 96,7% con "descuento"
 declarado. `agropets.cl` mezcla **ganado** (94 SKUs) con mascotas, que es otra
 vertical.
 
-**Fuera (1):** `all-vet.cl` por robots (§2).
+**Fuera (1):** `all-vet.cl` por robots (§2) — y es **peor** de lo que decía
+acá: su bloque `*` trae además `Crawl-delay: 60`, `Request-rate: 6/60m` y
+`Visit-time: 0300-1200`, o sea 6 requests por hora y solo entre las 03:00 y las
+12:00. Un catálogo de 300 productos tardaría ~50 h. `Request-rate` y
+`Visit-time` son directivas que el `RateLimiter` del proyecto **no conoce**.
+
+**Y las tres Jumpseller vuelven a la mesa** (`todoparasumascota`, `lamascota`,
+`biopetshop`): el §4 estaba mal, su costo real es ~70 s para las tres juntas y
+su MCP trae GTIN. Ver la corrección del §4.
 
 ### La decisión de producto que no tomo
 

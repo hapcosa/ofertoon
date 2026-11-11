@@ -1,0 +1,171 @@
+[
+ {
+  "product": {
+   "id": "gid://jumpseller/Product/18211086",
+   "name": "Monge Gastrointestinal Adulto  2K",
+   "sku": "67708468364439",
+   "barcode": null,
+   "brand": "Monge",
+   "price": 22990.0,
+   "compare_at_price": null,
+   "stock_available": false,
+   "url": "https://www.biopetshop.cl/monge-gatrointestinal-adulto-2k",
+   "permalink": "monge-gatrointestinal-adulto-2k",
+   "images": [],
+   "variants": []
+  }
+ },
+ {
+  "product": {
+   "id": "gid://jumpseller/Product/19344412",
+   "name": "Monge All Breed Pato 12Kg",
+   "sku": "1683224687108",
+   "barcode": null,
+   "brand": "Monge",
+   "price": 65000.0,
+   "compare_at_price": null,
+   "stock_available": false,
+   "url": "https://www.biopetshop.cl/monge-all-breed-pato",
+   "permalink": "monge-all-breed-pato",
+   "images": [],
+   "variants": [
+    {
+     "id": "gid://jumpseller/ProductVariant/92290637",
+     "price": 65000.0,
+     "compare_at_price": null,
+     "sku": "1683224687108",
+     "barcode": "",
+     "stock_available": false,
+     "image": null
+    }
+   ]
+  }
+ },
+ {
+  "product": {
+   "id": "gid://jumpseller/Product/18211142",
+   "name": "Bravecto Perro 1 Comprimido",
+   "sku": null,
+   "barcode": null,
+   "brand": "BRAVECTO",
+   "price": 25990.0,
+   "compare_at_price": null,
+   "stock_available": true,
+   "url": "https://www.biopetshop.cl/bravecto-perro-1-comprimido",
+   "permalink": "bravecto-perro-1-comprimido",
+   "images": [],
+   "variants": [
+    {
+     "id": "gid://jumpseller/ProductVariant/90746268",
+     "price": 25990.0,
+     "compare_at_price": null,
+     "sku": "67397732081431",
+     "barcode": "",
+     "stock_available": true,
+     "image": "https://images.jumpseller.com/store/bio-pet-shop-tienda-de-mascotas/18211142/Bravecto2a4.5k.jpg?1779333314"
+    },
+    {
+     "id": "gid://jumpseller/ProductVariant/90746269",
+     "price": 26990.0,
+     "compare_at_price": null,
+     "sku": "67397728437128",
+     "barcode": "",
+     "stock_available": true,
+     "image": "https://images.jumpseller.com/store/bio-pet-shop-tienda-de-mascotas/18211142/BRAVECTO_DOG_4_5-10KG.png?1779333314"
+    },
+    {
+     "id": "gid://jumpseller/ProductVariant/90746270",
+     "price": 29990.0,
+     "compare_at_price": null,
+     "sku": "67397724659513",
+     "barcode": "",
+     "stock_available": false,
+     "image": "https://images.jumpseller.com/store/bio-pet-shop-tienda-de-mascotas/18211142/IMG_7586.jpeg?1779333314"
+    }
+   ]
+  }
+ },
+ {
+  "product": {
+   "id": "gid://jumpseller/Product/18211358",
+   "name": "Pro Plan Gatitos hasta 12 Meses",
+   "sku": null,
+   "barcode": null,
+   "brand": "PRO PLAN",
+   "price": 28990.0,
+   "compare_at_price": "29990.0",
+   "stock_available": true,
+   "url": "https://www.biopetshop.cl/proplan-gatitos-hasta-12-meses",
+   "permalink": "proplan-gatitos-hasta-12-meses",
+   "images": [],
+   "variants": [
+    {
+     "id": "gid://jumpseller/ProductVariant/90746474",
+     "price": 53990.0,
+     "compare_at_price": null,
+     "sku": "66301999857335",
+     "barcode": "",
+     "stock_available": true,
+     "image": null
+    },
+    {
+     "id": "gid://jumpseller/ProductVariant/90746475",
+     "price": 28990.0,
+     "compare_at_price": 29990.0,
+     "sku": "66301998948940",
+     "barcode": "",
+     "stock_available": true,
+     "image": null
+    }
+   ]
+  }
+ },
+ {
+  "product": {
+   "id": "gid://jumpseller/Product/26894637",
+   "name": "My Pet Bedding Sustrato de Papel 4 L – Cama Natural, Libre de Polvo, Súper Absorbente y Segura para Roedores y Pequeños Mamíferos",
+   "sku": null,
+   "barcode": "'742832770620",
+   "brand": "Zupet",
+   "price": 3990.0,
+   "compare_at_price": "4990.0",
+   "stock_available": true,
+   "url": "https://www.todoparasumascota.cl/my-pet-bedding-sustrato-papel-4-lt",
+   "permalink": "my-pet-bedding-sustrato-papel-4-lt",
+   "images": [],
+   "variants": []
+  }
+ },
+ {
+  "product": {
+   "id": "gid://jumpseller/Product/26894593",
+   "name": "Hills Feline i/d Digestive Care 156 g – Alimento Húmedo para Gatos ",
+   "sku": null,
+   "barcode": "52742462806 ",
+   "brand": "Hilss",
+   "price": 3290.0,
+   "compare_at_price": "4990.0",
+   "stock_available": true,
+   "url": "https://www.todoparasumascota.cl/alimento-humedo-hills-digestive-care-id-felino-156-gr",
+   "permalink": "alimento-humedo-hills-digestive-care-id-felino-156-gr",
+   "images": [],
+   "variants": []
+  }
+ },
+ {
+  "product": {
+   "id": "gid://jumpseller/Product/26894137",
+   "name": "Jaula Pratiko 1 – Jaula de Plástico 100% Reciclado, Segura, Resistente y Diseñada para el Bienestar de Pequeñas Mascotas",
+   "sku": null,
+   "barcode": "8022967049030",
+   "brand": "MPS",
+   "price": 8990.0,
+   "compare_at_price": "12990.0",
+   "stock_available": true,
+   "url": "https://www.todoparasumascota.cl/jaula-pratiko-1-plastico-100-reciclado",
+   "permalink": "jaula-pratiko-1-plastico-100-reciclado",
+   "images": [],
+   "variants": []
+  }
+ }
+]
