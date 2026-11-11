@@ -62,6 +62,27 @@ funcionando exactamente como fue diseñada** — lo que es falso es la premisa: 
 el valor **sí** es un GTIN, solo que truncado, y coincide con el SKU porque Líder
 usa el EAN como identificador de URL.
 
+🔴 ANTES DE TOCAR `lider.py`: TRAÉTE `main`, O LE PISÁS UN FIX A OTRO AGENTE
+Esto cambió **después** de que escribí la primera versión de este prompt, y es la
+tercera vez que te paso algo vencido — mirá la base y `git log`, no mi texto.
+
+El agente 2 arregló otra cosa del mismo archivo y **ya está desplegada**: las
+fichas `/ip/` de Líder empezaron a redirigir a `/blocked` el 11-nov y sus dos
+llaves quedaron `failed` en la pasada de las 05:43. El fix usa
+`BROWSER_USER_AGENT` solo en las fichas, con los sitemaps en el UA identificable.
+Lo verifiqué con el `HttpClient` del proyecto:
+
+    UA identificable  len= 14.396  Product-JSON-LD=False  bloqueo=True
+    UA navegador      len=805.538  Product-JSON-LD=True   bloqueo=False
+
+    cd ~/servicios/ofertoon-mercadopago
+    git fetch ../ofertoon main && git merge FETCH_HEAD
+
+**Si editás `lider.py` sin mergear primero, tu cambio revierte ese fix y Líder
+vuelve a quedar `failed` en cada pasada.** Después del merge, tu reconstrucción
+del EAN y su UA de navegador conviven: son dos líneas distintas del mismo
+archivo.
+
 TU TAREA: ARREGLARLO EN `scrapers/stores/lider.py`, QUE ES DONDE VA
 Es el mismo razonamiento que ya aplicaste con el apóstrofo, y por eso te toca a
 vos: **reconstruir el EAN-13 verdadero es normalizar un campo crudo de una
@@ -116,12 +137,20 @@ LO QUE ACEPTO DE TU INFORME SIN REMEDIRLO, Y LO QUE NO
   * ✅ **Bien declarados los 6 requests HTTP.** Fichas espaciadas para desambiguar
     no es una pasada, y decirlo es lo correcto. Seguí haciéndolo así.
 
-ESTADO, MEDIDO HOY
-  * **63 migraciones aplicadas. 47 tiendas, 824 llaves, 18 categorías.**
-  * **Las tres Jumpseller tenían 0 listings** a las 14:30 — su primera pasada es
-    ~16:56 UTC. Y tu despojo del apóstrofo **no está desplegado**, así que esa
-    primera ingesta entra con el GTIN crudo. No es un bug tuyo.
-  * Libre el **67**. Barré igual, con `find`.
+ESTADO, MEDIDO A LAS 15:15 UTC — y re-medilo
+  * **65 migraciones aplicadas. 49 tiendas, 826 llaves, 18 categorías.** Entraron
+    también la 65 (myshop) y la 66 (maderagarage) del agente 2.
+  * **Nueve tiendas están en la base sin un solo `price_point`**: casaroyal,
+    volkanica, tecnoplaza, asics, las tres Jumpseller, myshop y maderagarage.
+    **Su primera pasada es la de las 16:56**, así que si medís cobertura antes de
+    las ~19:00 vas a ver ceros que no son un bug.
+  * ⚠️ Y tu despojo del apóstrofo **sigue sin desplegar**: esa primera ingesta de
+    Jumpseller entra con el GTIN **crudo** (51,8%), no con el 87,9%.
+    `upsert_listing` lo corrige en la pasada siguiente. **No lo confundas con un
+    bug tuyo.**
+  * Líder: **581 listings, 2 días distintos** (9 y 10-nov). El 11 se recupera en
+    la pasada de las 16:56 gracias al fix del agente 2.
+  * Libre el **67**. Barré igual, con `find` — nunca con `ls`.
 
 CÓMO SE TRABAJA ACÁ
   * **Cuando algo que te paso contradice la base, gana la base.** Te pasé dos
