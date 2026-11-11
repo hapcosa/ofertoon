@@ -61,3 +61,25 @@ Se mantiene en la cola de investigación: la **fuente de precios y stock del
 listado está comprobada**; falta validar una URL de compra accesible para el
 proyecto y una política de stock que no anuncie una talla agotada. No se añade
 migración ni se declara la tienda prohibida por un bloqueo de ficha fechado.
+
+### Control con el cliente real, 11-nov (segunda sonda)
+
+Se usó `HttpClient` del repo con `max_retries=0` para no confundir la respuesta
+inicial con un reintento, 0,5 rps y `follow_redirects=True`. Su juego por defecto
+incluyó `User-Agent: ... (+ofertascl-bot)`, `Accept-Language: es-CL,es;q=0.9`,
+`Accept: */*`, `Accept-Encoding: gzip, deflate` y `Connection: keep-alive`.
+La misma sesión HTTP solicitó primero el JSON de `calzado` y luego la ficha
+oficial del primer producto del JSON:
+
+| solicitud | headers adicionales | respuesta | contenido comprobado |
+|---|---|---|---|
+| `calzado/products.json?limit=250&page=1` | ninguno | 200, 250 productos | el primer `handle` coincide con la ficha probada |
+| ficha de `3027000-001-N11` | ninguno | **429**, `Retry-After: 60` | 18 bytes, sin producto |
+| la misma ficha | `BROWSER_HEADERS_JSON` completo de `scrapers/http.py` | 200 de 14.416 bytes una vez; **429** al repetir | el 200 no tenía `Product` JSON-LD; no prueba precio ni talla comprable |
+
+`BROWSER_HEADERS_JSON` cambia simultáneamente a UA sin sufijo, `Accept:
+application/json`, `Accept-Language: es-CL,es;q=0.9,en;q=0.8`, `Sec-Fetch-*`,
+`Sec-Ch-Ua-*` y los demás headers de ese diccionario. No se atribuye el 200 a
+uno solo de ellos. Una segunda respuesta 429 de 169 bytes traía
+`TOO_MANY_REQUESTS`. **Estado: fuente comprobada (2/5)**; sigue sin adaptador
+probado ni URL de compra verificada. El 200 corto no cambia el veredicto.
