@@ -471,7 +471,9 @@ def test_cuenta_contra_lo_ya_publicado_hoy(monkeypatch):
     monkeypatch.setattr(ranker, "DEDUP_ENABLED", True)
     ya = PostedToday(
         total=1,
-        dedup_keys={ranker.dedup_key("Parlante Bluetooth Flip 7 Squad", Decimal("79990"))},
+        dedup_keys={
+            (1, ranker.dedup_key("Parlante Bluetooth Flip 7 Squad", Decimal("79990")))
+        },
     )
     cands = [make(9, name="Parlante Bluetooth Flip 7 Azul", price="79990")]
     assert ranker.select(cands, posted=ya, now=NOW, max_per_day=20, limit=1) == []
@@ -489,3 +491,18 @@ def test_un_duplicado_no_gasta_cupo_de_la_cuota(monkeypatch):
     chosen = ranker.select(cands, posted=PostedToday(), now=NOW, max_per_day=2)
     assert len(chosen) == 2
     assert "Notebook Lenovo Yoga" in [c.name for c in chosen]
+
+
+def test_el_mismo_producto_en_DOS_tiendas_se_publica_dos_veces(monkeypatch):
+    """Corrección medida: cada comercio es una opción de compra distinta.
+
+    Pasó dos veces entre el 4 y el 11-nov (un microondas Thomas en `easy` y
+    `paris`, unos audífonos en `paris` y `falabella`, los dos al mismo precio).
+    Retener uno le saca al suscriptor la opción, no el ruido.
+    """
+    monkeypatch.setattr(ranker, "DEDUP_ENABLED", True)
+    cands = [
+        make(1, name="Microondas 18 litros TH-18B05 Thomas", price="47990", store_id=1),
+        make(2, name="Microondas 18 litros TH-18B05 Thomas", price="47990", store_id=2),
+    ]
+    assert len(ranker.select(cands, posted=PostedToday(), now=NOW, max_per_day=20)) == 2

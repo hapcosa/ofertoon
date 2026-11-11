@@ -269,9 +269,16 @@ class PostedToday:
     by_store: dict[int, int] = field(default_factory=dict)
     by_category: dict[int | None, int] = field(default_factory=dict)
     last_posted_at: datetime | None = None
-    #: Claves `dedup_key` de lo ya publicado hoy en ESTE destino. Vacío cuando
-    #: `DEDUP_ENABLED` está apagada, y entonces no cuesta nada computarlo.
-    dedup_keys: set[str] = field(default_factory=set)
+    #: `(store_id, dedup_key)` de lo ya publicado hoy en ESTE destino.
+    #:
+    #: ⚠️ La tienda es parte de la clave a propósito, y es una corrección medida:
+    #: sin ella, el mismo producto en dos tiendas colapsaba. Pasó dos veces entre
+    #: el 4 y el 11-nov —un microondas Thomas en `easy` y `paris`, unos audífonos
+    #: en `paris` y `falabella`, los dos al mismo precio— y **cada comercio es una
+    #: opción de compra distinta**: despacho, garantía y medios de pago no son los
+    #: mismos. Retener uno le saca al suscriptor la opción, no el ruido. Cuesta 2
+    #: retenciones de 31 sobre lo publicado.
+    dedup_keys: set[tuple[int, str]] = field(default_factory=set)
 
 
 def local_day_bounds(now: datetime) -> tuple[datetime, datetime]:
@@ -345,7 +352,11 @@ def select(
             break
         if limit is not None and len(chosen) >= limit:
             break
-        clave = dedup_key(candidate.name, candidate.price) if DEDUP_ENABLED else None
+        clave = (
+            (candidate.store_id, dedup_key(candidate.name, candidate.price))
+            if DEDUP_ENABLED
+            else None
+        )
         if clave is not None and clave in vistos:
             logger.info(
                 "dedup store=%s candidato=%s clave=%r",
@@ -513,7 +524,7 @@ async def load_posted_today(
     # Se computan siempre, aunque `DEDUP_ENABLED` esté apagada: las filas ya
     # están en memoria y así prender el flag no necesita redesplegar la query.
     claves = {
-        dedup_key(row["name_raw"], row["price"])
+        (row["store_id"], dedup_key(row["name_raw"], row["price"]))
         for row in rows
         if row["name_raw"] is not None and row["price"] is not None
     }
