@@ -77,3 +77,21 @@ después de la **primera ingesta real**.
 - Conservar agotados en la serie y usar el stock del propio listado; el fixture
   real incluye uno disponible, uno agotado y uno con precio anómalo.
 - `price_normal` solo si supera el vigente; ambos en CLP enteros.
+
+## Alerta de cambio del centinela (11-nov, continuación)
+
+Sobre los mismos 741 artículos, el patrón «un precio compartido por tres o más
+SKUs distintos y todos agotados» dio **29 precios**. Solo uno era el centinela
+conocido: los otros **28 son precios plausibles**, compartidos por notebooks
+distintos; incluso $699.990 aparece en 13 agotados. Subir `n_skus` hasta 10
+dejaría un falso positivo y perdería el centinela de tres. La condición «todos
+agotados» ya estaba aplicada y tampoco basta.
+
+La alerta queda limitada al patrón repetido entre al menos tres agotados **y**
+precio superior al mayor precio comprable del mismo barrido. Ese máximo fue
+$3.873.990: solo $21.539.990 cumple en esta muestra, por lo que el falso
+positivo observado es 0/28. El límite es explícito: un nuevo placeholder que
+caiga dentro del rango de precios comprables no activará la alerta. El valor
+exacto conocido sigue excluido; los valores nuevos solo se avisan, no se
+rechazan. Un test cambia el precio a $20.539.990 y verifica el warning; al
+quitar la llamada de logging **en el archivo del adaptador**, el test falla.
