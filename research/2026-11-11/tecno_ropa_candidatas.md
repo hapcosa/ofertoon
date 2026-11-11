@@ -114,6 +114,27 @@ PrestaShop, VTEX, Magento, Jumpseller ni `__NEXT_DATA__`; no diagnostica su
 plataforma. Todoclick ya tiene las doce respuestas de su llave de notebooks;
 las otras cinco siguen en triage. Ninguna se declaró inaccesible.
 
+## Revalidación posterior del mismo día
+
+- **BIP** avanzó de triage a adaptador probado: la hoja `categoria/932`
+  entregó 66 notebooks en cuatro páginas y dos barridos estables. Ver
+  [las doce respuestas y la condición de efectivo/transferencia](bip_notebooks.md).
+- **MacOnline** es Spree (firma `Spree.fetch_cart()` y rutas `/t/`).
+  `/t/mac` es una portada sin grid de precios; `/t/macbook-air-m5` tiene dos
+  productos, ambos con precio «Desde» por variantes. `/t/musica` sí pagina
+  productos de audio (12 tarjetas en página 1), pero mezcla variantes con
+  precio «Desde» y accesorios. Falta resolver el precio de variante comprable
+  y separar hojas disjuntas antes de escribir adaptador.
+- **Winpy** entrega 40 artículos en la primera página de
+  `/portatiles/notebooks/` y enlaza `/paged/2/` a `/paged/4/`. El grid de esa
+  página no publica un estado de stock; incluye «USADO». Su robots declara
+  `Crawl-delay: 5`, de modo que cuatro páginas costarían al menos 20 s. Falta
+  control de stock y catálogo completo.
+- **Mercado Digital** hoy es una página de servicios de seguridad electrónica,
+  sin precios ni fichas comprables en la navegación. **PC Hardware** muestra
+  nombres de categorías y deriva «Consulte Aquí» al contacto, sin precio de
+  producto. El 200 de sus portadas no constituye fuente de catálogo.
+
 ## Propuesta medida de categoría: manualidades
 
 La categoría que falta sería **`manualidades`**: materiales y herramientas para
