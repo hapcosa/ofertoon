@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from scrapers.base import CategoryRef, StoreAdapter
+from scrapers.http import BROWSER_USER_AGENT
 from scrapers.stores.lider import INDEX_URL, LiderAdapter, product_from_page, sitemap_locations
 
 PRODUCTS = json.loads((Path(__file__).parent / "fixtures" / "lider_products.json").read_text())
@@ -80,8 +81,13 @@ async def test_sitemap_carga_una_vez_y_solo_las_llaves_elegidas():
         def __init__(self):
             self.calls = []
 
-        async def get_text(self, url, *, rps):
+        async def get_text(self, url, *, rps, headers=None):
             self.calls.append(url)
+            if url.startswith("https://super.lider.cl/ip/"):
+                # El UA por defecto empezó a recibir /blocked con HTTP 200.
+                assert headers == {"User-Agent": BROWSER_USER_AGENT}
+            else:
+                assert headers is None
             return {INDEX_URL: index, map_url: sitemap, first["source_url"]: html_for(first), second["source_url"]: html_for(second)}[url]
 
     http = HttpStub()

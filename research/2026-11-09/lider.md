@@ -28,4 +28,31 @@ se mide el **2026-12-09**.
 - El precio de la ficha se ingresa como CLP entero. La señal del detector sigue siendo `1 − price_today / p50_60d` de nuestra serie.
 - Los agotados sin precio no generan observación. Si vuelven a stock, retoman su misma identidad de SKU.
 - La primera pasada confirmó **571 observaciones de 571 productos con precio** el 9-nov; la segunda, **574 observaciones** el 10-nov. Hay **575 listings activos** y **1.145 puntos** de precio en total. Las cuatro corridas de las dos llaves terminaron `ok`, sin errores de Lider. Los 999 EAN son el universo de fichas seleccionadas, no el número de productos con stock y precio. No hay medición directa de bytes transferidos en producción; ~0,8 GB/pasada sigue siendo una estimación por tamaño de ficha.
+- Revalidación de solo lectura el 10-nov después del reinicio del equipo: **581 listings activos, 1.720 puntos de precio y seis corridas `ok`**, la última iniciada a las 17:40 UTC. `is_active` y `publish_enabled` siguen `true`. Es la tercera pasada de las dos llaves; la ingesta está ocurriendo. El primer día posible de publicación continúa siendo el 18-nov, sujeto al historial mínimo y a que el precio caiga de verdad frente a nuestra baseline.
 - El primer día posible con diez días distintos es el **18-nov**, si cada producto mantiene stock y registra al menos un precio diario. Una publicación depende además de una baja real contra nuestra mediana de precios, del umbral de la categoría y de las demás guardas del detector.
+
+## Incidente de acceso a fichas — 2026-11-11
+
+Consulta **solo de lectura** a producción: Líder seguía activo y con
+`publish_enabled=true`, 581 listings activos, 1.720 puntos de precio y seis
+corridas `ok`, pero las dos llaves fallaron en la pasada de la mañana del
+11-nov. La serie seguía en **dos días distintos** (9 y 10-nov); no entraron
+puntos del 11-nov hasta esa consulta.
+
+La primera ficha de cada llave respondió HTTP 200 tras redirigir a
+`https://super.lider.cl/blocked?...`, título «Robot or human?» y cero bloques
+Product JSON-LD. El adaptador falló cerrado con `ValueError: ficha sin Product
+JSON-LD`, correctamente: tomar esa página como producto o agotado habría creado
+una serie falsa. Se reprodujo con `DEFAULT_USER_AGENT` en ambas URLs. Con
+`BROWSER_USER_AGENT` de `scrapers/http.py`, las dos fichas dieron HTTP 200 en
+su URL original y `product_from_page` las leyó **4/4 veces cada una**: una con
+precio y otra agotada. `BROWSER_HEADERS` también abrió la segunda ficha. Los
+sitemaps con el UA identificable sí se cargaron en producción; el cambio se
+acota a las fichas `/ip/`.
+
+Corrección preparada en `scrapers/stores/lider.py`, con test de contrato que
+fija el header por ficha. **Pendiente de integración y despliegue por el dueño**;
+no se reiniciaron servicios desde este worktree. El 18-nov sigue siendo posible
+solo si la ingesta del 11-nov se recupera y no se pierde otro día. Si se pierde
+el 11-nov, el primer día posible pasa al **19-nov** como mínimo; después deben
+cumplirse la baja real frente a nuestra baseline y las demás guardas.
