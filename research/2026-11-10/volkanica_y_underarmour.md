@@ -2,10 +2,10 @@
 
 **Decisión:** preparar Volkanica con la única llave `vestuario` en la categoría
 interna `deporte-vestuario`. Preparar la migración 61 sin aplicarla; la tienda
-nace con publicación apagada. Under Armour permanece en investigación: el JSON
-de calzado es accesible con los headers del proyecto, pero la ficha del producto
-elegido respondió 429 y hoy no hubo un control real de producto completamente
-agotado. No se declara bloqueada.
+nace con publicación apagada. Under Armour tiene fuente JSON comprobada, pero
+permanece sin adaptador probado: el listado es accesible con los headers del
+proyecto, mientras la ficha del producto elegido respondió 429 y no hubo un
+control real de producto completamente agotado. No se declara prohibida.
 
 ## Las doce preguntas de Volkanica
 
@@ -35,3 +35,29 @@ El agente 3 investiga `/api/mcp` de la plataforma para sus tiendas de mascotas.
 Esta investigación no golpeó ningún host Jumpseller ni escribió una familia
 compartida. El resultado de esa investigación se reutilizará si luego se abren
 las candidatas de artesanía y hogar.
+
+## Under Armour: revalidación del 11 de noviembre
+
+**Estado: fuente comprobada para la colección JSON, sin adaptador probado.** La
+primera página de `collections/calzado/products.json?limit=250&page=1` volvió a
+responder **200 con 250 productos** usando `DEFAULT_USER_AGENT` y
+`Accept-Language: es-CL,es;q=0.9`. El robots siguió en 200, permitió esa URL y
+no declaró `Crawl-delay` aplicable. Los dos barridos completos del 10-nov siguen
+siendo la prueba de cobertura y orden; esta revalidación no fue otro barrido.
+
+La ficha oficial del producto `3027000-001-N11`, tanto en `/products/` como en
+`/collections/calzado/products/`, quedó **429 con `DEFAULT_USER_AGENT`** en
+intentos repetidos; la respuesta declaró `Retry-After: 60`. Con
+`BROWSER_HEADERS` de HTML hubo **403** y una respuesta con parámetro de desafío
+de Shopify. Con `BROWSER_HEADERS_JSON` hubo respuestas variables, entre **200
+de 14.437 bytes** y **429**; no se confirmó que el 200 contuviera la ficha real
+con precio y talla, así que no se cuenta como acceso de compra verificado. Una
+repetición posterior de ambas identidades (`DEFAULT_USER_AGENT` y
+`BROWSER_HEADERS_JSON`) dio **429/429**. La [ficha oficial](https://www.underarmour.cl/collections/calzado/products/zapatilla-hombre-ua-charged-surge-4-under-armour-3027000-001-n11)
+existe para compradores, pero el adaptador HTTP del proyecto no accede a ella de
+forma estable.
+
+Se mantiene en la cola de investigación: la **fuente de precios y stock del
+listado está comprobada**; falta validar una URL de compra accesible para el
+proyecto y una política de stock que no anuncie una talla agotada. No se añade
+migración ni se declara la tienda prohibida por un bloqueo de ficha fechado.
