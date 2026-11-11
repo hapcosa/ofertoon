@@ -1,0 +1,449 @@
+match,clave,tienda,gtin_raw,categoria,marca,nombre,precio_clp,en_stock,pum,pum_unidad
+digito_control,2080000002,lider,00002080000002,supermercado,Ariel,"Detergente Concentrado Capsulas Quita Manchas y Abrillantador Pote, 57 Un",23990,True,,
+digito_control,2080000002,unimarc,20800000024,supermercado,Ariel,Detergente cápsulas Ariel 3 en 1 power pods 57 un,25850,True,454,unidad
+digito_control,3077209094,lider,00003077209094,supermercado,Downy,"Perlas Aromaticas Para La Ropa, Aroma Fresh Protect April Fresh, 141 g",7090,True,,
+digito_control,3077209094,unimarc,30772090947,supermercado,Downy,Perlas de perfume Downy april fresh 141 g,7590,True,53830,Kg
+digito_control,3384400101,lider,00003384400101,supermercado,Badia,"Sazón Completo, 340,2 g",9990,True,,
+digito_control,3384400101,unimarc,33844001018,supermercado,Badia,Sazón completa Badia frasco 340.2 g,10850,True,31912,Kg
+digito_control,3384400107,lider,00003384400107,supermercado,Badia,"Ají Rojo en Hojuelas Frasco, 127 g",6490,True,,
+digito_control,3384400107,unimarc,33844001070,supermercado,Badia,Ají rojo molido Badia grueso 127.6 g,6890,True,53828,Kg
+digito_control,3384400114,lider,00003384400114,supermercado,Badia,"Sal De Ajo, 453,6 g",7190,True,,
+digito_control,3384400114,unimarc,33844001148,supermercado,Badia,Sal de ajo Badia frasco 453.6 g,7950,True,17511,Kg
+digito_control,3384400220,lider,00003384400220,supermercado,Badia,"Ajo Picado En Aceite Oliva Frasco, 226,7 g",6090,True,,
+digito_control,3384400220,unimarc,33844002206,supermercado,Badia,CONDIMENTO AJO PICADO CON ACEITE DE OLIVA BADIA 226G,6290,True,27709,Kg
+digito_control,3384400617,lider,00003384400617,supermercado,Badia,"Pimienta Limón Frasco, 680 g",13690,True,,
+digito_control,3384400617,unimarc,33844006174,supermercado,Badia,CONDIMENTO PIMIENTA LIMON BADIA 680G,14190,True,20868,Kg
+digito_control,3700050960,lider,00003700050960,supermercado,Tide,"Detergente en Cápsulas Pods 3 en 1 Doypack 31 capsulas, 776 g",19990,True,,
+digito_control,3700050960,unimarc,37000509608,supermercado,Tide,Detergente en cápsulas Pods Tide 31un,21350,True,689,unidad
+digito_control,400845542371,lider,00400845542371,supermercado,Dr Beckmann,"Quitamanchas Cepillo Prelavado Botella, ml",4550,True,,
+digito_control,400845542371,unimarc,4008455423715,supermercado,Dr Beckmann,Quitamanchas Dr. Beckmann prelavado 250 ml,6290,True,25160,litro
+digito_control,400845542541,lider,00400845542541,supermercado,Dr Beckmann,"Blanqueador Intenso Bolsitas Super Blanco Caja, g",4190,True,,
+digito_control,400845542541,unimarc,4008455425412,supermercado,Dr Beckmann,Blanqueador Dr. Beckmann súper blanco 240 g,6290,True,26208,Kg
+digito_control,400845545861,lider,00400845545861,supermercado,Dr Beckmann,"Quitamanchas Líquido Desodorante y Sudor Botella Gatillo, ml",6490,True,,
+digito_control,400845545861,unimarc,4008455458618,supermercado,Dr Beckmann,Quitamanchas Dr. Beckmann desodorante y sudor 250 ml,9090,True,36360,litro
+digito_control,400845554841,lider,00400845554841,supermercado,Dr Beckmann,"Toallitas Renovadoras de Negros Caja, Un",4250,True,,
+digito_control,400845554841,unimarc,4008455548418,supermercado,Dr Beckmann,Renovador Dr. Beckmann ropa negra 8 un,6250,True,781,unidad
+digito_control,4139000002,lider,00004139000002,supermercado,Kikkoman,"Salsa de Soya, 296 ml",6390,True,,
+digito_control,4139000002,unimarc,41390000027,supermercado,Kikkoman,Salsa de soya Kikkoman 296 ml,5790,True,19561,litro
+digito_control,4139000003,lider,00004139000003,supermercado,Kikkoman,"Salsa de Soya, 591 ml",7890,True,,
+digito_control,4139000003,unimarc,41390000034,supermercado,Kikkoman,Salsa soya Kikkoman 591 ml,7000,True,11844,litro
+digito_control,690208897656,lider,00690208897656,supermercado,Drive,"Detergente Concentrado Líquido Expert Botella, 1,8 L",9990,True,,
+digito_control,690208897656,unimarc,6902088976564,supermercado,Drive,Detergente líquido Drive expert botella 1.8 L,9990,True,5550,litro
+digito_control,690208897658,lider,00690208897658,supermercado,Drive,"Detergente Líquido Concentrado Expert Líquido Botella, 2.8 L",12690,True,,
+digito_control,690208897658,unimarc,6902088976588,supermercado,Drive,Detergente líquido Drive expert botella 2.8 L,11990,True,4282,litro
+digito_control,690208897660,lider,00690208897660,supermercado,Drive,"Detergente Concentrado Líquido Expert Doypack, 1.8 L",8990,True,,
+digito_control,690208897660,unimarc,6902088976601,supermercado,Drive,Detergente líquido Drive expert doypack 1.8 L,8990,True,4994,litro
+digito_control,690208898225,lider,00690208898225,supermercado,Rinso,"Detergente En Polvo Hortensias y Flores Blancas, 2.5 kg",5790,True,,
+digito_control,690208898225,unimarc,6902088982251,supermercado,Rinso,Detergente en polvo hortensias y flores blancas RINSO 2.5kg,5990,True,2396,Kg
+digito_control,690208898226,lider,00690208898226,supermercado,Rinso,"Detergente En Polvo Lirios y Rosas, 2.5 kg",5790,True,,
+digito_control,690208898226,unimarc,6902088982268,supermercado,Rinso,Detergente en polvo  con fragancia a lirios y rosas RINSO 2.5kg,5990,True,2396,Kg
+digito_control,750043515385,lider,00750043515385,supermercado,Downy,"Suavizante Downy Frescor Da Primavera 1L Rinde 4L, 1000 mL",7290,True,,
+digito_control,750043515385,unimarc,7500435153850,supermercado,Downy,Suavizante Downy frescor de pimavera 1 L rinde 4L,5990,True,5990,litro
+digito_control,750043516000,lider,00750043516000,supermercado,Downy,"Suavizante Concentrado Líquido Sofisticado Frutal Botella, 900 ml",5690,True,,
+digito_control,750043516000,unimarc,7500435160001,supermercado,Downy,Suavizante Downy mistico 900 ml (rinde 2L),7790,True,8656,litro
+digito_control,750043516008,lider,00750043516008,supermercado,Downy,"Suavizante Concentrado Líquido Sofisticado Frutal Botella, 450 ml",3790,True,,
+digito_control,750043516008,unimarc,7500435160087,supermercado,Downy,Suavizante Downy mistico 450 ml (rinde 1.8 L),3990,True,8867,litro
+digito_control,750043518778,lider,00750043518778,supermercado,Ariel,"Pack 2 Detergentes Concentrado Líquido Doble Poder  1,8 L c/u Botella, 3.6 L",16750,True,,
+digito_control,750043518778,unimarc,7500435187787,supermercado,Ariel,Pack Detergente líquido Ariel doble poder 3.6 L,18850,True,5236,litro
+digito_control,750043520128,lider,00750043520128,supermercado,Downy,"Suavizante Concentrado Líquido Brisa Intensa Botella, 1 L",5390,True,,
+digito_control,750043520128,unimarc,7500435201285,supermercado,Downy,Suavizante Downy brisa intenso 1 L (rinde 4L),5990,True,5990,litro
+digito_control,750043520129,lider,00750043520129,supermercado,Downy,"Suavizante Concentrado Líquido Brisa Intensa Botella, 500 ml",3990,True,,
+digito_control,750043520129,unimarc,7500435201292,supermercado,Downy,Suavizante Downy brisa intenso 500 ml (rinde 2L),4090,True,8180,litro
+digito_control,750043525955,lider,00750043525955,supermercado,Downy,"Suavizante concentrado verano tropical, 500 ml",3990,True,,
+digito_control,750043525955,unimarc,7500435259552,supermercado,Downy,Suavizante Downy verano tropical 500 ml rinde 2 L,4290,True,8580,litro
+digito_control,750043525958,lider,00750043525958,supermercado,Downy,"Suavizante concentrado verano tropical, 1 L",5150,True,,
+digito_control,750043525958,unimarc,7500435259583,supermercado,Downy,Suavizante Downy verano tropical 1 L rinde 4 L,5750,True,5750,litro
+digito_control,750619514383,lider,00750619514383,supermercado,Downy,"Suavizante Concentrado Líquido Brisa de Verano Botella, 500 ml",3990,True,,
+digito_control,750619514383,unimarc,7506195143834,supermercado,Downy,Suavizante Downy brisa de verano 500 ml (rinde 2L),4090,True,8180,litro
+digito_control,750619514387,lider,00750619514387,supermercado,Downy,"Suavizante Downy Frescor Da Primavera 500mL Rinde 2L, 500 mL",3990,True,,
+digito_control,750619514387,unimarc,7506195143872,supermercado,Downy,Suavizante Downy frescor de primavera 500 mL rinde 2 L,4090,True,8180,litro
+digito_control,750633933264,lider,00750633933264,supermercado,Downy,"Suavizante Concentrado Líquido Brisa de Verano Botella, 1 l",5390,True,,
+digito_control,750633933264,unimarc,7506339332643,supermercado,Downy,Suavizante Downy brisa de verano 1 L (rinde 4L),5990,True,5990,litro
+digito_control,770213700713,lider,00770213700713,supermercado,Clorox,"Quitamanchas Polvo Ultra Blancos Sin Cloro Doypack, 90 g",1450,True,,
+digito_control,770213700713,unimarc,7702137007138,supermercado,Clorox,Ultra quitamanchas Clorox ropa blanca 90 g,1590,True,17667,Kg
+digito_control,770213700714,lider,00770213700714,supermercado,Clorox,"Quitamanchas Polvo Ultra Colores Sin Cloro Doypack, 90 g",1450,True,,
+digito_control,770213700714,unimarc,7702137007145,supermercado,Clorox,Ultraquitamanchas Clorox ropa color doypack 90 g,1590,True,17667,Kg
+digito_control,770262620462,lider,00770262620462,supermercado,Vanish,"Quitamanchas Polvo Ropa Blanca Frasco, 450 g",8590,True,,
+digito_control,770262620462,unimarc,7702626204628,supermercado,Vanish,Quitamanchas Vanish blanco polvo 450 g,9090,True,20200,Kg
+digito_control,770262621482,lider,00770262621482,supermercado,Vanish,"Quitamanchas Polvo Ropa Color Doypack, 450 g",7190,True,,
+digito_control,770262621482,unimarc,7702626214825,supermercado,Vanish,Quitamanchas en polvo Vanish rosa repuesto 450 g,6400,True,14222,Kg
+digito_control,770262621483,lider,00770262621483,supermercado,Vanish,"Quitamanchas Polvo Ropa Blanca Doypack, 450 g",7190,True,,
+digito_control,770262621483,unimarc,7702626214832,supermercado,Vanish,Quitamanchas en polvo Vanish blanco repuesto 450 g,6400,True,14222,Kg
+digito_control,770262621493,lider,00770262621493,supermercado,Vanish,"Quitamanchas Líquido Ropa Color Doypack, 450 ml",1990,True,,
+digito_control,770262621493,unimarc,7702626214931,supermercado,Vanish,Quitamanchas gel Vanish rosa doypack 450 ml,2390,True,5311,litro
+digito_control,770262621494,lider,00770262621494,supermercado,Vanish,"Quitamanchas Líquido Ropa Blanca Doypack, 450 ml",1990,True,,
+digito_control,770262621494,unimarc,7702626214948,supermercado,Vanish,Quitamanchas gel Vanish blanco doypack 450 ml,2390,True,5311,litro
+digito_control,770262621699,lider,00770262621699,supermercado,Vanish,"Quitamanchas Líquido Ropa Color Doypack, 800 ml",3190,True,,
+digito_control,770262621699,unimarc,7702626216997,supermercado,Vanish,Quitamanchas líquido Vanish rosa doypack 800 ml,3750,True,4688,litro
+digito_control,770262621700,lider,00770262621700,supermercado,Vanish,"Quitamanchas Líquido Ropa Blanca Doypack, 800 ml",3190,True,,
+digito_control,770262621700,unimarc,7702626217000,supermercado,Vanish,Quitamanchas gel Vanish blanco doypack 800 ml,3750,True,4688,litro
+digito_control,770262621703,lider,00770262621703,supermercado,Vanish,"Quitamanchas Polvo Ropa Color Doypack, 850 g",11590,True,,
+digito_control,770262621703,unimarc,7702626217031,supermercado,Vanish,Quitamanchas Vanish polvo rosa doypack 850 g,12590,True,14812,Kg
+digito_control,770262621704,lider,00770262621704,supermercado,Vanish,"Quitamanchas Polvo Ropa Blanca Doypack, 850 g",11590,True,,
+digito_control,770262621704,unimarc,7702626217048,supermercado,Vanish,Quitamanchas Vanish blanco polvo doypack 850 g,12590,True,14812,Kg
+digito_control,770262621867,lider,00770262621867,supermercado,Vanish,"Quitamanchas Polvo Ropa Color Doypack, 100 g",1850,True,,
+digito_control,770262621867,unimarc,7702626218670,supermercado,Vanish,Quitamanchas polvo ropa color Vanish doypack 100gr,2190,True,21900,Kg
+digito_control,770262621868,lider,00770262621868,supermercado,Vanish,"Quitamanchas Polvo Ropa Blanca Doypack, 100 g",1850,True,,
+digito_control,770262621868,unimarc,7702626218687,supermercado,Vanish,Quitamanchas polvo ropa blanca Vanish doypack 100gr,2190,True,21900,Kg
+digito_control,770262621939,lider,00770262621939,supermercado,Vanish,"Quitamanchas Líquido Ropa Color Doypack, 1.8 L",5750,True,,
+digito_control,770262621939,unimarc,7702626219394,supermercado,Vanish,Quitamanchas líquido Vanish rosa doypack 1.8 L,6090,True,3383,litro
+digito_control,770262621940,lider,00770262621940,supermercado,Vanish,"Quitamanchas Líquido Ropa Blanca Doypack, 1.8 L",5750,True,,
+digito_control,770262621940,unimarc,7702626219400,supermercado,Vanish,Quitamanchas Vanish gel blanco total doypack 1.8 L,6090,True,3383,litro
+digito_control,779027200831,lider,00779027200831,supermercado,Natura,"Aceite Vegetal Botella, 900 ml",2000,True,,
+digito_control,779027200831,unimarc,7790272008318,supermercado,Natura,Aceite vegetal Natura 900 ml,2320,True,2578,litro
+digito_control,779113000243,lider,00779113000243,supermercado,Finish,"Abrillantador para lavavajillas, 400 ml",3490,True,,
+digito_control,779113000243,unimarc,7791130002431,supermercado,Finish,Abrillantador Finish para lavavajillas 400 ml,5190,True,12975,litro
+digito_control,779129000700,lider,00779129000700,supermercado,OMO,"Detergente Líquido Ultra Power Botella, 3 L",11990,True,,
+digito_control,779129000700,unimarc,7791290007000,supermercado,Omo,Detergente Omo matic multiacción líquido 3 L,15490,True,5163,litro
+digito_control,779129000702,lider,00779129000702,supermercado,OMO,"Detergente Líquido Ultra Power Doypack, 3 L",8790,True,,
+digito_control,779129000702,unimarc,7791290007024,supermercado,Omo,Detergente Omo matic multiacción líquido recarga 3 L,9250,True,3083,litro
+digito_control,779129079576,lider,00779129079576,supermercado,OMO,"Detergente en Polvo Bicarbonato Ultra Power Bolsa, 2,7 kg",9050,True,,
+digito_control,779129079576,unimarc,7791290795761,supermercado,Omo,Detergente en polvo Omo con bicarbonato 2.7 Kg,9990,True,3700,litro
+digito_control,779325309877,lider,00779325309877,supermercado,Poett,"Aromatizante Tela Líquido Sedosa Primavera Frasco, 250 ml",3490,True,,
+digito_control,779325309877,unimarc,7793253098773,supermercado,Poett,Aromatizante de tela Poett primavera 250 ml,4150,True,16600,litro
+digito_control,779325309906,lider,00779325309906,supermercado,Poett,"Aromatizante Tela Líquido Sedosa Primavera Frasco, 450 ml",4790,True,,
+digito_control,779325309906,unimarc,7793253099060,supermercado,Poett,Aromatizante de tela Poett primavera repuesto 450 ml,5090,True,11311,litro
+digito_control,780132000000,lider,00780132000000,supermercado,Miraflores,"Aceite Maravilla Botella., 900 ml",2350,True,,
+digito_control,780132000000,unimarc,7801320000007,supermercado,Miraflores,Aceite Miraflores maravilla botella 900 cc,2750,True,3056,litro
+digito_control,780132024202,lider,00780132024202,supermercado,Miraflores,"Aceite Vegetal Botella, 900 ml",2590,True,,
+digito_control,780132024202,unimarc,7801320242025,supermercado,Miraflores,Aceite Miraflores vegetal botella 900 cc,2390,True,2656,litro
+digito_control,780142000060,lider,00780142000060,supermercado,Banquete,"Aceite Oliva Extra Virgen Botella, 500 ml",9990,True,,
+digito_control,780142000060,unimarc,7801420000600,supermercado,Banquete,Aceite de oliva Banquete extra virgen 500 ml,9490,True,18980,litro
+digito_control,780142000061,lider,00780142000061,supermercado,Banquete,"Aceite Oliva Extra Virgen Botella, 250 ml",5390,True,,
+digito_control,780142000061,unimarc,7801420000617,supermercado,Banquete,Aceite de oliva Banquete extra virgen 250 ml,5890,True,23560,litro
+digito_control,780142000077,lider,00780142000077,supermercado,Banquete,"Aceite Oliva Extra Virgen Botella, 1 L",13990,True,,
+digito_control,780142000077,unimarc,7801420000778,supermercado,Banquete,Aceite de oliva Banquete extra virgen 1 L,17150,True,17150,litro
+digito_control,780231556047,lider,00780231556047,supermercado,Imperatore,"Aceto Balsámico Botella, 500 ml",2950,True,,
+digito_control,780231556047,unimarc,7802315560476,supermercado,Imperatore,Aceto balsámico Imperatore 500 ml,2790,True,5580,litro
+digito_control,780233710103,lider,00780233710103,supermercado,Traverso,"Vinagre de Vino Blanco Botella, 500 ml",1090,True,,
+digito_control,780233710103,unimarc,7802337101039,supermercado,Traverso,Vinagre vino blanco Traverso 500 ml,1350,True,2700,litro
+digito_control,780233710106,lider,00780233710106,supermercado,Traverso,"Vinagre de Vino Rosado Botella, 1000 cc",1750,True,,
+digito_control,780233710106,unimarc,7802337101060,supermercado,Traverso,Vinagre Traverso vino rosado 1 L,2350,True,2350,litro
+digito_control,780233710112,lider,00780233710112,supermercado,Traverso,"Vinagre Incoloro Botella, 500 ml",990,True,,
+digito_control,780233710112,unimarc,7802337101121,supermercado,Traverso,Vinagre incoloro Traverso 500 ml,1000,True,2000,litro
+digito_control,780233710115,lider,00780233710115,supermercado,Traverso,"Vinagre incoloro pet, 1000 ml",1790,True,,
+digito_control,780233710115,unimarc,7802337101152,supermercado,Traverso,Vinagre incoloro Traverso 1lt,1990,True,1990,litro
+digito_control,780233791110,lider,00780233791110,supermercado,Traverso,"Vinagre Incoloro, 3 L",4890,True,,
+digito_control,780233791110,unimarc,7802337911102,supermercado,Traverso,Vinagre incoloro Traverso 3 L,5490,True,1830,litro
+digito_control,780233794216,lider,00780233794216,supermercado,Traverso,"Vinagreta Balsámica Botella, 255 ml",2450,True,,
+digito_control,780233794216,unimarc,7802337942168,supermercado,Traverso,Vinagreta condimento Traverso 255 ml,2650,True,10392,litro
+digito_control,780233794217,lider,00780233794217,supermercado,Traverso,"Limoneta, 255 ml",2290,True,,
+digito_control,780233794217,unimarc,7802337942175,supermercado,Traverso,Limoneta condimento Traverso botella 255 ml,2450,True,9608,litro
+digito_control,780233794220,lider,00780233794220,supermercado,Traverso,"Vinagre De Manzana Sin Filtrar Botella, 500 ml",3990,True,,
+digito_control,780233794220,unimarc,7802337942205,supermercado,Traverso,Vinagre de manzana Traverso sin filtrar 500 ml,4190,True,8380,litro
+digito_control,780233797776,lider,00780233797776,supermercado,Traverso,"Sucedáneo Con 60% de jugo de limón Botella, 320 ml",1690,True,,
+digito_control,780233797776,unimarc,7802337977764,supermercado,Traverso,Aliño limón Traverso 60% limón natural 320 ml,1950,True,6094,litro
+digito_control,780233797940,lider,00780233797940,supermercado,Vitta,"Vinagre de Manzana Orgánico, 500 ml",5990,True,,
+digito_control,780233797940,unimarc,7802337979409,supermercado,Vitta,Vinagre de manzana Vitta orgánico 500 ml,6590,True,13180,litro
+digito_control,780241000022,lider,00780241000022,supermercado,Gourmet,"Curry en Polvo Frasco, 27 g",1750,True,,
+digito_control,780241000022,unimarc,7802410000228,supermercado,Gourmet,Curry Gourmet frasco 27 g,1890,True,70000,Kg
+digito_control,780241000044,lider,00780241000044,supermercado,Gourmet,"Mix de Pimientas Molinillo Sazonador, 43 g",4790,True,,
+digito_control,780241000044,unimarc,7802410000440,supermercado,Gourmet,Mix Pimientas Gourmet premium con molinillo 43 g,5350,True,124419,Kg
+digito_control,780241000045,lider,00780241000045,supermercado,Gourmet,"Condimento Molido Pollo Molinillo, 32 g",4490,True,,
+digito_control,780241000045,unimarc,7802410000457,supermercado,Gourmet,Molinillo condimento pollo Gourmet premium 32 g,4990,True,155938,Kg
+digito_control,780241000046,lider,00780241000046,supermercado,Gourmet,"Condimento Molido Carne Molinillo, 45 g",4490,True,,
+digito_control,780241000046,unimarc,7802410000464,supermercado,Gourmet,Molinillo condimentado Gourmet carne premium 45 g,4990,True,110889,Kg
+digito_control,780241000052,lider,00780241000052,supermercado,Gourmet,"Azafrán en Hebras Bolsa, 0,5 g",5490,True,,
+digito_control,780241000052,unimarc,7802410000525,supermercado,Gourmet,Azafrán en hebras Gourmet premium 0.5 g,5790,True,5790000,Kg
+digito_control,780241000137,lider,00780241000137,supermercado,Gourmet,"Ají de Color Molido Bolsa, 15 g",320,True,,
+digito_control,780241000137,unimarc,7802410001379,supermercado,Gourmet,Ají de color Gourmet sobre 15 g,250,True,16667,Kg
+digito_control,780241000159,lider,00780241000159,supermercado,Gourmet,"Sazonador en Polvo para Arroz (6 Sobres) Bolsa, 48 g",820,True,,
+digito_control,780241000159,unimarc,7802410001591,supermercado,Gourmet,Caldo en polvo Gourmet para arroz 6 un de 8 g,920,True,19167,Kg
+digito_control,780241000281,lider,00780241000281,supermercado,Gourmet,"Tomillo en Hojas Bolsa, 7 g",640,True,,
+digito_control,780241000281,unimarc,7802410002819,supermercado,Gourmet,Tomillo en Hojas Gourmet sobre 7 g,730,True,104286,Kg
+digito_control,780241000361,lider,00780241000361,supermercado,Gourmet,"Bicarbonato de Sodio, 100 g",690,True,,
+digito_control,780241000361,unimarc,7802410003618,supermercado,Gourmet,Bicarbonato Gourmet con zipper 100 g,790,True,7900,Kg
+digito_control,780241000370,lider,00780241000370,supermercado,Gourmet,"Ajo en Hojuelas Bolsa, 15 g",680,True,,
+digito_control,780241000370,unimarc,7802410003700,supermercado,Gourmet,Ajo en hojuelas Gourmet 15 g,740,True,49333,Kg
+digito_control,780241000401,lider,00780241000401,supermercado,Gourmet,"Ajo En Polvo, 100 g",1590,True,,
+digito_control,780241000401,unimarc,7802410004011,supermercado,Gourmet,Ajo en polvo Gourmet sobre 100 g,1790,True,17900,Kg
+digito_control,780241000404,lider,00780241000404,supermercado,Gourmet,"Bicarbonato, 250 g",2550,True,,
+digito_control,780241000404,unimarc,7802410004042,supermercado,Gourmet,Bicarbonato de sodio Gourmet frasco 250 g,2850,True,11400,Kg
+digito_control,780241000417,lider,00780241000417,supermercado,Gourmet,"Salsa De Carne, 165 ml",2690,True,,
+digito_control,780241000417,unimarc,7802410004172,supermercado,Gourmet,Salsa Gourmet sabor carne 165 ml,3950,True,23939,litro
+digito_control,780241000419,lider,00780241000419,supermercado,Gourmet,"Salsa Teriyaki, 165 cc",3690,True,,
+digito_control,780241000419,unimarc,7802410004196,supermercado,Gourmet,Salsa teriyaki Gourmet 165 ml,4090,True,24788,litro
+digito_control,780241000423,lider,00780241000423,supermercado,Gourmet,"Salvia Frasco, 9 g",2390,True,,
+digito_control,780241000423,unimarc,7802410004233,supermercado,Gourmet,Salvia deshidratada Gourmet frasco 9 g,2950,True,327778,Kg
+digito_control,780241000473,lider,00780241000473,supermercado,Gourmet,"Jengibre Molido En Frasco, 18 g",1750,True,,
+digito_control,780241000473,unimarc,7802410004738,supermercado,Gourmet,Jengibre en polvo gourmet frasco 18g,1950,True,108333,Kg
+digito_control,780241000483,lider,00780241000483,supermercado,Gourmet,"Merkén Condimentos, 100 g",2190,True,,
+digito_control,780241000483,unimarc,7802410004837,supermercado,Gourmet,Merquén Gourmet 100gr,2550,True,25500,Kg
+digito_control,780241000493,lider,00780241000493,supermercado,Gourmet,"Aderezo Palta Cilantro, 250 g",1990,True,,
+digito_control,780241000493,unimarc,7802410004936,supermercado,Gourmet,Aderezo para ensaladas sabor palta cilantro gourmet 250 G,3050,True,12200,Kg
+digito_control,780241000506,lider,00780241000506,supermercado,Gourmet,"Anís Estrella Frasco, 7 g",3190,True,,
+digito_control,780241000506,unimarc,7802410005063,supermercado,Gourmet,Anís estrella gourmet premium 7gr,3390,True,484286,Kg
+digito_control,780241000559,lider,00780241000559,supermercado,Gourmet,"Mayonesa Casera Frasco, 300 g",2890,True,,
+digito_control,780241000559,unimarc,7802410005599,supermercado,Gourmet,Mayonesa casera Gourmet premium frasco 300 gr,4190,True,13967,Kg
+digito_control,780241002138,lider,00780241002138,supermercado,Gourmet,"Aliño Completo Bolsa, 15 g",310,True,,
+digito_control,780241002138,unimarc,7802410021384,supermercado,Gourmet,Aliño completo Gourmet sobre 15 g,250,True,16667,Kg
+digito_control,780241004137,lider,00780241004137,supermercado,Gourmet,"Bicarbonato Bolsa, 30 g",220,True,,
+digito_control,780241004137,unimarc,7802410041375,supermercado,Gourmet,Bicarbonato Gourmet sobre 30 g,250,True,8333,Kg
+digito_control,780241005137,lider,00780241005137,supermercado,Gourmet,"Canela Entera Bolsa, 15 g",1090,True,,
+digito_control,780241005137,unimarc,7802410051374,supermercado,Gourmet,Canela entera Gourmet sobre 15 g,1290,True,86000,Kg
+digito_control,780241005351,lider,00780241005351,supermercado,Gourmet,"Ajo Polvo Bolsa, 15 g",310,True,,
+digito_control,780241005351,unimarc,7802410053514,supermercado,Gourmet,Ajo en polvo Gourmet sobre 15 g,250,True,16667,Kg
+digito_control,780241005361,lider,00780241005361,supermercado,Gourmet,"Albahaca Bolsa, 6 g",370,True,,
+digito_control,780241005361,unimarc,7802410053613,supermercado,Gourmet,Albahaca Gourmet sobre 6 g,400,True,66667,Kg
+digito_control,780241006137,lider,00780241006137,supermercado,Gourmet,"Canela Molida Bolsa, 15 g",610,True,,
+digito_control,780241006137,unimarc,7802410061373,supermercado,Gourmet,Canela molida Gourmet sobre 15 g,690,True,46000,Kg
+digito_control,780241010126,lider,00780241010126,supermercado,Gourmet,"Aliño Completo Bolsa, 100 g",1850,True,,
+digito_control,780241010126,unimarc,7802410101260,supermercado,Gourmet,Aliño completo Gourmet sobre 100 g,2250,True,22500,Kg
+digito_control,780241010137,lider,00780241010137,supermercado,Gourmet,"Clavo de olor Entero Bolsa, 5 g",550,True,,
+digito_control,780241010137,unimarc,7802410101376,supermercado,Gourmet,Clavos de olor enteros Gourmet 5 g,600,True,120000,Kg
+digito_control,780241010147,lider,00780241010147,supermercado,Gourmet,"Cebolla en Polvo Bolsa, 15 g",490,True,,
+digito_control,780241010147,unimarc,7802410101475,supermercado,Gourmet,Cebolla en polvo Gourmet sobre 15 g,510,True,34000,Kg
+digito_control,780241010154,lider,00780241010154,supermercado,Gourmet,"Ciboulette Cebollín Deshidratado, 2 g",630,True,,
+digito_control,780241010154,unimarc,7802410101543,supermercado,Gourmet,Ciboulette Gourmet 2 g,700,True,350000,Kg
+digito_control,780241010166,lider,00780241010166,supermercado,Gourmet,"Condimentos Comino Molido Bolsa, 100 g",2150,True,,
+digito_control,780241010166,unimarc,7802410101666,supermercado,Gourmet,Comino molido Gourmet bolsa 100 g,2290,True,22900,Kg
+digito_control,780241010184,lider,00780241010184,supermercado,Gourmet,"Sésamo Tostado Bolsa, 100 g",2190,True,,
+digito_control,780241010184,unimarc,7802410101840,supermercado,Gourmet,Sésamo tostado Gourmet sobre 100 g,2450,True,24500,Kg
+digito_control,780241010187,lider,00780241010187,supermercado,Gourmet,"Jengibre, 15 g",480,True,,
+digito_control,780241010187,unimarc,7802410101871,supermercado,Gourmet,Jengibre molido Gourmet 15 g,500,True,33333,Kg
+digito_control,780241010196,lider,00780241010196,supermercado,Gourmet,"Laurel Seleccionado Bolsa, 5 g",640,True,,
+digito_control,780241010196,unimarc,7802410101963,supermercado,Gourmet,Laurel Gourmet seleccionado 5 g,720,True,144000,Kg
+digito_control,780241010212,lider,00780241010212,supermercado,Gourmet,"Orégano Entero Bolsa, 50 g",1090,True,,
+digito_control,780241010212,unimarc,7802410102120,supermercado,Gourmet,Oregano entero Gourmet 50 g,1290,True,25800,Kg
+digito_control,780241010241,lider,00780241010241,supermercado,Gourmet,"Pimienta Negra Molida Bolsa, 100 g",3890,True,,
+digito_control,780241010241,unimarc,7802410102410,supermercado,Gourmet,Pimienta negra molida Gourmet 100 g,3990,True,39900,Kg
+digito_control,780241010243,lider,00780241010243,supermercado,Gourmet,"Pimienta Negra Molida Gruesa Bolsa, 15 g",670,True,,
+digito_control,780241010243,unimarc,7802410102434,supermercado,Gourmet,Pimienta negra molida gruesa Gourmet sobre 15 g,700,True,46667,Kg
+digito_control,780241010255,lider,00780241010255,supermercado,Gourmet,"Merkén Bolsa, 15 g",510,True,,
+digito_control,780241010255,unimarc,7802410102557,supermercado,Gourmet,Merquén Gourmet sobre 15 g,560,True,37333,Kg
+digito_control,780241011010,lider,00780241011010,supermercado,Gourmet,"Ají Color Molido Bolsa, 100 g",1290,True,,
+digito_control,780241011010,unimarc,7802410110101,supermercado,Gourmet,Ají de color Gourmet bolsa 100 g,1450,True,14500,Kg
+digito_control,780241011022,lider,00780241011022,supermercado,Gourmet,"Pimentón Paprika Bolsa, 100 g",1790,True,,
+digito_control,780241011022,unimarc,7802410110224,supermercado,Gourmet,Pimentón paprika Gourmet bolsa 100 g,1990,True,19900,Kg
+digito_control,780241011213,lider,00780241011213,supermercado,Gourmet,"Perejil Deshidratado Bolsa, 12 g",740,True,,
+digito_control,780241011213,unimarc,7802410112136,supermercado,Gourmet,Perejil deshidratado Gourmet sobre 12 g,810,True,67500,Kg
+digito_control,780241013137,lider,00780241013137,supermercado,Gourmet,"Comino Molido Bolsa, 15 g",480,True,,
+digito_control,780241013137,unimarc,7802410131373,supermercado,Gourmet,Comino molido Gourmet sobre 15 g,390,True,26000,Kg
+digito_control,780241014138,lider,00780241014138,supermercado,Gourmet,"Curry en Polvo Bolsa, 15 g",470,True,,
+digito_control,780241014138,unimarc,7802410141389,supermercado,Gourmet,Curry Gourmet sobre 15 g,500,True,33333,Kg
+digito_control,780241018137,lider,00780241018137,supermercado,Gourmet,"Nuez moscada Molida Bolsa, 5 g",660,True,,
+digito_control,780241018137,unimarc,7802410181378,supermercado,Gourmet,Nuez moscada molida Gourmet sobre 5 g,690,True,138000,Kg
+digito_control,780241019537,lider,00780241019537,supermercado,Gourmet,"Orégano Entero Natural Bolsa, 20 g",560,True,,
+digito_control,780241019537,unimarc,7802410195375,supermercado,Gourmet,Orégano entero Gourmet sobre 20 g,670,True,33500,Kg
+digito_control,780241020393,lider,00780241020393,supermercado,Gourmet,"Orégano Entero Frasco, 30 g",2690,True,,
+digito_control,780241020393,unimarc,7802410203933,supermercado,Gourmet,Orégano entero Gourmet frasco 30 g,2850,True,95000,Kg
+digito_control,780241020563,lider,00780241020563,supermercado,Gourmet,"Cúrcuma Molida Frasco, 26 g",1750,True,,
+digito_control,780241020563,unimarc,7802410205630,supermercado,Gourmet,Cúrcuma molida Gourmet frasco 26 g,1950,True,75000,Kg
+digito_control,780241020570,lider,00780241020570,supermercado,Gourmet,"Eneldo Frasco, 10 g",1750,True,,
+digito_control,780241020570,unimarc,7802410205708,supermercado,Gourmet,Eneldo Gourmet dill frasco 10 g,2050,True,205000,Kg
+digito_control,780241020590,lider,00780241020590,supermercado,Gourmet,"Nuez moscada Molida Frasco, 26 g",3990,True,,
+digito_control,780241020590,unimarc,7802410205906,supermercado,Gourmet,Nuez moscada molida Gourmet frasco 26 g,4450,True,171154,Kg
+digito_control,780241020613,lider,00780241020613,supermercado,Gourmet,"Pimienta Negra Molida Gruesa Frasco, 29 g",2550,True,,
+digito_control,780241020613,unimarc,7802410206132,supermercado,Gourmet,Pimienta negra molida gruesa Gourmet frasco 29 g,2890,True,99655,Kg
+digito_control,780241020620,lider,00780241020620,supermercado,Gourmet,"Glutamato Monosódico Frasco, 39 g",1750,True,,
+digito_control,780241020620,unimarc,7802410206200,supermercado,Gourmet,Sazonador Gourmet frasco 39 g,1890,True,48462,Kg
+digito_control,780241020660,lider,00780241020660,supermercado,Gourmet,"Canela Molida Frasco, 18 g",1750,True,,
+digito_control,780241020660,unimarc,7802410206606,supermercado,Gourmet,Canela molida Gourmet frasco 18 g,2050,True,113889,Kg
+digito_control,780241020665,lider,00780241020665,supermercado,Gourmet,"Tomillo en Hojas Frasco, 7 g",1750,True,,
+digito_control,780241020665,unimarc,7802410206651,supermercado,Gourmet,Tomillo en hojas Gourmet frasco 7 g,1990,True,284286,Kg
+digito_control,780241020666,lider,00780241020666,supermercado,Gourmet,"Ajo Granulado Frasco, 31 g",2650,True,,
+digito_control,780241020666,unimarc,7802410206668,supermercado,Gourmet,Ajo granulado Gourmet frasco 31 g,2890,True,93226,Kg
+digito_control,780241023137,lider,00780241023137,supermercado,Gourmet,"Pimienta Blanca Molida Bolsa, 15 g",1250,True,,
+digito_control,780241023137,unimarc,7802410231370,supermercado,Gourmet,Pimienta blanca molida Gourmet sobre 15 g,1390,True,92667,Kg
+digito_control,780241024137,lider,00780241024137,supermercado,Gourmet,"Pimienta Negra Entera Bolsa, 15 g",670,True,,
+digito_control,780241024137,unimarc,7802410241379,supermercado,Gourmet,Pimienta negra entera Gourmet sobre 15 g,700,True,46667,Kg
+digito_control,780241025137,lider,00780241025137,supermercado,Gourmet,"Pimienta Negra Molida Bolsa, 15 g",670,True,,
+digito_control,780241025137,unimarc,7802410251378,supermercado,Gourmet,Pimienta negra molida Gourmet sobre 15 g,500,True,33333,Kg
+digito_control,780241030503,lider,00780241030503,supermercado,Gourmet,"Callampas Seleccionadas Bolsa, 35 g",2890,True,,
+digito_control,780241030503,unimarc,7802410305033,supermercado,Gourmet,Callampas Gourmet 35 g,3150,True,90000,Kg
+digito_control,780241040021,lider,00780241040021,supermercado,Gourmet,"Salsa de Soya Light, 165 g",2750,True,,
+digito_control,780241040021,unimarc,7802410400219,supermercado,Gourmet,Salsa de soya Gourmet suave 165 ml,2300,True,13939,litro
+digito_control,780241040023,lider,00780241040023,supermercado,Gourmet,"Salsa de Soya Light Botella, 500 cc",4390,True,,
+digito_control,780241040023,unimarc,7802410400233,supermercado,Gourmet,Salsa de soya Gourmet suave 500 ml,4190,True,8380,litro
+digito_control,780241041630,lider,00780241041630,supermercado,Gourmet,"Salsa de Soya Tradicional Botella, 165 cc",2390,True,,
+digito_control,780241041630,unimarc,7802410416302,supermercado,Gourmet,Salsa de soya Gourmet 165 ml,2350,True,14242,litro
+digito_control,780241059338,lider,00780241059338,supermercado,Gourmet,"Estragón Bolsa, 5 g",710,True,,
+digito_control,780241059338,unimarc,7802410593386,supermercado,Gourmet,Estragón Gourmet sobre 5 g,790,True,158000,Kg
+digito_control,780241059438,lider,00780241059438,supermercado,Gourmet,"Romero Bolsa, 10 g",550,True,,
+digito_control,780241059438,unimarc,7802410594383,supermercado,Gourmet,Romero Gourmet sobre 10 g,620,True,62000,Kg
+digito_control,780241059538,lider,00780241059538,supermercado,Gourmet,"Eneldo Bolsa, 8 g",690,True,,
+digito_control,780241059538,unimarc,7802410595380,supermercado,Gourmet,Eneldo Gourmet sobre 8 g,760,True,95000,Kg
+digito_control,780257520406,lider,00780257520406,supermercado,Trattoria,"Aceite Oliva Botella, 1 L",12490,True,,
+digito_control,780257520406,unimarc,7802575204066,supermercado,Trattoria,Aceite de oliva Trattoria extra virgen 1 L,16250,True,16250,litro
+digito_control,780281000550,lider,00780281000550,supermercado,Belmont,"Aceite Freír Botella, 1 L",5790,True,,
+digito_control,780281000550,unimarc,7802810005502,supermercado,Belmont,Aceite Belmont vegetal para freir 1 L,5990,True,5990,litro
+digito_control,780281000879,lider,00780281000879,supermercado,Chef,"Aceite Oliva Extra Virgen Botella., 1 L",16790,True,,
+digito_control,780281000879,unimarc,7802810008794,supermercado,Chef,Aceite de oliva Chef extra virgen arbequina 1 L,14290,True,14290,litro
+digito_control,780281000927,lider,00780281000927,supermercado,Belmont,"Aceite De Canola Botella, 900 ml",3690,True,,
+digito_control,780281000927,unimarc,7802810009272,supermercado,Belmont,Aceite Belmont Canola 100% 900 ml,4150,True,4611,litro
+digito_control,780281001198,lider,00780281001198,supermercado,Chef,"Aceite Oliva Extra Virgen Spray, 180 ml",5990,True,,
+digito_control,780281001198,unimarc,7802810011985,supermercado,Chef,Aceite de oliva extra virgen en spray Chef 180ml,7090,True,39389,litro
+digito_control,780350002049,lider,00780350002049,supermercado,Mi Tierra,"Aceite Coco Frasco, 350 g",9390,True,,
+digito_control,780350002049,unimarc,7803500020492,supermercado,Mi Tierra,Aceite de coco virgen Mi Tierra frasco 350 g,10590,True,30257,Kg
+digito_control,780360000015,lider,00780360000015,supermercado,Biosal,"Sal de Mar Frasco, 125 g",1390,True,,
+digito_control,780360000015,unimarc,7803600000158,supermercado,Biosal,Sal light Biosal con 50% menos de sodio salero 125 g,1590,True,12720,Kg
+digito_control,780360000040,lider,00780360000040,supermercado,Biosal,"Sal de Mar Pote, 850 g",4090,True,,
+digito_control,780360000040,unimarc,7803600000400,supermercado,Biosal,Sal light Biosal con 50% menos de sodio pote 850 g,4490,True,5282,Kg
+digito_control,780360000042,lider,00780360000042,supermercado,Lobos,"Sal Fina Pote, 850 g",1750,True,,
+digito_control,780360000042,unimarc,7803600000424,supermercado,Lobos,Sal fina Lobos pote 850 g,1850,True,2176,Kg
+digito_control,780360000086,lider,00780360000086,supermercado,Lobos,"Sal de Mar Doypack, 800 g",2090,True,,
+digito_control,780360000086,unimarc,7803600000868,supermercado,Lobos,Sal de mar entrefina Lobos doypack 800 g,2000,True,2500,Kg
+digito_control,780360000185,lider,00780360000185,supermercado,Lobos,"Sal de Mar Extra Gruesa Doypack, 800 g",2250,True,,
+digito_control,780360000185,unimarc,7803600001858,supermercado,Lobos,Sal de mar extra gruesa Lobos doypack 800 g,2390,True,2988,Kg
+digito_control,780360000205,lider,00780360000205,supermercado,Lobos,"Bolsa Sal de mar fina Lobos, 900 g",1590,True,,
+digito_control,780360000205,unimarc,7803600002053,supermercado,Lobos,Sal de mar Lobos fina 900 g,1850,True,2056,Kg
+digito_control,780360000236,lider,00780360000236,supermercado,Lobos,"Sal Rosada del Himalaya Selecciones Fina, 800 g",3690,True,,
+digito_control,780360000236,unimarc,7803600002367,supermercado,Lobos,Sal rosada del himalaya Lobos fina doypack 800 g,4050,True,5063,Kg
+digito_control,780360003127,lider,00780360003127,supermercado,Lobos,"Sal de Mesa Bolsa, 1 Kg",550,True,,
+digito_control,780360003127,unimarc,7803600031275,supermercado,Lobos,Sal fina Lobos yodada bolsa 1 Kg,560,True,560,Kg
+digito_control,780360004123,lider,00780360004123,supermercado,Lobos,"Sal Cocina Bolsa, 1 Kg",660,True,,
+digito_control,780360004123,unimarc,7803600041236,supermercado,Lobos,Sal gruesa cocina Lobos bolsa 1 Kg,560,True,560,Kg
+digito_control,780360098152,lider,00780360098152,supermercado,Lobos,"Sal Fina Frasco, 500 g",1390,True,,
+digito_control,780360098152,unimarc,7803600981525,supermercado,Lobos,Sal fina Lobos salero 500 g,1590,True,3180,Kg
+digito_control,780360098153,lider,00780360098153,supermercado,Lobos,"Sal Parrillera Frasco, 750 g",1650,True,,
+digito_control,780360098153,unimarc,7803600981532,supermercado,Lobos,Sal parrillera Lobos 750 g,1790,True,2387,Kg
+digito_control,780460973030,lider,00780460973030,supermercado,Bio Frescura,"Detergente Líquido Bosque Nativo Botella, 3 L",7690,True,,
+digito_control,780460973030,unimarc,7804609730305,supermercado,Bio Frescura,Detergente Bio Frescura matic líquido botella 3 L,8650,True,2883,litro
+digito_control,780461632003,lider,00780461632003,supermercado,Las Doscientas,"Aceite Oliva Extra Virgen Botella, 500 ml",6790,True,,
+digito_control,780461632003,unimarc,7804616320032,supermercado,Las Doscientas,Aceite de oliva Las Doscientas extra virgen picual 500 ml,9350,True,18700,litro
+digito_control,780461632004,lider,00780461632004,supermercado,Las Doscientas,"Aceite Oliva Extra Virgen Botella, 500 ml",6790,True,,
+digito_control,780461632004,unimarc,7804616320049,supermercado,Las Doscientas,Aceite de oliva Las Doscientas extra virgen arbequina 500 ml,9350,True,18700,litro
+digito_control,780465534252,lider,00780465534252,supermercado,Winkler,"Sal Ajo Pimienta, 250 g",1390,True,,
+digito_control,780465534252,unimarc,7804655342521,supermercado,Winkler Specia,Sal Winkler Specia ajo pimienta 300 g,1550,True,5167,Kg
+digito_control,780465534254,lider,00780465534254,supermercado,Winkler,"Sal Mostaza Frasco, 250 g",1390,True,,
+digito_control,780465534254,unimarc,7804655342545,supermercado,Winkler Specia,Sal Winkler Specia mostaza 300 g,1550,True,5167,Kg
+digito_control,780465534255,lider,00780465534255,supermercado,Winkler,"Sal Romero Frasco, 250 g",1390,True,,
+digito_control,780465534255,unimarc,7804655342552,supermercado,Winkler Specia,Sal Winkler Specia romero 300 g,1550,True,5167,Kg
+digito_control,780465534256,lider,00780465534256,supermercado,Winkler,"Sal Tomate Albahaca, 250 g",1390,True,,
+digito_control,780465534256,unimarc,7804655342569,supermercado,Winkler Specia,Sal Winkler Specia tomate albahaca 300 g,1550,True,5167,Kg
+digito_control,780492000842,lider,00780492000842,supermercado,Sweens,"Suavizante Líquido Concentrado Spring  Botella, 500 ml",2190,True,,
+digito_control,780492000842,unimarc,7804920008428,supermercado,Sweens,Suavizante Sweens concentrado spring flower 500 ml,2990,True,5980,litro
+digito_control,780492028069,lider,00780492028069,supermercado,Fuzol,"Suavizante Líquido Hipoalergénico Piel Sensible Doypack, 1 l",1000,True,,
+digito_control,780492028069,unimarc,7804920280695,supermercado,Fuzol,Suavizante de ropa Fuzol piel sensible 1 L.,2150,True,2150,litro
+digito_control,780500012764,lider,00780500012764,supermercado,Soft,"Suavizante Líquido Classic Botella, 5 L",8990,True,,
+digito_control,780500012764,unimarc,7805000127640,supermercado,Soft,Suavizante Soft clásico bidón 5 L,10450,True,2090,litro
+digito_control,780500018222,lider,00780500018222,supermercado,OMO,"Detergente Líquido Ultra Power Aloe Vera Doypack, 3 L",8790,True,,
+digito_control,780500018222,unimarc,7805000182229,supermercado,Omo,Detergente Omo matic multiacción soft líquido doypack 3 L,9250,True,3083,litro
+digito_control,780500031375,lider,00780500031375,supermercado,OMO,"Detergente Polvo Ultra Power Bolsa., 5 kg",16590,True,,
+digito_control,780500031375,unimarc,7805000313753,supermercado,Omo,Detergente Omo matic polvo bolsa 5 Kg,16550,True,3310,Kg
+digito_control,780500031731,lider,00780500031731,supermercado,OMO,"Detergente en Polvo Ultra Power Bolsa, 2,7 kg",11490,True,,
+digito_control,780500031731,unimarc,7805000317317,supermercado,Omo,Detergente en polvo Omo matic multiacción 2.7 Kg,10750,True,3981,Kg
+digito_control,780500032132,lider,00780500032132,supermercado,OMO,"Detergente en Polvo Ultra Power Aloe Vera Bolsa, 2,7 kg",11490,True,,
+digito_control,780500032132,unimarc,7805000321321,supermercado,Omo,Detergente en polvo Omo soft aloe vera 2.7 Kg,10750,True,3981,Kg
+digito_control,780500032370,lider,00780500032370,supermercado,OMO,"Detergente Líquido Piel Sensible Ultra Power Doypack, 3 L",13390,True,,
+digito_control,780500032370,unimarc,7805000323707,supermercado,Omo,Detergente líquido Omo piel sensible doypack 3 L,10950,True,3650,litro
+digito_control,780500032386,lider,00780500032386,supermercado,OMO,"Detergente Líquido Matic Ultra Power Para Preparar Botella, 500 ml",7890,True,,
+digito_control,780500032386,unimarc,7805000323868,supermercado,Omo,Detergente líquido ultraconcentrado para diluir Omo 500ml,8390,True,16780,litro
+digito_control,780500032408,lider,00780500032408,supermercado,OMO,"Detergente Líquido Ultra Concentrado Ultra Power Para Preparar Botella Pack, 1000 ml",11490,True,,
+digito_control,780500032408,unimarc,7805000324087,supermercado,Omo,Pack Detergente Omo ultra concentrado líquido 2 u de 500 ml,11490,True,11490,litro
+digito_control,780500032419,lider,00780500032419,supermercado,OMO,"Detergente Líquido Piel Sensible Ultra Power Para Preparar Botella, 500 ml",7790,True,,
+digito_control,780500032419,unimarc,7805000324193,supermercado,Omo,Detergente líquido Omo piel sensible para diluir 500 ml,8390,True,16780,litro
+digito_control,780500032420,lider,00780500032420,supermercado,OMO,"Detergente Líquido Ultra Power Piel Sensible Doypack, ml g",2990,True,,
+digito_control,780500032420,unimarc,7805000324209,supermercado,Omo,Detergente líquido Omo piel sensible doypack 800 ml,2000,True,2500,litro
+digito_control,780500032435,lider,00780500032435,supermercado,OMO,"Detergente líquido para preparar  2 botellas 500ml+ suavizante comfort 500 ml rinden 2 lt + quix ultra pack, 6 L",13990,True,,
+digito_control,780500032435,unimarc,7805000324353,supermercado,Omo,Pack Detergente líquido OMO 2x500ml + suavizante Comfort + lavalozas Quix,14990,True,8328,litro
+digito_control,780500032438,lider,00780500032438,supermercado,OMO,"Detergente Para Preparar Líquido Ultra Power Piel Sensible Botella Pack, L g",11490,True,,
+digito_control,780500032438,unimarc,7805000324384,supermercado,Omo,Pack Detergente líquido Omo para diluir piel sensible 500 ml x 2 un,11490,True,11490,litro
+digito_control,780500032441,lider,00780500032441,supermercado,Drive,"Detergente Líquido Expert Botella + Doypack, 3,6 L",16990,True,,
+digito_control,780500032441,unimarc,7805000324414,supermercado,Drive,Pack Detergente líquido Drive expert 1.8 L + doypack 1.8 L,18950,True,5264,litro
+digito_control,780500032496,lider,00780500032496,supermercado,OMO,"Detergente Líquido aloe vera ultra power para preparar Pack, 1 L",11490,True,,
+digito_control,780500032496,unimarc,7805000324964,supermercado,Omo,Pack Detergente líquido Omo para diluir aloe vera 500 ml x 2 un,11490,True,11490,litro
+digito_control,780500032498,lider,00780500032498,supermercado,OMO,"Detergente Líquido lavado rápido 15 minutos para toda tu ropa, 1.18 L",6490,True,,
+digito_control,780500032498,unimarc,7805000324988,supermercado,Omo,Detergente líquido Quickwash Speed Omo 1.18 L,7490,True,4161,litro
+digito_control,780500032499,lider,00780500032499,supermercado,OMO,"Detergente Líquido lavado rápido 15 minutos contra malos olores, 1.18 L",6490,True,,
+digito_control,780500032499,unimarc,7805000324995,supermercado,Omo,Detergente líquido Quickwash Odour OMO 1.18 L,7490,True,4161,litro
+digito_control,780500032500,lider,00780500032500,supermercado,OMO,"Detergente Líquido lavado rápido 15 minutos para toda tu ropa, 1.94 L",8450,True,,
+digito_control,780500032500,unimarc,7805000325008,supermercado,Omo,Detergente líquido Omo lavado rápido 1.94 L,8500,True,4381,litro
+digito_control,780500032501,lider,00780500032501,supermercado,OMO,"Detergente Líquido lavado rápido 15 minutos contra malos olores, 1.94 L",8450,True,,
+digito_control,780500032501,unimarc,7805000325015,supermercado,Omo,Detergente líquido Omo lavado rápido contra olores 1.94 L,8500,True,4381,litro
+digito_control,780502569334,lider,00780502569334,supermercado,Clorox,"Quitamanchas Líquido Blancos Intensos Botella, 960 ml",2050,True,,
+digito_control,780502569334,unimarc,7805025693342,supermercado,Clorox,Cloro ropa Clorox blancos Intensos 960 g,2450,True,2552,Kg
+digito_control,780502569335,lider,00780502569335,supermercado,Clorox,"Quitamanchas Líquido Ropa Blanca Botella, 1,9 L",3190,True,,
+digito_control,780502569335,unimarc,7805025693359,supermercado,Clorox,Cloro ropa Clorox blancos intensos 1.9 L,3750,True,1974,Kg
+digito_control,780502569374,lider,00780502569374,supermercado,Clorox,"Quitamanchas Líquido Colores Vivos Botella, 1,8 L",5590,True,,
+digito_control,780502569374,unimarc,7805025693748,supermercado,Clorox,Quitamanchas Clorox ropa colores vivos 1.8 L,5850,True,3250,Kg
+digito_control,780502569375,lider,00780502569375,supermercado,Clorox,"Quitamanchas Líquido Colores Vivos Sin Cloro Botella, 3,8 L",10290,True,,
+digito_control,780502569375,unimarc,7805025693755,supermercado,Clorox,Quitamanchas Clorox colores vivos 3.8 L,11950,True,3145,litro
+digito_control,780502569376,lider,00780502569376,supermercado,Clorox,"Quitamanchas Líquido Colores Vivos Botella, 960 g",3000,True,,
+digito_control,780502569376,unimarc,7805025693762,supermercado,Clorox,Quitamanchas Clorox ropa colores vivos 960 g,3750,True,3906,Kg
+digito_control,780502569389,lider,00780502569389,supermercado,Clorox,"Quitamanchas Líquido Colores Vivos Doypack, 470 ml",1850,True,,
+digito_control,780502569389,unimarc,7805025693892,supermercado,Clorox,Quitamanchas Clorox ropa colores vivos 470 ml,2190,True,4660,litro
+digito_control,780502569596,lider,00780502569596,supermercado,Clorox,"Quitamanchas Líquido Blancos Intensos Botella, 4 L",5590,True,,
+digito_control,780502569596,unimarc,7805025695964,supermercado,Clorox,Cloro Clorox ropa blanca 4 Kg,6650,True,1663,Kg
+digito_control,780502569742,lider,00780502569742,supermercado,Clorox,"Quitamanchas Líquido Blanco Supremo Botella, 960 g",3000,True,,
+digito_control,780502569742,unimarc,7805025697425,supermercado,Clorox,Cloro ropa Clorox blancos supremos 960 g,3750,True,3906,litro
+digito_control,780502569743,lider,00780502569743,supermercado,Clorox,"Quitamanchas Líquido Blanco Supremo Botella, 1800 g",5590,True,,
+digito_control,780502569743,unimarc,7805025697432,supermercado,Clorox,Cloro ropa Clorox blancos supremos 1.8 Kg,5850,True,3250,litro
+digito_control,780504000555,lider,00780504000555,supermercado,Igenix,"Detergente Líquido Higienizante Pack 2 Botella, 6 L",11190,True,,
+digito_control,780504000555,unimarc,7805040005557,supermercado,Igenix,Pack detergente líquido Igenix higienizante frescura frutal 2 un de 3 L,9990,True,1665,litro
+digito_control,780504500012,lider,00780504500012,supermercado,Popeye,"Detergente Líquido Hipoalergénico Bebé Doypack, 3 l",15190,True,,
+digito_control,780504500012,unimarc,7805045000120,supermercado,Popeye,Detergente líquido Popeye hipoalergénico doypack 3 L,17590,True,5863,litro
+digito_control,780504500106,lider,00780504500106,supermercado,Popeye,"Jabón en Barra Hipoalergénico Bebé Bolsa 2Un Pack, 340 g",2150,True,,
+digito_control,780504500106,unimarc,7805045001066,supermercado,Popeye,Pack jabón Popeye con suavizante 2 un de 170 g,2000,True,5882,Kg
+digito_control,780504500108,lider,00780504500108,supermercado,Popeye,"Jabón en Barra Bebé Bolsa, 170 g",1250,True,,
+digito_control,780504500108,unimarc,7805045001080,supermercado,Popeye,Jabón Popeye extra blanco 170 g,1490,True,8765,Kg
+digito_control,780504500115,lider,00780504500115,supermercado,Popeye,"Jabón en Barra Súper Blanco Bolsa, 170 g",1290,True,,
+digito_control,780504500115,unimarc,7805045001158,supermercado,Popeye,Jabón de lavar Popeye super blanco 170 g,1550,True,9118,Kg
+digito_control,780504500222,lider,00780504500222,supermercado,Popeye,"Detergente Líquido Hipoalergénico Bebé Doypack, 1l",6190,True,,
+digito_control,780504500222,unimarc,7805045002223,supermercado,Popeye,Detergente líquido Popeye hipoalergénico doypack 1 L,5690,True,5690,litro
+digito_control,780508069371,lider,00780508069371,supermercado,Clorinda,"Quitamanchas Líquido Ropa Color Sin Cloro Botella, 930 ml",2690,True,,
+digito_control,780508069371,unimarc,7805080693714,supermercado,Clorinda,Cloro Clorinda ropa color 930 g,3150,True,3387,Kg
+digito_control,780508069692,lider,00780508069692,supermercado,Clorinda,"Clorinda quitamanchas 1800G, 1800 ml",3190,True,,
+digito_control,780508069692,unimarc,7805080696920,supermercado,Clorinda,Cloro Clorinda ropa color 1.8 L,4350,True,2417,litro
+digito_control,780872580001,lider,00780872580001,supermercado,Kardámili,"Aceite Oliva Extra Virgen Botella, 500 ml",9690,True,,
+digito_control,780872580001,unimarc,7808725800010,supermercado,Kardamili,Aceite de oliva Kardamili extra virgen 500 ml,10850,True,21700,litro
+digito_control,780872580016,lider,00780872580016,supermercado,Kardámili,"Aceite Oliva Extra Virgen Botella, 1 L",15090,True,,
+digito_control,780872580016,unimarc,7808725800164,supermercado,Kardamili,Aceite de oliva Kardamili extra virgen 1 L,19690,True,19690,litro
+digito_control,780876090047,lider,00780876090047,supermercado,Huasco,"Aceite Oliva Botella, 500 ml",7990,True,,
+digito_control,780876090047,unimarc,7808760900478,supermercado,Huasco,Aceite de oliva Huasco extra virgen 500 ml,8750,True,17500,litro
+digito_control,780876090052,lider,00780876090052,supermercado,Huasco,"Aceite De Oliva Extra Virgen, 2 L",24990,True,,
+digito_control,780876090052,unimarc,7808760900522,supermercado,Huasco,Aceite de oliva extra virgen Huasco 2lt,23420,True,11710,litro
+digito_control,780956170007,lider,00780956170007,supermercado,Biosal,"Sal de Mar Frasco, 500 g",3590,True,,
+digito_control,780956170007,unimarc,7809561700076,supermercado,Biosal,Sal light Biosal con 50% menos de sodio salero 500 g,3850,True,7700,Kg
+digito_control,7809815,lider,00000007809815,supermercado,Lobos,"Sal de Mesa Frasco, 125 g",640,True,,
+digito_control,7809815,unimarc,78098152,supermercado,Lobos,Sal fina Lobos salero 125 g,710,True,5680,Kg
+digito_control,789103504019,lider,00789103504019,supermercado,Vanish,"Jabón en Barra Quitamanchas Bolsa, 75 g",1950,True,,
+digito_control,789103504019,unimarc,7891035040191,supermercado,Vanish,Quitamanchas Vanish rosa barra 75 g,2050,True,27333,Kg
+digito_control,789103504027,lider,00789103504027,supermercado,Vanish,"Jabón en Barra Quitamanchas Barra Blanca Bolsa, 75 g",1950,True,,
+digito_control,789103504027,unimarc,7891035040276,supermercado,Vanish,Quitamanchas Vanish ropa blanca barra 75 g,2050,True,27333,Kg
+digito_control,789115000097,lider,00789115000097,supermercado,Comfort.,"Suavizante Líquido Concentrado Esencial Botella, 500 ml",2000,True,,
+digito_control,789115000097,unimarc,7891150000971,supermercado,Comfort,Suavizante concentrado Comfort cuidado esencial 500 ml,3390,True,6780,litro
+digito_control,789115002528,lider,00789115002528,supermercado,Comfort,"Suavizante Líquido Concentrado Energia Floral Botella, 500 ml",2000,True,,
+digito_control,789115002528,unimarc,7891150025288,supermercado,Comfort,Suavizante concentrado Comfort energía floral 500 ml,3790,True,7580,litro
+digito_control,789115002894,lider,00789115002894,supermercado,Comfort,"Suavizante Líquido Concentrado Esencial Botella, 1 L",5150,True,,
+digito_control,789115002894,unimarc,7891150028944,supermercado,Comfort,Suavizante concentrado Comfort cuidado esencial 1 L,4000,True,4000,litro
+digito_control,789115003900,lider,00789115003900,supermercado,Comfort,"Suavizante Líquido Concentrado Puro Cuidado Botella, 500 ml",2000,True,,
+digito_control,789115003900,unimarc,7891150039001,supermercado,Comfort,Suavizante concentrado Comfort puro cuidado 500 ml,3390,True,6780,litro
+digito_control,789115004211,lider,00789115004211,supermercado,Comfort,"Suavizante Líquido Concentrado Hydra Serum Botella, 1 L",5150,True,,
+digito_control,789115004211,unimarc,7891150042117,supermercado,Comfort,Suavizante concentrado Comfort energía floral 1 L,4000,True,4000,litro
+digito_control,842082211390,lider,00842082211390,supermercado,Kh-7,"Quitamanchas Líquido Gatillo Botella., 750 ml",6890,True,,
+digito_control,842082211390,unimarc,8420822113900,supermercado,Kh-7,Quitamanchas KH-7 gatillo 750 ml,8090,True,10787,litro
+digito_control,842082212195,lider,00842082212195,supermercado,Kh-7,"Quitamanchas Líquido Ropa Blanca y Color Sin Cloro Doypack, 500 ml",3390,True,,
+digito_control,842082212195,unimarc,8420822121950,supermercado,Kh-7,Quitamanchas KH-7 doypack 500 ml,3990,True,7980,litro
+digito_control,844529242262,lider,00844529242262,supermercado,Maggi,"Pollo crunchy chipotle dulce, 50 g",1350,True,,
+digito_control,844529242262,unimarc,8445292422628,supermercado,Maggi,Sazonador Maggi crujiente chipotle dulce 50 gr,1150,True,23000,Kg
+digito_control,844529242626,lider,00844529242626,supermercado,Maggi,"Pollo Crunchy pimienta limon, 50 g",1350,True,,
+digito_control,844529242626,unimarc,8445292426268,supermercado,Maggi,Sazonador Maggi crujiente pimienta limón 50 gr,1150,True,23000,Kg
+digito_control,885078170375,lider,00885078170375,supermercado,Thai Heritage,"Pan Rallado Panko Bolsa, 200 g",4290,True,,
+digito_control,885078170375,unimarc,8850781703759,supermercado,Thai Heritage,Panko Thai Heritage 200 g,4750,True,23750,Kg
+exacto,197529835388,paris,197529835388,tecno-notebooks,Lenovo,Notebook Ideapad Slim 3 AMD Ryzen 3 7320U 8GB RAM 512GB SSD 15.6'' Windows 11 Frost Blue,459990,True,,
+exacto,197529835388,spdigital,197529835388,tecno-notebooks,Lenovo,"Notebook Lenovo IdeaPad Slim 3 15AMN8, AMD Ryzen™ 3 7320U, 15.6"" FHD, Ram 8GB, SSD 512GB, W11",484150,True,,
+exacto,198155948572,paris,198155948572,tecno-notebooks,Lenovo,Notebook IdeaPad i5-13420H 8GB RAM 512GB SSD 15.3'' 60Hz Touch Azul Polar,559990,True,,
+exacto,198155948572,spdigital,198155948572,tecno-notebooks,Lenovo,"Notebook Lenovo IdeaPad 3 G10 83K1004WCL, 15.3"" WUXGA, i5-13420H , 8GB DDR5 4800 MHz, SSD 512GB",641550,True,,
+exacto,198156104335,paris,198156104335,tecno-notebooks,Lenovo,Notebook IdeaPad Slim 3 AMD Ryzen 7 16GB RAM 512GB SSD 15.6'' FHD 60 Hz Azul Abyss,749990,True,,
+exacto,198156104335,spdigital,198156104335,tecno-notebooks,Lenovo,"Notebook Lenovo IdeaPad Slim 3, AMD Ryzen 7 5825U, 16GB RAM, 512GB SSD, 15.6"" FHD, W11 Home, Azul",805120,True,,
+exacto,198156724823,paris,198156724823,tecno-notebooks,Lenovo,Notebook IdeaPad Slim 5 Ryzen AI 7 350 24GB RAM 512GB SSD 14'' OLED WUXGA 60Hz Azul Cósmico,799990,True,,
+exacto,198156724823,spdigital,198156724823,tecno-notebooks,Lenovo,"Notebook Lenovo Ideapad Slim 5 83HX002GCL, OLED 14"" WUXGA, Ryzen AI 7 350, 24GB DDR5, SSD 512GB",961120,True,,
+exacto,198156923950,paris,198156923950,tecno-notebooks,Lenovo,Notebook Yoga Intel Core Ultra 9 285H 32GB RAM 1TB SSD 14' OLED 120Hz Touch,2699990,True,,
+exacto,198156923950,spdigital,198156923950,tecno-notebooks,Lenovo,"Notebook Lenovo Yoga Book 9 Doble Pantalla OLED 14"" Intel Core™ Ultra 9 285H, 32GB RAM, 1TB SSD, W11",2302660,True,,
+exacto,198157424036,paris,198157424036,tecno-notebooks,Lenovo,Notebook Gamer LOQ AMD Ryzen 7 250 RTX 5060 8GB 16GB RAM 512GB SSD 15.6'' FHD 144Hz,1749990,True,,
+exacto,198157424036,spdigital,198157424036,tecno-notebooks,Lenovo,"Lenovo LOQ 15AHP10 AMD Ryzen 7 250, 16GB, 512GB SSD, NVIDIA RTX 5060 8GB, 15.6"" FHD 144Hz, W11",1465950,True,,
+exacto,199273283613,paris,199273283613,tecno-notebooks,Lenovo,Notebook Yoga 7 AMD Ryzen AI 7 350 32GB RAM 1TB SSD 14'' OLED Touch 60Hz + Lápiz,1199990,True,,
+exacto,199273283613,spdigital,199273283613,tecno-notebooks,Lenovo,"Notebook Lenovo Yoga 7 2-in-1 14"" OLED Táctil, AMD Ryzen AI 7, 32GB RAM, 1TB SSD, WiFi 7, W11",1292580,True,,
+exacto,199896754361,paris,199896754361,tecno-notebooks,Hp,Notebook OmniBook 3 14-hu0050la Intel Core 5.8GB RAM 512GB SSD 14'' 2K,569990,True,,
+exacto,199896754361,spdigital,199896754361,tecno-notebooks,Hp,"Notebook HP OmniBook 3 14-hu0050la 14"" IPS 2K Intel Core 5 120U 8GB RAM 512GB SSD W11 Home",590580,True,,
+exacto,4006825665697,ferretek,4006825665697,ferre-herramientas,Einhell,herramienta multifunción EINHELL TC-MG 250 CE,49940,True,,
+exacto,4006825665697,urban,4006825665697,ferre-herramientas,Einhell,Multiherramienta Einhell TC-MG 250 CE,49990,True,,
+exacto,76174651027,ferretek,076174651027,ferre-herramientas,Dewalt,Set de Destornilladores DEWALT TOUGHSERIES™ MAXFIT® 8 Piezas - DWHT65102,34740,True,,
+exacto,76174651027,urban,076174651027,ferre-herramientas,Dewalt,Set 8 Destornilladores Toughseries Dewalt Dwht65102,19990,True,,
+exacto,88381747592,ferretek,088381747592,ferre-herramientas,Makita,Taladro percutor + Atornillador de impacto MAKITA 18V - DLX2414YX7-1,289870,True,,
+exacto,88381747592,urban,088381747592,ferre-herramientas,Makita,Kit Taladro Percutor + Atornillador Impac 18v Makita DLX2414YX7,189990,True,,
+exacto,885911728638,ferretek,885911728638,ferre-herramientas,Dewalt,"Kit Esmeril Angular 4 1/2"" - 5"" Dewalt 60V con Accesorios y 2 Baterías Flexvolt - DCG418T2-B2",494340,True,,
+exacto,885911728638,urban,885911728638,ferre-herramientas,Dewalt,Kit Esmeril Angular 4 1/2 -5 2b +1 Carg Dewalt Dcg418t2-b2,459990,True,,
+exacto,888317001725,ferretek,888317001725,ferre-herramientas,Stanley,Jgo 6pzs destornilladores cg - STMT66672-840,13120,True,,
+exacto,888317001725,urban,888317001725,ferre-herramientas,Stanley,Juego 6 Pzs Destornilladores Stanley STMT66672-840,11900,True,,

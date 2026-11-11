@@ -63,10 +63,10 @@ Recorrido del catálogo completo de las tres por `list_products` (`limit=100`):
 
 | tienda | productos | **filas** | requests | **seg** | `barcode` crudo | **GTIN usable** |
 |---|---|---|---|---|---|---|
-| `www.biopetshop.cl` | 2.324 | **2.959** | 24 | 46,6 | 0,1% | **0,3%** |
-| `www.todoparasumascota.cl` | 865 | 865 | 9 | 16,6 | 89,6% | **51,8%** |
-| `lamascota.cl` | 105 | **131** | 2 | 2,3 | 73,3% | **60,3%** |
-| | 3.294 | **3.955** | **35** | **65,5** | | |
+| `www.biopetshop.cl` | 2.327 | **2.962** | 24 | 46,6 | 0,1% | **0,3%** |
+| `www.todoparasumascota.cl` | 865 | 865 | 9 | 16,6 | 89,6% | **87,9%** |
+| `lamascota.cl` | 110 | **139** | 2 | 2,3 | 73,3% | **61,2%** |
+| | 3.302 | **3.966** | **35** | **66,3** | | |
 
 Las **filas** son más que los productos porque las variantes se emiten aparte.
 Los segundos son **reloj de pared de una corrida real de `discover()`** (medido
@@ -89,24 +89,40 @@ Tres cosas que esto cambia:
    ⇒ **Leer solo el nivel de producto marcaría 20 variantes agotadas como
    disponibles.** La familia lee la variante cuando hay variantes.
 3. 🟢 **GTIN, y hay dos números que no son el mismo.** La cobertura **cruda**
-   del campo es 89,6% y 73,3%; el **GTIN usable** tras `normalize_gtin`, medido
-   sobre las filas que la familia emite, es **51,8%** y **60,3%**. El primero es
-   el que se reporta fácil y el segundo el que sirve — **corregido el 2026-11-10
-   después de medirlo con el adaptador real**: yo había puesto el crudo.
-   Igual es todo lo que hay: ninguna otra familia aporta nada acá (Shopify 0 de
-   5.042 variantes, Woo ningún atributo), y `PLAN_EXPANSION.md` §1 pregunta 7
-   dice que el GTIN "es lo único que desbloquearía el cross-store, que hoy da
-   cero mensajes".
+   del campo es 89,6% y 73,3%; el **GTIN usable** —lo que queda tras limpiar y
+   validar, medido sobre las filas que la familia emite— es el que sirve.
+   **Corregido el 2026-11-10**: yo había reportado el crudo como si fuera el
+   usable. Es todo lo que hay en la vertical: ninguna otra familia aporta nada
+   (Shopify 0 de 5.042 variantes, Woo ningún atributo), y `PLAN_EXPANSION.md` §1
+   pregunta 7 dice que el GTIN "es lo único que desbloquearía el cross-store,
+   que hoy da cero mensajes".
 
-   🔎 **La brecha de 37 puntos es un apóstrofo.** De los 775 barcodes de
-   `todoparasumascota`, **324 (41,8%) no son solo dígitos**: vienen como
-   `'742832770620`, con el prefijo que Excel pone para no reformatear el número.
-   Los otros descartes son 3 (largos 7, 11 y 15). **Limpiarlo subiría el usable
-   de 51,8% a ~89% y es la mejora de mayor retorno que queda en esta familia.**
-   No la hice: tocar la identidad del producto es una decisión aparte y el orden
-   acordado es primero entrar los GTIN y después medir el cross-store.
-   ⚠️ `biopetshop` trae 10 usables en 2.959 filas, así que es **por tienda y no
-   por plataforma**.
+   ✅ **La brecha era un apóstrofo, y el 2026-11-11 quedó despojada.** 313 de
+   los 775 barcodes de `todoparasumascota` venían como `'742832770620`, el
+   prefijo con que una planilla marca "tratá esto como texto".
+
+   | tienda | filas | GTIN antes | GTIN ahora | Δ |
+   |---|---|---|---|---|
+   | `todoparasumascota` | 865 | 448 (51,8%) | **760 (87,9%)** | **+312** |
+   | `lamascota` | 139 | 79 (60,3%) | 85 (61,2%) | +6 (*) |
+   | `biopetshop` | 2.962 | 10 (0,3%) | 10 (0,3%) | +0 |
+
+   (*) el +6 de `lamascota` es **movimiento de catálogo** (131 → 139 filas), no
+   el despojo: sus barcodes no traen apóstrofo. El artefacto es de
+   `todoparasumascota`, no de la plataforma — lo verifiqué campo por campo:
+   tampoco está en `sku`, `name`, `brand`, `price`, `compare_at_price` ni
+   `weight`, ni en el nivel de variante.
+
+   🔴 **Y corregí el encargo en un punto.** Me pidieron afirmar que el barcode
+   "de 12 dígitos más apóstrofo tiene que seguir dando `None`". **No es así**:
+   `'742832770620` despojado son 12 dígitos y 12 es un largo de GTIN válido
+   (UPC-A) que `normalize_gtin` acepta, así que **sí** se recupera — y está
+   bien que se recupere. El que sigue descartado es el de **11** dígitos.
+
+   Quedan 15 afuera (1,9%): **11 con espacios internos** (`'7 66501 00021 4'`,
+   el EAN impreso con separadores) y 4 de largos 7, 11 y 15. Los espacios **no**
+   se limpian: es otra transformación y en otra tienda podría unir dos números
+   que no eran uno. Medido, no hecho.
 
 ## 4. El costo, que es el número que decide
 
@@ -166,8 +182,13 @@ subclase de ~5 líneas más la fila**, como en Woo y Shopify.
    genera una tienda no son sus productos** (biopetshop: 2.324 productos →
    2.959 filas) y eso es lo que cuenta para el presupuesto y para el canario.
 5. **La cobertura de `barcode`, y midela USABLE y no cruda.** Es la trampa en la
-   que caí: 89,6% crudo contra 51,8% usable, porque 41,8% trae un apóstrofo de
-   Excel. Contá `normalize_gtin(barcode, sku)` no nulos sobre las filas emitidas.
+   que caí: 89,6% crudo contra 51,8% usable, porque 313 traían un apóstrofo de
+   planilla. **La familia ya lo despoja** (`barcode_limpio`), y con eso
+   `todoparasumascota` quedó en 87,9% — pero el artefacto es **de esa tienda**,
+   así que en las tuyas medí el usable con
+   `normalize_gtin(barcode_limpio(barcode), sku)` no nulos sobre las filas
+   emitidas, y mirá si traen alguna suciedad que la familia todavía no limpie
+   (espacios internos es la que dejé medida y sin hacer).
 6. **El conteo de páginas y el reloj.** `ceil(productos/100)` da los requests,
    pero medilo con reloj: mis tres dieron 35 requests y **65,5 s**. Si alguna de
    las tuyas es grande, es el número que decide contra `PASS_WINDOW`.
@@ -195,7 +216,7 @@ Cuando escribí este documento faltaban cinco. Con la familia escrita y medida,
 | 4 | paginación y fin | `page`/`limit` 100; corta con página incompleta |
 | 5 | **orden estable** | ✅ dos recorridos completos de cada una: cobertura **1,0000**, cero duplicados y **el mismo orden** |
 | 6 | total declarado | ➖ **no lo declara** → canario estadístico, no exacto |
-| 7 | GTIN | usable **51,8% / 60,3% / 0,3%** (crudo 89,6% / 73,3% / 0,1%) |
+| 7 | GTIN | usable **87,9% / 61,2% / 0,3%** tras despojar el apóstrofo (crudo 89,6% / 73,3% / 0,1%) |
 | 8 | `price_normal` | 62,9% / 25,7% / 0,1% ⇒ el θ **no** se fija midiendo acá |
 | 9 | stock | real, **a nivel variante** |
 | 10 | centinelas | máximos $300.000 / $109.990 / $99.000, **sin repdigits** |
@@ -237,3 +258,65 @@ Escribí los dos que faltaban y re-corrí la mutación: **los seis mutantes caen
 3. Y la forma barata de saber si un test protege algo es **romper el código y
    mirar si la suite se queja**. Si no se queja, el test no existe — por más
    que su nombre diga lo contrario.
+
+---
+
+## 8. ¿El cross-store deja de dar cero? Medido: no, y por qué
+
+Con los GTIN usables arriba (855 filas, **830 códigos distintos**), la pregunta
+que importa es cuántos ya existen en una tienda conectada. Medido el
+**2026-11-11**, leyendo producción y sin tocar `catalog/identity.py`:
+
+| | |
+|---|---|
+| GTIN distintos que aportaría `jumpseller` | **830** |
+| de esos, **ya presentes** en producción | **4** |
+| GTIN con 2+ tiendas hoy, antes de esto | **13** |
+| después | **17** |
+
+**El panorama de GTIN en producción**, que explica el cero: hay 21.644 listings
+con GTIN en **10 tiendas** —`unimarc` 8.166, `colloky` 4.845, `nike` 4.464,
+`ferretek` 1.546, `paris` 884, `kruuse` 634, `lider` 581, `spdigital` 493— y
+**solo 13 códigos aparecen en dos tiendas distintas**. O sea el cross-store no
+da cero porque falte GTIN: da cero porque **los catálogos casi no se solapan**.
+Agregar 830 códigos de mascotas contra un `unimarc` mayoritariamente no-mascota
+mueve el número de 13 a 17.
+
+### Las 4 coincidencias, una por una — y una está mal
+
+Las cuatro son con `unimarc`, y vale mirarlas porque **tres son correctas y una
+no**:
+
+```
+7501072210258  unimarc            Alimento húmedo perro cachorro Dog Chow pollo
+               lamascota          Dog Chow Sachet Cachorro Pollo 100 g          ✅
+7613287225351  unimarc            Alimento perro adulto Purina One minis y pequeños
+               lamascota          One Adulto Raza Pequeña Cordero               ✅
+855958006662   unimarc            Snack para gato Inaba Churu sabor atún salmón 56 g
+               todoparasumascota  Churu Sabor Atún y Salmón 4 Tubos (156 g)     ✅ (*)
+855958006556   unimarc            Snack para gato Inaba Churu sabor atún 56 g
+               todoparasumascota  Churu Atún – Pote con 50 Unidades de Snack    🔴
+```
+
+(*) los tubos Churu son de 14 g, así que "4 Tubos" **son** 56 g: el `(156 g)` del
+nombre es un typo del comerciante, no un producto distinto. La coincidencia es
+buena.
+
+🔴 **La cuarta es un GTIN mal puesto por el comerciante**: `855958006556` es el
+pack de 56 g según `unimarc` y un **pote de 50 unidades** según
+`todoparasumascota`. No son el mismo producto, y el código del pack chico quedó
+pegado al multipack.
+
+**Eso es exactamente el riesgo de la regla 6** —"un GTIN equivocado publica el
+producto que no es"— materializado en la primera medición real: **1 de 4
+coincidencias (25%) fusionaría dos productos distintos.** Con 4 casos la tasa no
+significa gran cosa estadísticamente, pero sí significa que el cross-store **no
+se puede encender a ciegas** aunque los GTIN entren: hace falta una guarda de
+plausibilidad (comparar formato/peso, o descartar cuando los precios difieren por
+un múltiplo).
+
+⇒ **Conclusión para el dueño**: los GTIN de esta familia valen por sí mismos
+—mejoran el copy y la identidad— pero **no desbloquean el cross-store todavía**.
+Lo que lo desbloquearía es solapamiento de catálogo, y hoy no existe: 17 códigos
+compartidos sobre 22.400. No propongo tocar nada de identidad; esto es la
+medición que faltaba para que la decisión sea tomable.
