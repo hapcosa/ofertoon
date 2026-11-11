@@ -1,7 +1,9 @@
 # Candidatas de tecno y ropa — medición del 11 de noviembre de 2026
 
-No se conecta ninguna tienda en esta tanda: las fuentes accesibles todavía no
-tienen llave y taxonomía que cumplan el checklist de `PLAN_EXPANSION.md` §1.
+Under Armour, MGM Importaciones y Arte Insumos quedan en investigación;
+Todoclick avanzó después de este triage a adaptador probado para su hoja de
+notebooks. Las doce respuestas de esa conexión están en
+[`todoclick_notebooks.md`](todoclick_notebooks.md).
 Las cifras de abajo son de requests con `HttpClient` del proyecto, sin navegador
 ni cambio de identidad de red. El UA por defecto incluye el sufijo
 `(+ofertascl-bot)` y `Accept-Language: es-CL,es;q=0.9`.
@@ -100,7 +102,7 @@ La revisión superficial de las otras seis candidatas tecnológicas dio:
 
 | tienda | portada / robots | señal de plataforma | límite del resultado |
 |---|---|---|---|
-| Todoclick | 200 / 200; `www.` redirige al dominio raíz | PrestaShop, sitemap declarado | faltan catálogo, stock, paginación y llaves |
+| Todoclick | 200 / 200; `www.` redirige al dominio raíz | PrestaShop | **adaptador probado** para 741 notebooks; ver investigación completa |
 | Compuchile | 200 / 200 | sin firma de las familias buscadas en la portada | el veredicto viejo de PrestaShop no quedó confirmado |
 | GlobalMac | 200 / 200 | PrestaShop, sitemap declarado | faltan catálogo y llaves |
 | Mercado Digital | 200 / 404, también 404 en robots del dominio raíz | sin firma reconocida | falta descubrir fuente; 404 de robots no prueba bloqueo |
@@ -109,5 +111,38 @@ La revisión superficial de las otras seis candidatas tecnológicas dio:
 
 «Sin firma» significa solo que la portada no contenía las cadenas Shopify,
 PrestaShop, VTEX, Magento, Jumpseller ni `__NEXT_DATA__`; no diagnostica su
-plataforma. Ninguna de estas seis tiene todavía las doce respuestas, y ninguna
-se declaró inaccesible.
+plataforma. Todoclick ya tiene las doce respuestas de su llave de notebooks;
+las otras cinco siguen en triage. Ninguna se declaró inaccesible.
+
+## Propuesta medida de categoría: manualidades
+
+La categoría que falta sería **`manualidades`**: materiales y herramientas para
+artesanía (moldes, resina, pigmentos, velas y jabón artesanal). No propongo
+mezclarla con `ferre-herramientas`: son productos distintos aunque ambas tiendas
+vendan pistolas de calor o pequeños utensilios. Su θ inicial sería **no
+calibrado** y lo debe fijar el dueño antes de escribir una migración.
+
+Se recorrió de nuevo `list_products(page=N, limit=100)` hasta el final en ambas
+tiendas y se hizo la unión por `id` de producto, antes de llamar al parser. Las
+filas son los `store_sku` que `parse_listing` emitiría, una por variante si la
+hay. Por eso **productos y series no son intercambiables**:
+
+| alcance posible | productos MGM | series MGM | series con stock MGM | series Arte Insumos | total de series |
+|---|---:|---:|---:|---:|---:|
+| núcleo: etiqueta `Mundo Arte` en MGM + catálogo entero de Arte Insumos | 565 | 934 | 499 | 321 (272 con stock) | **1.255** |
+| ampliado: unión de `Mundo Arte`, `Mundo Velas`, `Mundo Resina Epóxica`, `Mundo Jabón`, `Moldes` y `Manualidades` + Arte Insumos | 646 | 1.055 | 552 | 321 | **1.376** |
+
+Las etiquetas de MGM se solapan: sumarlas daría un número falso. El conjunto
+ampliado añade 81 productos únicos sobre `Mundo Arte`. `Mundo Insumos y
+suministros` añade muchos envases, bolsas y suministros de reventa (520
+productos, 865 series por sí solo); **no lo incluyo** en manualidades sin una
+clasificación más fina. Arte Insumos tiene 315 productos y 321 series en `all`.
+
+Los **1.255 y 1.376 son techos de elegibilidad, no listings listos para
+ingesta**. Incluso el núcleo de MGM tiene 32 productos que también llevan
+etiqueta Hogar, Ferretería, Deportes o Tecnología; al revisar nombres aparecen
+por ejemplo fusibles de auto y organizadores de zapatos, junto con insumos
+legítimos para fabricar velas. Haría falta una llave o filtro estable que quite
+los ajenos y no dependa de una vitrina editorial. El parser de la familia ya
+resuelve precio y stock por variante, pero esa selección de catálogo y el θ son
+decisiones pendientes. Ninguna de las dos tiendas se conecta con esta propuesta.
