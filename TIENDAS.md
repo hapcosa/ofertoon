@@ -135,7 +135,7 @@ al canal con dos precios.
 
 **Casa Royal — actualización 2026-11-10:** investigación de las doce preguntas completa para `3/27` Almacenamiento: 176 productos, 101 con stock y 75 agotados en la medición, cuatro requests y 2,74 MB por pasada. Adaptador, fixture y migración 60 preparados en `feat/tiendas-bloqueadas`; publicación inicial apagada y despliegue pendiente. [Medición y límites](research/2026-11-10/casaroyal.md). Under Armour queda pendiente por HTTP 429 en la revalidación del 10-nov; Stanley 1913 necesita categoría y θ inicial no calibrado.
 
-**Volkanica y Under Armour — revalidación 2026-11-10:** con el UA real del proyecto ambas colecciones JSON respondieron 200 en dos barridos completos. Volkanica `vestuario` tiene 286 prendas y 2.349 variantes; se preparó la migración 61 a `deporte-vestuario`, una serie por variante y publicación apagada. Under Armour `calzado` tiene 552 productos, pero su ficha de compra respondió 429 y sigue en investigación. [Medición y doce preguntas](research/2026-11-10/volkanica_y_underarmour.md).
+**Volkanica y Under Armour — revalidación 2026-11-11:** con el UA real del proyecto ambas colecciones JSON respondieron 200 en dos barridos completos el 10-nov. Volkanica `vestuario` tiene 286 prendas y 2.349 variantes; se preparó la migración 61 a `deporte-vestuario`, una serie por variante y publicación apagada. Under Armour `calzado` tiene 552 productos y **fuente JSON comprobada**, pero su ficha de compra respondió de nuevo 429 con `DEFAULT_USER_AGENT` y sigue sin adaptador probado. [Medición, headers y límites](research/2026-11-10/volkanica_y_underarmour.md).
 
 **TecnoPlaza — actualización 2026-11-10:** la categoría Woo 58 de audio declaró y entregó 154 IDs en dos barridos idénticos; cuatro presentadores mal categorizados se excluyen. Se preparó la migración 63 a `tecno-audio`, publicación apagada y despliegue pendiente. La 62 está reservada para Jumpseller en otro worktree. [Investigación y límites](research/2026-11-10/tecnoplaza.md).
 
@@ -147,7 +147,7 @@ al canal con dos precios.
 
 | tienda | familia probable | qué falta |
 |---|---|---|
-| **stanley1913**, **underarmour** | `shopify_family` | Stanley necesita categoría y θ inicial; Under Armour requiere resolver su ficha HTTP 429 y stock por producto/talla. Ver investigaciones del 10-nov. |
+| **stanley1913**, **underarmour** | `shopify_family` | Stanley necesita categoría y θ inicial; Under Armour es **fuente comprobada**, pero requiere resolver la ficha HTTP 429 y el stock por producto/talla antes de probar adaptador. Ver revalidación del 11-nov. |
 | **alltec**, **todoclick**, **compuchile**, **globalmac** | 🔴 `presta_family` | Solo firma de PrestaShop; no hay familia |
 | **sipoonline**, **toptec**, **rutaoutdoor** | 🔴 `jumpseller_family` | Solo firma. Las tres con `Crawl-delay` 60/10/5 |
 | **todoparasumascota**, **lamascota**, **biopetshop** | 🔴 `jumpseller_family` — **medido el 2026-11-09, NO entran** | No hay endpoint JSON: `/products.json` y `/api/v1/products.json` dan **404 en las tres**, solo queda el sitemap (o sea parseo HTML, no "una familia más"). Y el `Crawl-delay: 60` decide solo: 2.418 / 935 / 371 URLs de sitemap → ~121 / 47 / 19 min de listados = **~187 min para las tres**, contra los **120 de `PASS_WINDOW`** y una pasada que ya dura 99-168 min. Por fichas serían 40 h solo biopetshop. ⇒ `jumpseller_family` **no se justifica por mascotas**; si se escribe por los candidatos de artesanos, estas tres igual quedan afuera por costo. Ver [`INVESTIGACION_mascotas.md`](INVESTIGACION_mascotas.md) §4 |
