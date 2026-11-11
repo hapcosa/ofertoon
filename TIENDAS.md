@@ -143,6 +143,8 @@ al canal con dos precios.
 
 **MyShop — actualización 2026-11-11:** la llave de navegación `portabilidad-notebooks` entregó 60/60 SKU en dos barridos completos con orden idéntico. Stock real contrastado con dos fichas, incluido un agotado; precio principal de efectivo/transferencia y máximo $9.592.898. Adaptador y migración 65 preparados para `tecno-notebooks`, publicación apagada y despliegue pendiente. [Investigación y límites](research/2026-11-11/myshop_notebooks.md).
 
+**Madera Garage — actualización 2026-11-11:** el MCP Jumpseller del host `www.` entregó 87 productos y 122 listings en dos barridos idénticos; 52 filas agotadas y 8 con GTIN usable. Adaptador por subclase y migración 66 preparados para `ferre-herramientas`, publicación apagada y despliegue pendiente. `mgmimportaciones` también expone MCP pero mezcla hogar, ferretería, deportes y mascotas; `arte-insumos` se concentra en manualidades, que aún no tienen categoría interna. Ambas requieren selección de llave/taxonomía antes de conectarse. [Medición y límites](research/2026-11-11/maderagarage.md).
+
 ---
 
 ## 4. Necesitan más medición antes de decidir
