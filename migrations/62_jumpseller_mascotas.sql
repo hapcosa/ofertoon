@@ -36,11 +36,11 @@
 -- calculado, y contra los 120 de `PASS_WINDOW`.
 --
 --     tienda                    productos  filas  requests  seg  GTIN usable
---     www.biopetshop.cl             2.327   2.962       24   46,6        0,3%
---     www.todoparasumascota.cl        865     865        9   16,6       87,9%
---     lamascota.cl                    110     139        2    2,3       61,2%
+--     www.biopetshop.cl             2.324   2.959       24   46,6        0,3%
+--     www.todoparasumascota.cl        865     865        9   16,6       51,8%
+--     lamascota.cl                    105     131        2    2,3       60,3%
 --                                   -----   -----     ----  ----
---                                   3.302   3.966       35   66,3
+--                                   3.294   3.955       35   65,5
 --
 -- Las **filas** son más que los productos porque las variantes se emiten aparte
 -- (§3). Los segundos son **reloj de pared de una corrida real de `discover()`**,
@@ -55,33 +55,20 @@
 -- (Prat/Doite/Lippi) y 0 de 5.042 en las tres Shopify de mascotas; Woo, ningún
 -- atributo de EAN.
 --
--- ⚠️ **Hay que distinguir dos números, porque yo los confundí primero.** La
+-- ⚠️ **Y hay que distinguir dos números, porque yo los confundí primero.** La
 -- cobertura **cruda** del campo es 89,6% en `todoparasumascota` y 73,3% en
--- `lamascota`; el **GTIN usable** —lo que queda después de limpiar y validar,
--- medido sobre las filas que la familia emite— es lo que sirve. El header de
--- esta migración declara el **usable**.
+-- `lamascota`. El **GTIN usable**, después de que `normalize_gtin` descarte lo
+-- que no es GTIN y medido sobre las filas que la familia emite de verdad, es
+-- **51,8%** y **60,3%**. El primero es el que se reporta fácil; el segundo es el
+-- que sirve.
 --
--- ✅ **La brecha era un apóstrofo, y está despojado.** 313 de los 775 barcodes
--- de `todoparasumascota` venían como `'742832770620`, el prefijo con que una
--- planilla marca "tratá esto como texto". `normalize_gtin` los descartaba bien
--- —no puede saber que es un artefacto— y `barcode_limpio` los despoja en el
--- adaptador, que es donde va lo específico de una plataforma. **No toca la
--- identidad**: no cambia qué es un GTIN ni los largos aceptados.
--- Medido con el adaptador real, antes y después:
---
---     tienda                 filas   GTIN antes      GTIN ahora        Δ
---     todoparasumascota        865   448 (51,8%)     760 (87,9%)    +312
---     lamascota                139    79 (60,3%)      85 (61,2%)      +6*
---     biopetshop             2.962    10 ( 0,3%)      10 ( 0,3%)      +0
---
---     (*) el +6 de `lamascota` es movimiento de catálogo (131 → 139 filas), no
---     el despojo: sus barcodes no traen apóstrofo. El artefacto es de
---     `todoparasumascota`, no de la plataforma.
---
--- Quedan 15 descartados (1,9%): **11 con espacios internos**
--- (`'7 66501 00021 4'`, el EAN impreso con separadores de grupo) y 4 con largos
--- 7, 11 y 15. Los espacios **no se limpian**: es una transformación distinta que
--- en otra tienda podría unir dos números que no eran uno. Queda medido.
+-- 🔎 **La brecha es un apóstrofo**: de los 775 barcodes de `todoparasumascota`,
+-- **324 (41,8%) no son solo dígitos** — vienen como `'742832770620`, con el
+-- prefijo que Excel agrega para no reformatear el número. Los otros descartes
+-- son 3 (largos 7, 11 y 15). **Limpiar ese apóstrofo subiría el GTIN usable de
+-- 51,8% a ~89% y es la mejora de mayor retorno que queda**, pero no se hace acá:
+-- tocar la identidad del producto es una decisión aparte y el orden es primero
+-- entrar los GTIN y después medir el cross-store.
 --
 -- ⚠️ **Pero es por tienda y no por plataforma**: `biopetshop` trae 2 de 2.324
 -- (0,1%). Y el campo viene sucio: largos 11, 12, 14 y 15, y al menos un barcode
