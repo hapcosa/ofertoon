@@ -1,0 +1,62 @@
+{
+  "botas-mujer": {
+    "key": "botas-mujer",
+    "category": "deporte-calzado",
+    "page_sizes": [
+      17
+    ],
+    "source_products": 17,
+    "valid_products": 17,
+    "in_db": 17,
+    "same_category": 17,
+    "observed_nov11_pass": 17,
+    "missing_ids": [],
+    "empty_collection_status": null,
+    "checked_at_utc": "2026-11-17T13:25:24.459191+00:00"
+  },
+  "cortavientos-kids": {
+    "key": "cortavientos-kids",
+    "category": "deporte-vestuario",
+    "page_sizes": [0],
+    "source_products": 0,
+    "valid_products": 0,
+    "in_db": 0,
+    "same_category": 0,
+    "observed_nov11_pass": 0,
+    "missing_ids": [],
+    "empty_collection_status": "collection_json",
+    "checked_at_utc": "2026-11-17T13:36+00:00"
+  },
+  "botines-hombre": {
+    "key": "botines-hombre",
+    "category": "deporte-calzado",
+    "page_sizes": [
+      113
+    ],
+    "source_products": 113,
+    "valid_products": 113,
+    "in_db": 113,
+    "same_category": 113,
+    "observed_nov11_pass": 112,
+    "missing_ids": [],
+    "empty_collection_status": null,
+    "checked_at_utc": "2026-11-17T13:25:34.702550+00:00"
+  },
+  "botines-mujer": {
+    "key": "botines-mujer",
+    "category": "deporte-calzado",
+    "page_sizes": [
+      113
+    ],
+    "source_products": 113,
+    "valid_products": 113,
+    "in_db": 112,
+    "same_category": 112,
+    "observed_nov11_pass": 112,
+    "missing_ids": [
+      "8206048297281"
+    ],
+    "empty_collection_status": null,
+    "checked_at_utc": "2026-11-17T13:25:44.620716+00:00"
+  }
+}

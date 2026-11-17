@@ -33,6 +33,8 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
+import pytest
+
 from scrapers.base import CategoryRef
 from scrapers.http import BROWSER_USER_AGENT
 from scrapers.stores.shopify_family import (
@@ -230,3 +232,29 @@ def test_el_dedupe_de_pasada_no_corta_la_paginacion():
     assert a._visto_en_la_pasada == set()
     a._visto_en_la_pasada.add("x")
     assert b._visto_en_la_pasada == set(), "el conjunto no puede ser compartido"
+
+
+@pytest.mark.asyncio
+async def test_lippi_cierra_pagina_corta_y_sigue_despues_de_pagina_llena():
+    """Una hoja pequeña ahorra el GET vacío; una página llena aún pagina."""
+
+    class FakeHttp:
+        def __init__(self, pages):
+            self.pages = pages
+            self.urls = []
+
+        async def get_text(self, url, *, rps=None, headers=None):
+            self.urls.append(url)
+            assert len(self.urls) <= len(self.pages), "GET adicional inesperado"
+            return json.dumps(self.pages[len(self.urls) - 1])
+
+    short = FakeHttp([payload()])
+    short_products = [p async for p in LippiAdapter(short, (CATEGORY,)).discover(CATEGORY)]
+    assert len(short_products) == 2
+    assert len(short.urls) == 1
+
+    full_page = {"products": [payload()["products"][0]] * 250}
+    full = FakeHttp([full_page, {"products": []}])
+    full_products = [p async for p in LippiAdapter(full, (CATEGORY,)).discover(CATEGORY)]
+    assert len(full_products) == 1
+    assert [url.rsplit("page=", 1)[-1] for url in full.urls] == ["1", "2"]

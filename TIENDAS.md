@@ -33,6 +33,21 @@ producción. Sparta usa una primera tajada de 63 hojas sin SKUs cruzados entre
 categorías internas; detalle y límites en
 [`research/2026-11-07/`](research/2026-11-07/README.md).
 
+**Actualización 2026-11-17 — auto-repuestos y Lippi:** **Pardo Repuesto** está
+en estado **adaptador probado**, todavía sin ingesta: Shopify `all` cubrió las
+1.222 fichas del sitemap con una llave y emitirá 1.221 variantes con precio
+válido. La migración **72 ya está aplicada** en producción; la tienda está
+activa y con publicación apagada, pero aún **no tiene `scrape_runs`** al
+verificarla el 17-nov. Crea `auto-repuestos` (θ 0.250 sin calibrar) y la rutea
+a `ferreteria`. [Doce respuestas](INVESTIGACION_AUTO_REPUESTOS.md). La
+migración 71 de Autoplanet sigue fuera de `main` bajo observación por
+oscilación de surtido y no se recomienda aplicarla aún.
+**Lippi** sí ingesta, pero desde el 13-nov tiene una regresión de acceso:
+597 de 684 corridas fallaron hasta el 17-nov. La migración **73 preparada y sin
+aplicar** retira solo su colección `cortavientos-kids`, comprobada vacía;
+las otras doce llaves inicialmente ruidosas se conservan porque cinco ya
+aportaron datos en pasadas degradadas. [Medición](research/2026-11-11/LIPPI_llaves_cero.md).
+
 Documentos hermanos: [`TIENDAS_PROHIBIDAS.md`](TIENDAS_PROHIBIDAS.md) (las que no
 se pueden), [`INVESTIGACION_deporte_outdoor.md`](INVESTIGACION_deporte_outdoor.md),
 [`INVESTIGACION_ropa.md`](INVESTIGACION_ropa.md),
