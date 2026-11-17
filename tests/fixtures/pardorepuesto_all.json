@@ -1,0 +1,42 @@
+{
+  "products": [
+    {
+      "id": 8887223910571,
+      "handle": "aceite-5w-30-total-quartz",
+      "title": "ACEITE 5W-30 TOTAL QUARTZ",
+      "vendor": "Generico",
+      "images": [
+        {
+          "src": "https://cdn.shopify.com/s/files/1/0778/3274/9227/files/f1078f99-58fb-4994-9c26-b41b6fbdb234.jpg?v=1793116756"
+        }
+      ],
+      "variants": [
+        {
+          "id": 47449958252715,
+          "title": "Default Title",
+          "price": "75894",
+          "compare_at_price": "89287",
+          "available": true,
+          "featured_image": null
+        }
+      ]
+    },
+    {
+      "id": 9118013751467,
+      "handle": "amortiguador-a-gas-delantero-derecho-kia-rio-jb-2006-2011",
+      "title": "AMORTIGUADOR A GAS DELANTERO DERECHO KIA RIO JB 2006/2011",
+      "vendor": "PARDO REPUESTO LTDA",
+      "images": [],
+      "variants": [
+        {
+          "id": 48327287308459,
+          "title": "Default Title",
+          "price": "48293",
+          "compare_at_price": "0",
+          "available": false,
+          "featured_image": null
+        }
+      ]
+    }
+  ]
+}

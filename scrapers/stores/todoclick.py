@@ -7,6 +7,7 @@ antes de filtrar precios para que el canario exacto mida cobertura de catálogo.
 from __future__ import annotations
 
 import re
+import logging
 from datetime import datetime, timezone
 from decimal import Decimal
 from urllib.parse import urljoin
@@ -22,6 +23,7 @@ MONEY = re.compile(r"\$\s*([\d.]+)")
 # Tres notebooks agotados, de modelos distintos, compartían este precio absurdo.
 # Está debajo del techo global y debe excluirse antes de crear una baseline.
 SENTINEL_PRICE = Decimal(21_539_990)
+logger = logging.getLogger(__name__)
 
 
 class NotAListingPage(RuntimeError):
@@ -40,7 +42,8 @@ def _clp(text: str) -> Decimal | None:
 
 
 def parse_listing(
-    html: str, *, category: CategoryRef, scraped_at: datetime
+    html: str, *, category: CategoryRef, scraped_at: datetime,
+    price_observations: dict[Decimal, dict[str, bool]] | None = None,
 ) -> tuple[list[RawProduct], tuple[int, int, int], list[str]]:
     tree = HTMLParser(html)
     body = tree.css_first("body")
@@ -76,6 +79,8 @@ def parse_listing(
             raise NotAListingPage(f"Todoclick: stock ambiguo en {sku}")
         price_node = card.css_first(".product-price-and-shipping .price")
         price = _clp(price_node.text(strip=True)) if price_node else None
+        if price is not None and price_observations is not None:
+            price_observations.setdefault(price, {})[sku] = not out_of_stock
         if price is None or price == SENTINEL_PRICE:
             continue
         old_node = card.css_first(".product-price-and-shipping .regular-price")
@@ -114,13 +119,15 @@ class TodoclickAdapter:
     async def discover(self, category: CategoryRef):
         self._completeness.pop(category.store_key, None)
         seen: set[str] = set()
+        price_observations: dict[Decimal, dict[str, bool]] = {}
         total = None
         for page in range(1, self.max_pages + 1):
             html = await self._http.get_text(
                 self._page_url(category, page), rps=self.rate_limit_rps
             )
             products, (start, end, declared), ids = parse_listing(
-                html, category=category, scraped_at=datetime.now(timezone.utc)
+                html, category=category, scraped_at=datetime.now(timezone.utc),
+                price_observations=price_observations,
             )
             if start != len(seen) + 1 or len(ids) != end - start + 1:
                 raise NotAListingPage(f"Todoclick: página {page} incompleta o repetida")
@@ -138,3 +145,19 @@ class TodoclickAdapter:
                 break
         else:
             raise NotAListingPage("Todoclick: alcanzó el límite de páginas")
+
+        # Un precio compartido entre agotados es común en notebooks. En los 741
+        # artículos medidos hubo 28 precios legítimos con >=3 agotados. El
+        # valor sospechoso fue el único que superó todo precio comprable.
+        active_prices = [
+            price for price, stock_by_sku in price_observations.items()
+            if any(stock_by_sku.values())
+        ]
+        if active_prices:
+            active_max = max(active_prices)
+            for price, stock_by_sku in price_observations.items():
+                if price > active_max and len(stock_by_sku) >= 3 and not any(stock_by_sku.values()):
+                    logger.warning(
+                        "centinela_posible store=todoclick precio=%s n_skus=%s",
+                        int(price), len(stock_by_sku),
+                    )

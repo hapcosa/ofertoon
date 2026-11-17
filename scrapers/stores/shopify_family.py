@@ -533,6 +533,19 @@ class LippiAdapter(_ShopifyFamilyAdapter):
     dedupe_across_categories = True
 
 
+class PardoRepuestoAdapter(_ShopifyFamilyAdapter):
+    """Pardo Repuesto: una llave `all` para evitar cruces por vehículo.
+
+    Las 1.222 fichas del sitemap están en `all`; las colecciones por pieza
+    cubren solo 56,4% y se solapan con las de vehículo. Cada producto tiene
+    una variante. Ver `INVESTIGACION_AUTO_REPUESTOS.md`.
+    """
+
+    slug = "pardorepuesto"
+    base_url = "https://pardorepuesto.cl"
+    non_brand_vendors = frozenset({"generico", "pardo repuesto ltda"})
+
+
 class PetvetAdapter(_ShopifyFamilyAdapter):
     """PetVet. `store_key` = handle de colección; la única es **all**.
 

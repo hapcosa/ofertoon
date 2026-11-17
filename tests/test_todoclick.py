@@ -41,6 +41,35 @@ def test_centinela_real_se_cuenta_pero_no_entra_a_la_baseline():
     assert products == []
 
 
+def test_precio_repetido_anomalo_avisa_aunque_cambie_el_valor(caplog):
+    # Tres SKUs agotados de la tarjeta real, con un valor nuevo: el filtro
+    # exacto no los excluye, pero el patrón debe quedar visible en el log.
+    card = SENTINEL.split('<div class="js-product-miniature"', 1)[1]
+    card = '<div class="js-product-miniature"' + card
+    changed = card.replace('21.539.990', '20.539.990')
+    cards = ''.join(changed.replace('9224', sku) for sku in ('9224', '9223', '9216'))
+    active_card = PAGE3.split('<div class="js-product-miniature"', 1)[1]
+    active_card = '<div class="js-product-miniature"' + active_card.split('<div class="js-product-miniature"', 1)[0]
+    html = (
+        '<body class="category-id-483"><h1>Notebooks</h1>'
+        '<div id="js-product-list-top">Mostrando 1-4 de 4 artículo(s)</div>'
+        + active_card + cards
+    )
+
+    class Http:
+        async def get_text(self, url, *, rps):
+            return html
+
+    async def run():
+        adapter = TodoclickAdapter(Http(), [CATEGORY])
+        return [row async for row in adapter.discover(CATEGORY)]
+
+    rows = asyncio.run(run())
+    assert len(rows) == 4
+    assert len([row for row in rows if row.price_effective == Decimal(20_539_990)]) == 3
+    assert "centinela_posible store=todoclick precio=20539990 n_skus=3" in caplog.text
+
+
 def test_canario_exacto_y_fin_sin_pagina_vacia():
     assert isinstance(TodoclickAdapter.__new__(TodoclickAdapter), StoreAdapter)
     assert isinstance(TodoclickAdapter.__new__(TodoclickAdapter), CountingAdapter)
