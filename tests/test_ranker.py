@@ -28,6 +28,7 @@ def make(
     detected_at: datetime | None = None,
     price: str = "100000",
     p50: str = "150000",
+    name: str | None = None,
 ) -> Candidate:
     return Candidate(
         candidate_id=candidate_id,
@@ -36,7 +37,7 @@ def make(
         store_name="Falabella",
         category_id=category_id,
         category_name="Notebooks",
-        name=f"Producto {candidate_id}",
+        name=name or f"Producto {candidate_id}",
         url=f"https://example.cl/p/{candidate_id}",
         price=Decimal(price),
         p50=Decimal(p50),
@@ -368,3 +369,140 @@ def test_una_sola_tienda_puede_llenar_un_tema():
     elegidos = ranker.select(candidatos, posted=PostedToday(), now=NOW)
     assert len(elegidos) == 11
     assert {c.store_id for c in elegidos} == {1}
+
+
+# -----------------------------------------------------------------------------
+# Dedup de duplicados del mismo producto
+#
+# El bug que estos tests fijan, medido el 2026-11-11 sobre lo publicado: el
+# cooldown del detector es por `listing` y los topes son por tienda y por
+# categoría, así que una tienda que emite una fila por color o por talle
+# publicaba el mismo producto N veces. El peor caso real fueron SIETE posts del
+# mismo parlante en una hora.
+# -----------------------------------------------------------------------------
+
+FLIP7 = [
+    "Parlante Bluetooth Flip 7 Squad",
+    "Parlante Bluetooth Flip 7 Celeste",
+    "Parlante Bluetooth Flip 7 Purpura",
+    "Parlante Bluetooth Flip 7 Negro",
+    "Parlante Bluetooth Flip 7 Rojo",
+    "Parlante Bluetooth Flip 7 Rosado",
+    "Parlante Bluetooth Flip 7 Azul",
+]
+
+
+def test_apagada_no_cambia_nada(monkeypatch):
+    """El default es `False` y entonces el ranker se comporta como antes.
+
+    Es el caso de control de todo este bloque: si este test pasara también con la
+    guarda prendida, no estaría midiendo el interruptor.
+    """
+    assert ranker.DEDUP_ENABLED is False, "el default tiene que nacer apagado"
+    monkeypatch.setattr(ranker, "DEDUP_ENABLED", False)
+    cands = [make(i, name=n, price="79990") for i, n in enumerate(FLIP7, start=1)]
+    assert len(ranker.select(cands, posted=PostedToday(), now=NOW, max_per_day=20)) == 7
+
+
+def test_prendida_retiene_seis_de_los_siete_flip7(monkeypatch):
+    """Los siete colores del mismo parlante al mismo precio dejan uno."""
+    monkeypatch.setattr(ranker, "DEDUP_ENABLED", True)
+    cands = [make(i, name=n, price="79990") for i, n in enumerate(FLIP7, start=1)]
+    chosen = ranker.select(cands, posted=PostedToday(), now=NOW, max_per_day=20)
+    assert [c.name for c in chosen] == ["Parlante Bluetooth Flip 7 Squad"]
+
+
+def test_prendida_cruza_hombre_y_mujer_del_mismo_modelo(monkeypatch):
+    """El caso Altamesa: dos modelos base en cinco colores, un solo producto."""
+    monkeypatch.setattr(ranker, "DEDUP_ENABLED", True)
+    cands = [
+        make(1, name="Zapatillas Altamesa 500 V2 Hombre", price="132990"),
+        make(2, name="Zapatillas Altamesa 500 V2 Mujer", price="132990"),
+    ]
+    assert len(ranker.select(cands, posted=PostedToday(), now=NOW, max_per_day=20)) == 1
+
+
+def test_prendida_respeta_el_talle_en_el_nombre(monkeypatch):
+    """`asics` y `volkanica` emiten por talla y la ponen en el nombre.
+
+    Las dos estrenaron el 2026-11-11, así que el problema crece justo acá: una
+    comparación por nombre EXACTO no vería ni uno de estos.
+    """
+    monkeypatch.setattr(ranker, "DEDUP_ENABLED", True)
+    cands = [
+        make(1, name="Polera ASICS Silver SS Top - Masculino - talla: 2XL", price="29990"),
+        make(2, name="Polera ASICS Silver SS Top - Masculino - talla: S", price="29990"),
+        make(3, name="Camisa Hombre Go to Shirt Green / S", price="34990"),
+        make(4, name="Camisa Hombre Go to Shirt Green / M", price="34990"),
+    ]
+    chosen = ranker.select(cands, posted=PostedToday(), now=NOW, max_per_day=20)
+    assert len(chosen) == 2, "una fila por producto, no por talla"
+
+
+def test_el_precio_evita_el_falso_positivo_medido(monkeypatch):
+    """El botín beige de $67.990 y el café de $31.990 NO son el mismo producto.
+
+    Es uno de los 3 falsos positivos que tenía la definición sin precio, y la
+    razón por la que el precio está en la clave.
+    """
+    monkeypatch.setattr(ranker, "DEDUP_ENABLED", True)
+    cands = [
+        make(1, name="Botin Solea Sole Beige", price="67990"),
+        make(2, name="Botin Solea Sole Cafe", price="31990"),
+    ]
+    assert len(ranker.select(cands, posted=PostedToday(), now=NOW, max_per_day=20)) == 2
+
+
+def test_prendida_no_junta_productos_distintos(monkeypatch):
+    monkeypatch.setattr(ranker, "DEDUP_ENABLED", True)
+    cands = [
+        make(1, name="Redmi Note 11s", price="179990"),
+        make(2, name="Redmi Note 11 Pro 5G", price="249990"),
+    ]
+    assert len(ranker.select(cands, posted=PostedToday(), now=NOW, max_per_day=20)) == 2
+
+
+def test_cuenta_contra_lo_ya_publicado_hoy(monkeypatch):
+    """Un duplicado de algo de esta mañana se retiene en la corrida de la tarde.
+
+    Sin esto, el daemon —que llama con `limit=1`— publicaría los siete colores
+    uno por corrida, que es exactamente lo que pasó el 11-nov.
+    """
+    monkeypatch.setattr(ranker, "DEDUP_ENABLED", True)
+    ya = PostedToday(
+        total=1,
+        dedup_keys={
+            (1, ranker.dedup_key("Parlante Bluetooth Flip 7 Squad", Decimal("79990")))
+        },
+    )
+    cands = [make(9, name="Parlante Bluetooth Flip 7 Azul", price="79990")]
+    assert ranker.select(cands, posted=ya, now=NOW, max_per_day=20, limit=1) == []
+
+
+def test_un_duplicado_no_gasta_cupo_de_la_cuota(monkeypatch):
+    """El duplicado se saltea ANTES de los topes, así que deja pasar al siguiente.
+
+    Si se descontara de la cuota, retener seis Flip 7 costaría seis posts y el
+    canal publicaría menos — lo contrario de lo medido (2,6% de pérdida).
+    """
+    monkeypatch.setattr(ranker, "DEDUP_ENABLED", True)
+    cands = [make(i, name=n, price="79990") for i, n in enumerate(FLIP7, start=1)]
+    cands.append(make(99, name="Notebook Lenovo Yoga", price="899990"))
+    chosen = ranker.select(cands, posted=PostedToday(), now=NOW, max_per_day=2)
+    assert len(chosen) == 2
+    assert "Notebook Lenovo Yoga" in [c.name for c in chosen]
+
+
+def test_el_mismo_producto_en_DOS_tiendas_se_publica_dos_veces(monkeypatch):
+    """Corrección medida: cada comercio es una opción de compra distinta.
+
+    Pasó dos veces entre el 4 y el 11-nov (un microondas Thomas en `easy` y
+    `paris`, unos audífonos en `paris` y `falabella`, los dos al mismo precio).
+    Retener uno le saca al suscriptor la opción, no el ruido.
+    """
+    monkeypatch.setattr(ranker, "DEDUP_ENABLED", True)
+    cands = [
+        make(1, name="Microondas 18 litros TH-18B05 Thomas", price="47990", store_id=1),
+        make(2, name="Microondas 18 litros TH-18B05 Thomas", price="47990", store_id=2),
+    ]
+    assert len(ranker.select(cands, posted=PostedToday(), now=NOW, max_per_day=20)) == 2

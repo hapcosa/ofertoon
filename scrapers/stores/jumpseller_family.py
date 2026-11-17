@@ -28,20 +28,18 @@ Lo que trae y pocas familias del repo tienen juntas:
 - 🟢 **`barcode`, o sea GTIN** — y hay que distinguir dos números, porque yo
   los confundí primero. **Cobertura cruda del campo**: 89,6% en
   `todoparasumascota`, 73,3% en `lamascota`, 0,1% en `biopetshop`.
-  **GTIN usable después de `normalize_gtin`**, medido sobre las filas que la
-  familia emite de verdad: **51,8%**, **60,3%** y **0,3%**. Ninguna otra familia
+  **GTIN usable después de `barcode_limpio` + `normalize_gtin`**, medido sobre
+  las filas que la familia emite de verdad: **87,9%**, **61,2%** y **0,3%**. Ninguna otra familia
   del repo aporta nada en esta vertical (Shopify: 0 de 9.773 variantes; Woo:
   ningún atributo de EAN), así que incluso el 51,8% es todo lo que hay.
 
-  ⚠️ **La brecha es un apóstrofo.** De los 775 barcodes de
-  `todoparasumascota`, **324 (41,8%) no son solo dígitos**: vienen como
-  `'742832770620`, con el prefijo que Excel pone para que no le reformatee el
-  número. `normalize_gtin` los descarta —correctamente, porque no puede saber
-  que es un artefacto— y ahí se van 37 puntos de cobertura. **Limpiarlo es la
-  mejora de mayor retorno que queda en esta familia y no la hice acá**: tocar la
-  identidad del producto es una decisión aparte y el orden es primero entrar los
-  GTIN y después medir el cross-store (regla 6: ante la duda no se agrupa).
-  Los otros descartes son 3 de 775: largos 7, 11 y 15.
+  ✅ **La brecha era un apóstrofo, y está despojado** (`barcode_limpio`, ver su
+  docstring). De los 775 barcodes de `todoparasumascota`, 313 venían con el
+  prefijo de planilla `'742832770620` y `normalize_gtin` los descartaba. Medido
+  con el adaptador real antes y después: **448 → 760 GTIN usables, +312**.
+  Lo que queda descartado son 15 (1,9%): 11 con **espacios internos** y 4 con
+  largos 7, 11 y 15 — ver `barcode_limpio` para por qué los espacios no se
+  tocan acá.
 
   **Pero es por tienda y no por plataforma**: `biopetshop` trae 10 GTIN usables
   en 2.959 filas, así que hay que medirlo en cada una.
@@ -180,6 +178,45 @@ def _id_numerico(gid: Any) -> str | None:
     return cola if cola.isdigit() else None
 
 
+def barcode_limpio(raw: Any) -> str | None:
+    """Despoja el apóstrofo con que una planilla prefija los códigos.
+
+    **Esto no toca la identidad del producto**: no cambia qué es un GTIN ni qué
+    largos se aceptan —eso vive en `normalize_gtin` y sigue intacto— sino que
+    limpia un artefacto de exportación de la plataforma, que es exactamente lo
+    que un adaptador hace con un campo crudo.
+
+    Medido el 2026-11-11 sobre el catálogo completo de las tres tiendas:
+
+    - El apóstrofo aparece **solo en `barcode`** y **solo en
+      `todoparasumascota`** (313 de 865 productos). No está en `sku`, `name`,
+      `brand`, `price`, `compare_at_price` ni `weight`, ni en el nivel de
+      variante, ni en las otras dos tiendas.
+    - De esos 313, **312 son GTIN válidos en cuanto se les quita el apóstrofo**:
+      el campo pasa de **448 (51,8%) a 760 (87,9%)** de GTIN usable.
+
+    Es el prefijo clásico de "tratar como texto" de una planilla, puesto para que
+    no reformatee el número — y **ningún GTIN legítimo contiene un apóstrofo**,
+    así que despojarlo no tiene falso positivo posible. Se despoja de los **dos
+    extremos** porque hay al menos un caso medido que lo trae en los dos
+    (`'7 66501 00021 4'`), y por la misma razón: un apóstrofo no pertenece al
+    campo en ninguna posición.
+
+    ⚠️ **Lo que NO hace, y queda medido para que se decida aparte**: quedan 15
+    barcodes que `normalize_gtin` sigue descartando, y 11 de ellos traen
+    **espacios internos** (`'7 66501 00021 4'`, el EAN impreso con los
+    separadores de grupo). Limpiar eso recuperaría un 1,4% más. No se hace acá
+    porque el encargo era el apóstrofo y porque quitar espacios internos de un
+    campo numérico es una transformación distinta — en otra tienda podría unir
+    dos números que no eran uno. Los otros 4 son largos 7, 11 y 15, que no son
+    GTIN de ninguna forma.
+    """
+    if raw is None:
+        return None
+    texto = str(raw).strip().strip("'").strip()
+    return texto or None
+
+
 def _imagen(entry: dict[str, Any]) -> str | None:
     imagenes = entry.get("images")
     if isinstance(imagenes, list) and imagenes:
@@ -218,9 +255,10 @@ def _fila(
         price_card=None,
         brand=normalize_brand(clean_text(producto.get("brand"))),
         model=None,
-        # `sku` va como segundo argumento para que `normalize_gtin` descarte el
-        # caso de la tienda que rellena el barcode con su propio SKU interno.
-        gtin=normalize_gtin(barcode, sku),
+        # `barcode_limpio` despoja el apóstrofo de planilla; `normalize_gtin`
+        # decide si lo que queda es un GTIN y descarta el caso de la tienda que
+        # rellena el campo con su propio SKU interno.
+        gtin=normalize_gtin(barcode_limpio(barcode), sku),
         category_path=category.slug,
         image_url=imagen,
         claimed_discount=None,
@@ -462,13 +500,12 @@ class TodoparasumascotaAdapter(_JumpsellerFamilyAdapter):
     **865 productos en 9 requests**, y la que más GTIN aporta de todo el repo en
     esta vertical.
 
-    - 🟢 **GTIN: 448 usables de 865 filas (51,8%)** — el mayor aporte de
-      identidad del repo en esta vertical. ⚠️ El campo crudo trae 775 (89,6%),
-      y la diferencia **no son largos raros sino un apóstrofo**: 324 de los 775
-      (41,8%) vienen como `'742832770620`, el prefijo de Excel.
-      `normalize_gtin` los descarta bien —no puede saber que es un artefacto— y
-      limpiarlo subiría la cobertura usable de 51,8% a ~89%. Los otros descartes
-      son 3: largos 7, 11 y 15.
+    - 🟢 **GTIN: 760 usables de 865 filas (87,9%)** — el mayor aporte de
+      identidad del repo en esta vertical, por lejos. El campo crudo trae 775
+      (89,6%) y la diferencia eran **313 barcodes con un apóstrofo de planilla**,
+      que `barcode_limpio` ahora despoja: **448 → 760, +312 medido con el
+      adaptador real**. Los 15 que quedan afuera son 11 con espacios internos y
+      4 de largos 7, 11 y 15.
     - **Stock real**: 669 agotados de 865 (**77,3%**) — la tasa más alta de las
       tres, y conviene saberlo antes de calcular volumen de ofertas.
     - **Cero variantes** en los 865: todas sus filas son por producto.
@@ -506,8 +543,10 @@ class LamascotaAdapter(_JumpsellerFamilyAdapter):
     La lección, y es la del repo: **el fixture pasaba en verde**. Lo que corrigió
     la conclusión fue correr el adaptador de verdad.
 
-    - **GTIN: 79 usables de 131 filas (60,3%)**; el campo crudo trae 77 de 105
-      productos (73,3%) y las variantes aportan los suyos.
+    - **GTIN: 85 usables de 139 filas (61,2%)**; el campo crudo trae 73,3% de
+      los productos y las variantes aportan los suyos. **Sus barcodes no traen
+      apóstrofo**, así que el despojo no la cambia — es un artefacto de
+      `todoparasumascota`, no de la plataforma.
     - **23 productos con variantes** de 105.
     - **Orden estable**: cobertura 1,0000, mismo orden.
     - Precio máximo $109.990, sin centinelas. `compare_at_price` en 25,7%.

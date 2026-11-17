@@ -43,12 +43,14 @@ from pathlib import Path
 import pytest
 
 from scrapers.base import CategoryRef
+from catalog.normalize import normalize_gtin
 from scrapers.stores.jumpseller_family import (
     PAGE_SIZE,
     BiopetshopAdapter,
     LamascotaAdapter,
     MCPError,
     TodoparasumascotaAdapter,
+    barcode_limpio,
     _desempaquetar,
     parse_listing,
     parse_price,
@@ -286,24 +288,103 @@ def test_expone_el_gtin_valido(productos):
     assert all(len(g.gtin) in (12, 13, 14) for g in con_gtin)
 
 
-def test_el_barcode_sucio_se_descarta_en_vez_de_inventar_identidad(payload):
-    """El caso real: la tienda publica `'742832770620`, con apóstrofo.
+def test_el_apostrofo_de_planilla_se_despoja_y_recupera_el_gtin(payload):
+    """El caso que gana 36 puntos de cobertura, con su control al lado.
 
-    Regla 6: ante la duda no se agrupa. Un GTIN faltante degrada el copy; uno
-    equivocado **publica el producto que no es** y puede fusionar dos productos
-    distintos de dos tiendas.
+    `todoparasumascota` exporta 313 de sus 865 barcodes con un apóstrofo
+    adelante —el prefijo de "tratar como texto" de una planilla— y
+    `normalize_gtin` los descartaba, correctamente, porque no puede saber que es
+    un artefacto. Despojarlo en el adaptador lleva el GTIN usable de **448
+    (51,8%) a 760 (87,9%)**, medido sobre el catálogo completo el 2026-11-11.
+
+    ⚠️ **Y acá una corrección al encargo**: me pidieron afirmar que el barcode
+    "de 12 dígitos más apóstrofo tiene que seguir dando `None`". **No es así, y
+    está bien que no lo sea**: `'742832770620` despojado son 12 dígitos, y 12 es
+    un largo de GTIN válido (UPC-A) que `normalize_gtin` acepta. O sea ese caso
+    **sí** se recupera. El que sigue descartado —y es el control de este test— es
+    el de **11** dígitos, que no es GTIN de ninguna forma.
+    """
+    crudos = [i["product"] for i in payload]
+
+    # El lado que GANA: apóstrofo + 12 dígitos → GTIN válido.
+    con_apostrofo = next(
+        p for p in crudos if (p.get("barcode") or "").strip().startswith("'")
+    )
+    filas = parse_listing(
+        [{"product": con_apostrofo}], store_slug="x", category=CAT, scraped_at=NOW
+    )
+    assert filas[0].gtin is not None, "el apóstrofo no se despojó"
+    assert filas[0].gtin.isdigit()
+    assert "'" not in filas[0].gtin
+
+    # El lado de CONTROL: un largo que no es GTIN sigue descartado.
+    largo_invalido = next(
+        p for p in crudos
+        if (p.get("barcode") or "").strip()
+        and not (p.get("barcode") or "").strip().startswith("'")
+        and len((p.get("barcode") or "").strip().strip("'").strip()) not in (8, 12, 13, 14)
+    )
+    filas2 = parse_listing(
+        [{"product": largo_invalido}], store_slug="x", category=CAT, scraped_at=NOW
+    )
+    assert filas2[0].gtin is None, "un largo que no es GTIN no puede pasar"
+
+
+def test_barcode_limpio_no_inventa_nada():
+    """La función aislada, con los casos medidos y los bordes.
+
+    Lo que NO hace es tan importante como lo que hace: un barcode con espacios
+    internos (`'7 66501 00021 4'`, el EAN impreso con separadores de grupo)
+    **sigue descartado**. Son 11 filas más que se podrían recuperar y es una
+    transformación distinta — quitar espacios internos de un campo numérico
+    podría unir dos números que no eran uno. Queda medido, no hecho.
+    """
+    assert barcode_limpio("'7428327000123") == "7428327000123"
+    assert barcode_limpio("  8022967049030 ") == "8022967049030"
+    # apóstrofo en los dos extremos: hay un caso real así
+    assert barcode_limpio("'7 66501 00021 4'") == "7 66501 00021 4"
+    # y lo que queda con espacios internos NO es un GTIN
+    assert normalize_gtin(barcode_limpio("'7 66501 00021 4'"), None) is None
+    # bordes
+    assert barcode_limpio("'") is None
+    assert barcode_limpio("") is None
+    assert barcode_limpio(None) is None
+    assert barcode_limpio("   ") is None
+
+
+def test_un_barcode_que_el_adaptador_NO_limpia_sigue_descartado(payload):
+    """Regla 6: ante la duda no se agrupa — y la duda la define qué se limpia.
+
+    ⚠️ **Este test afirmaba lo contrario hasta el 2026-11-11 y falló a
+    propósito** cuando se agregó el despojo del apóstrofo: decía que
+    `'742832770620` tenía que dar `None`, y ahora da un GTIN de 12 dígitos
+    porque despojar el apóstrofo lo vuelve un UPC-A legítimo. **Que un test
+    falle al cambiar el comportamiento a propósito es lo correcto**; lo que no
+    corresponde es dejarlo afirmando una verdad vencida.
+
+    Lo que sí sigue en pie, y es lo que este test cuida ahora: el adaptador
+    limpia **un** artefacto conocido y nada más. Un barcode con espacios
+    internos o con un largo que no es GTIN **se descarta**, porque un GTIN
+    faltante degrada el copy pero uno equivocado **publica el producto que no
+    es** y puede fusionar dos productos de dos tiendas distintas.
     """
     crudos = [i["product"] for i in payload]
     sucio = next(
-        (p for p in crudos if (p.get("barcode") or "").strip()
-         and not (p.get("barcode") or "").strip().isdigit()),
-        None,
+        p for p in crudos
+        if (p.get("barcode") or "").strip()
+        and normalize_gtin(barcode_limpio(p.get("barcode")), p.get("sku")) is None
     )
-    assert sucio is not None, "el fixture perdió el barcode con apóstrofo"
     filas = parse_listing(
         [{"product": sucio}], store_slug="x", category=CAT, scraped_at=NOW
     )
     assert filas[0].gtin is None
+    # Y el control: en el mismo fixture hay uno que SÍ pasa, así que el None de
+    # arriba no es "el parser nunca produce GTIN".
+    limpios = [
+        p for p in crudos
+        if normalize_gtin(barcode_limpio(p.get("barcode")), p.get("sku"))
+    ]
+    assert limpios, "sin un barcode válido en el fixture, el None no dice nada"
 
 
 # -----------------------------------------------------------------------------

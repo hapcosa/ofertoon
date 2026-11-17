@@ -28,6 +28,7 @@ base de datos y sin esperar a que el catálogo tenga historia.
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -90,6 +91,69 @@ MAX_PER_DAY = 30
 #: de los dos a menos de la cuota devuelve la variedad al instante.
 MAX_PER_STORE_PER_DAY = 20
 MAX_PER_CATEGORY_PER_DAY = 20
+
+#: ¿Se retiene un segundo post del mismo producto en el mismo destino y día?
+#:
+#: 🔴 **Nace apagada a propósito.** Prenderla cambia qué publica el canal, y eso
+#: es decisión del dueño: se mide, se reporta y la toma él. Acá está el código y
+#: su medición; el interruptor no.
+#:
+#: El problema que resuelve, medido el 2026-11-11 sobre los 337 posts del 4 al
+#: 11-nov: una tienda que emite una fila por color o por talle publica el mismo
+#: producto N veces, y **ninguna capa lo veía**. El cooldown de `detector` es por
+#: `listing`, y los topes de arriba son por tienda y por categoría. Los dos peores
+#: casos medidos:
+#:
+#:     11-11 tecnologia   7 posts del Parlante Flip 7 de Paris, uno cada 10 min
+#:                        durante una hora, los siete a $79.990 y −20%
+#:     11-11 deporte      5 posts de las Zapatillas Altamesa de andesgear, dos
+#:                        modelos base en cinco colores, los cinco a $132.990
+#:
+#: Retención medida por día: de 0% a 16%, con el 8-nov en cero. Y seis de las
+#: nueve tiendas que publican lo tienen, así que no es el adaptador de una.
+DEDUP_ENABLED = False
+
+#: Lo que se le quita al nombre antes de comparar. Son las tres dimensiones que
+#: una tienda varía sobre el MISMO producto, verificadas contra lo publicado.
+#:
+#: ⚠️ El talle está acá por un hallazgo que cambia la elección: `asics` y
+#: `volkanica` emiten una fila por talla **y la ponen en el nombre**
+#: (`… - talla: 2XL`, `Camisa Hombre Go to Shirt Green / S`). Las dos estrenaron
+#: el 2026-11-11, así que el problema crece justo en la dirección que una
+#: comparación por nombre exacto no cubre.
+_RUIDO = re.compile(
+    r"\btalla\s*:?\s*\S+"
+    r"|\b(?:xxs|xs|s|m|l|xl|xxl|xxxl|[2-5]xl)\b"
+    r"|\b(?:squad|celeste|p[úu]rpura|negro|negra|rojo|roja|rosado|rosada"
+    r"|azul|beige|caf[eé]|verde|gris|blanco|blanca|naranjo|naranja"
+    r"|plata|plateado|dorado|morado|amarillo|turquesa|fucsia)\b"
+    r"|\b(?:hombre|mujer|men|women|man|woman|masculino|femenino|unisex"
+    r"|ni[ñn]o|ni[ñn]a|kids|junior)\b",
+    re.IGNORECASE,
+)
+
+
+def dedup_key(name: str, price: Decimal) -> str:
+    """Clave de "mismo producto" para retener un segundo post en el mismo día.
+
+    **El precio es parte de la clave, y eso es el hallazgo central de la
+    medición, no una cautela.** Con solo el nombre normalizado, 3 de 33 retenidos
+    eran productos distintos —la clave se degeneraba y juntaba un botín beige de
+    $67.990 con uno café de $31.990—. Agregando el precio, los falsos positivos
+    medidos sobre los veredictos a mano pasan a **cero**, y lo que se pierde es
+    casi nada: un producto real con el mismo nombre normalizado a dos precios es
+    el caso raro, y cuando aparece conviene publicar los dos.
+
+    ⚠️ Esto **no es identidad de producto** y no contradice la regla 6. Agrupar
+    dos nombres en un `product` afirma que son el mismo producto y una afirmación
+    falsa ahí contamina series para siempre; retener un post no afirma nada y su
+    costo máximo es publicar una oferta menos. Son riesgos asimétricos y por eso
+    acá sí se puede normalizar el nombre, mientras en `catalog/identity.py` sigue
+    prohibido.
+    """
+    limpio = _RUIDO.sub(" ", name.lower())
+    limpio = re.sub(r"[^0-9a-záéíóúñü]+", " ", limpio).strip()
+    return limpio + "|" + str(price)
 
 #: Espaciado mínimo entre posts. El pipeline produce en dos ráfagas de 12 h; sin
 #: esto el canal escupiría la cuota entera en cuatro minutos y quedaría mudo el
@@ -205,6 +269,16 @@ class PostedToday:
     by_store: dict[int, int] = field(default_factory=dict)
     by_category: dict[int | None, int] = field(default_factory=dict)
     last_posted_at: datetime | None = None
+    #: `(store_id, dedup_key)` de lo ya publicado hoy en ESTE destino.
+    #:
+    #: ⚠️ La tienda es parte de la clave a propósito, y es una corrección medida:
+    #: sin ella, el mismo producto en dos tiendas colapsaba. Pasó dos veces entre
+    #: el 4 y el 11-nov —un microondas Thomas en `easy` y `paris`, unos audífonos
+    #: en `paris` y `falabella`, los dos al mismo precio— y **cada comercio es una
+    #: opción de compra distinta**: despacho, garantía y medios de pago no son los
+    #: mismos. Retener uno le saca al suscriptor la opción, no el ruido. Cuesta 2
+    #: retenciones de 31 sobre lo publicado.
+    dedup_keys: set[tuple[int, str]] = field(default_factory=set)
 
 
 def local_day_bounds(now: datetime) -> tuple[datetime, datetime]:
@@ -260,6 +334,10 @@ def select(
 
     by_store = dict(posted.by_store)
     by_category = dict(posted.by_category)
+    # Las claves arrancan con lo YA publicado hoy en este destino y se acumulan
+    # dentro del loop: sin lo segundo, una sola corrida con `limit=None` elegiría
+    # los siete Flip 7 de una vez, porque ninguno estaría "ya publicado".
+    vistos = set(posted.dedup_keys) if DEDUP_ENABLED else set()
 
     # `score` puede ser None solo por un bug (el detector siempre lo calcula al
     # aceptar); esos van al fondo en vez de reventar la comparación.
@@ -274,11 +352,26 @@ def select(
             break
         if limit is not None and len(chosen) >= limit:
             break
+        clave = (
+            (candidate.store_id, dedup_key(candidate.name, candidate.price))
+            if DEDUP_ENABLED
+            else None
+        )
+        if clave is not None and clave in vistos:
+            logger.info(
+                "dedup store=%s candidato=%s clave=%r",
+                candidate.store_slug or candidate.store_id,
+                candidate.candidate_id,
+                clave,
+            )
+            continue
         if by_store.get(candidate.store_id, 0) >= MAX_PER_STORE_PER_DAY:
             continue
         if by_category.get(candidate.category_id, 0) >= MAX_PER_CATEGORY_PER_DAY:
             continue
         chosen.append(candidate)
+        if clave is not None:
+            vistos.add(clave)
         by_store[candidate.store_id] = by_store.get(candidate.store_id, 0) + 1
         by_category[candidate.category_id] = (
             by_category.get(candidate.category_id, 0) + 1
@@ -403,7 +496,8 @@ async def load_posted_today(
     day_start, day_end = local_day_bounds(now)
     rows = await conn.fetch(
         """
-        SELECT l.store_id, l.category_id, dp.posted_at
+        SELECT l.store_id, l.category_id, dp.posted_at,
+               l.name_raw, dc.price
           FROM deal_posts      AS dp
           JOIN deal_candidates AS dc ON dc.id = dp.candidate_id
           JOIN listings        AS l  ON l.id  = dc.listing_id
@@ -427,7 +521,14 @@ async def load_posted_today(
         if last is None or row["posted_at"] > last:
             last = row["posted_at"]
 
-    return PostedToday(len(rows), by_store, by_category, last)
+    # Se computan siempre, aunque `DEDUP_ENABLED` esté apagada: las filas ya
+    # están en memoria y así prender el flag no necesita redesplegar la query.
+    claves = {
+        (row["store_id"], dedup_key(row["name_raw"], row["price"]))
+        for row in rows
+        if row["name_raw"] is not None and row["price"] is not None
+    }
+    return PostedToday(len(rows), by_store, by_category, last, claves)
 
 
 async def next_batch(
