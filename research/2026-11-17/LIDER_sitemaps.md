@@ -197,3 +197,101 @@ estado normal. La decisión es del dueño y el número está arriba.
 y el piso de la categoría pide 10. El primer candidato posible es ~10 días
 después de que la ingesta se recupere, **no el 18-nov** que el repo venía
 repitiendo.
+
+---
+
+## 6. ¿Cada cuánto cambia el índice? Lo contestan los headers, no el muestreo
+
+Medido a las 14:15 UTC. **No hace falta muestrear durante días**, y eso cambia la
+pregunta: el índice no declara `<lastmod>` por entrada, pero **la respuesta HTTP
+sí trae `Last-Modified`**, y los sitemaps también.
+
+    recurso                       status     bytes   last-modified
+    siteindex.xml                    200    74.605   Tue, 17 Nov 2026 02:27:09 GMT
+    productSitemap.xml               200   870.297   Tue, 17 Nov 2026 02:07:34 GMT
+    productSitemap2.xml              200   869.951   Tue, 17 Nov 2026 02:07:36 GMT
+    productSitemap1030.xml           200   192.486   Tue, 17 Nov 2026 02:27:07 GMT
+
+Dos cosas salen de ahí:
+
+1. **El catálogo se regenera una vez por día, en una ventana de ~20 minutos**
+   (02:07 → 02:27 UTC). Los cuatro archivos que probé —el índice, el primero, uno
+   del medio y el último— tienen marca de esa misma madrugada.
+2. 🟢 **El servidor honra `If-Modified-Since` y contesta `304` con cuerpo vacío**,
+   en los cuatro:
+
+        recurso                       status     bytes   ¿ahorra?
+        siteindex.xml                    304         0   SÍ
+        productSitemap.xml               304         0   SÍ
+        productSitemap2.xml              304         0   SÍ
+        productSitemap1030.xml           304         0   SÍ
+
+**O sea una caché no tiene que adivinar nada**: no hay TTL que calibrar ni
+hipótesis sobre la frecuencia. Se guarda el `Last-Modified` del índice y una
+request condicional dice si hay que rehacer el trabajo.
+
+### ⚠️ Pero la caché divide por 2, no por 24
+
+La hipótesis del encargo era *"si cambia una vez por semana, una caché diaria
+divide el costo por 24"*. **Cambia una vez por día**, así que no: y además hay
+que separar dos costos que no se ahorran igual.
+
+| | hoy | con caché por `Last-Modified` |
+|---|---|---|
+| bytes, pasada de la mañana (post-regeneración) | 855 MB | **855 MB** — todo cambió de verdad |
+| bytes, pasada de la tarde | 855 MB | **~0** (1.032 respuestas 304) |
+| **bytes por día** | **1,7 GB** | **855 MB** |
+| tiempo, pasada de la mañana | 17,2 min | 17,2 min |
+| tiempo, pasada de la tarde | 17,2 min | **~1 s** (1 request al índice, 304) |
+| **requests por día** | 2.064 | **1.033** |
+
+🔴 **Lo que la caché NO arregla es la pasada de la mañana**, que es justo la que
+cruza `PASS_WINDOW`. El límite no es la frecuencia del índice: es que la
+regeneración nocturna reescribe **los 1.031 archivos**, así que la primera pasada
+después de las 02:27 tiene que bajarlos todos. Las condicionales por sitemap no
+ayudan ahí — probadas, todas cambiaron en la misma ventana.
+
+Para bajar de esos 855 MB hay que cambiar de camino, no de caché:
+`browseshelfSitemap.xml` son **283 KB y 1.917 URLs** de listados
+`/browse/<cat>/<sub>/<ids>`. Es 3.000 veces más chico que el índice de productos,
+y lo que falta medir es si esas páginas traen precio y paginan. **Eso no lo medí:
+es otro diseño de adaptador, no una optimización de éste.**
+
+### Lo que esto le dice al dueño
+
+La 1 y la 3 del encargo son el mismo camino en dos pasos, y con el número:
+
+- **La caché es trivial de construir** —`If-Modified-Since` y nada más, sin TTL
+  ni heurística— y ahorra **la mitad de los bytes y la mitad del tiempo diario**.
+- **No evita la pasada partida**, porque la mañana sigue costando 17 min. Para
+  eso hay que o correr el descubrimiento fuera de la pasada, o cambiar al
+  `browseshelf`, o aceptar la partición.
+- La **2** (agregar llaves) sigue siendo la que mejor rinde sobre un costo ya
+  pagado, y sigue siendo decisión de producto: Líder fusionó su catálogo general
+  y las llaves nuevas serían de otras categorías de la taxonomía.
+
+---
+
+## 7. La categoría `f`: productos reales, slug real, mala llave
+
+455 URLs en `productSitemap1.xml` tienen `path[2] == "f"`. **No son basura ni URLs
+mal formadas**: las 455 tienen 5 segmentos de path y las 455 terminan en un EAN de
+14 caracteres que pasa `GTIN_RE`, igual que las válidas.
+
+    /ip/f/camara-digital-kodak-az405-20-mp-40-zoom-tarjeta-de-32-gb/00019768403620
+    /ip/f/libro-la-flecha-envenenada-ruiz-jr-miguel/00979138766227
+    /ip/f/inspire-chic-women-s-high-low-tops-long-sleeve-back-keyhole…/00066638174285
+    /ip/f/2-cascabeles-artesanales-hechos-a-mano…/00078856920055
+
+Y las fichas existen: de tres que abrí, dos dieron HTTP 200 con `Product` JSON-LD
+(227 y 234 KB) y una 404 — la misma proporción de 404 que el resto del sitemap.
+
+**Qué es**: el cajón de sastre de Líder. Una cámara Kodak, un libro, una blusa
+importada y cascabeles artesanales en la misma "categoría" — productos de
+marketplace / cola larga sin taxonomía propia.
+
+**Qué significa para nosotros**: no es una línea de filtro y tampoco es una llave
+aprovechable. Un `store_key = 'f'` metería 455 productos de todas las categorías
+del canal en una sola de las 19 nuestras, que es exactamente lo que
+`store_categories` existe para evitar. Si algún día se quiere parte de eso, hay
+que clasificar por producto, no por llave.
