@@ -17,8 +17,13 @@ from scrapers.base import CategoryRef, StoreAdapter
 from scrapers.http import BROWSER_USER_AGENT
 from catalog.identity import canonical_key
 from catalog.normalize import normalize_gtin
+from urllib.parse import urlsplit
+
 from scrapers.stores.lider import (
+    BASE_URL,
+    HOST,
     INDEX_URL,
+    PRODUCT_SITEMAP_RE,
     LiderAdapter,
     gtin_desde_sku,
     product_from_page,
@@ -26,6 +31,10 @@ from scrapers.stores.lider import (
 )
 
 PRODUCTS = json.loads((Path(__file__).parent / "fixtures" / "lider_products.json").read_text())
+#: Fichas del host nuevo (`www.lider.cl`) y de los slugs nuevos. Ver su `_fixture`.
+_WWW = json.loads((Path(__file__).parent / "fixtures" / "lider_www_fichas.json").read_text())
+WWW = _WWW["fichas"]
+SIN_PRODUCT = _WWW["sin_product"]
 NOW = datetime(2026, 11, 9, tzinfo=timezone.utc)
 ACEITES = CategoryRef("supermercado", "aceites-y-aderezos", "Supermercado")
 ARROZ = CategoryRef("supermercado", "arroz-y-legumbres", "Supermercado")
@@ -63,8 +72,10 @@ def test_contrato_y_precios_reales():
 
 def test_ficha_invalida_falla_y_no_ingresa_precio_falso():
     item = PRODUCTS[0]
-    with pytest.raises(ValueError, match="sin Product"):
-        product_from_page("<html>error</html>", item["source_url"], ACEITES, NOW)
+    # Una ficha SIN bloque Product ya no levanta: se saltea. Ver
+    # `test_una_ficha_sin_product_se_saltea_y_no_tira_la_llave`, que es donde
+    # está el porqué con la medición.
+    assert product_from_page("<html>error</html>", item["source_url"], ACEITES, NOW) is None
     altered = json.loads(json.dumps(item))
     altered["product"]["offers"][0]["price"] = 100000001
     with pytest.raises(ValueError, match="fuera de rango"):
@@ -82,12 +93,41 @@ def test_sitemap_rechaza_respuesta_vacia():
 
 @pytest.mark.asyncio
 async def test_sitemap_carga_una_vez_y_solo_las_llaves_elegidas():
-    first, second = PRODUCTS[0], next(x for x in PRODUCTS if "/arroz-y-legumbres/" in x["source_url"] and x["product"]["offers"][0].get("price"))
-    map_url = "https://super.lider.cl/productSitemap.xml"
-    index = f"<sitemapindex><sitemap><loc>{map_url}</loc></sitemap></sitemapindex>"
+    """Sobre el host y las llaves que Líder tiene de verdad desde el 13-nov.
+
+    Este test traía `super.lider.cl` y las llaves `aceites-y-aderezos` y
+    `arroz-y-legumbres`, y pasaba en verde mientras la tienda llevaba cinco días
+    en cero: el host se movió a `www.lider.cl` y los slugs de categoría
+    cambiaron. Ahora corre sobre `lider_www_fichas.json`, que son fichas reales
+    del host nuevo con los slugs nuevos.
+    """
+    first, second = WWW[0], WWW[1]
+    key_first = first["source_url"].split("/ip/")[1].split("/")[0]
+    key_second = next(
+        x for x in WWW if x["source_url"].split("/ip/")[1].split("/")[0] != key_first
+    )
+    key_second_slug = key_second["source_url"].split("/ip/")[1].split("/")[0]
+    cat_a = CategoryRef("supermercado", key_first)
+    cat_b = CategoryRef("supermercado", key_second_slug)
+
+    map_url = "https://www.lider.cl/productSitemap.xml"
+    index = (
+        "<sitemapindex>"
+        f"<sitemap><loc>{map_url}</loc></sitemap>"
+        # Las dos entradas que el índice real trae y que NO son fichas.
+        "<sitemap><loc>https://www.lider.cl/categorySitemap.xml</loc></sitemap>"
+        "<sitemap><loc>https://www.lider.cl/browseshelfSitemap.xml</loc></sitemap>"
+        "</sitemapindex>"
+    )
     sitemap = "<urlset>" + "".join(
         f"<url><loc>{u}</loc></url>"
-        for u in (first["source_url"], second["source_url"], first["source_url"], "https://super.lider.cl/ip/vinos/vino/00780445400187")
+        for u in (
+            first["source_url"],
+            key_second["source_url"],
+            first["source_url"],                      # repetido: no se duplica
+            "https://www.lider.cl/ip/vinos/vino/00780445400187",   # llave ajena
+            "https://super.lider.cl/ip/" + key_first + "/algo/00780445400188",  # host viejo
+        )
     ) + "</urlset>"
 
     class HttpStub:
@@ -96,20 +136,35 @@ async def test_sitemap_carga_una_vez_y_solo_las_llaves_elegidas():
 
         async def get_text(self, url, *, rps, headers=None):
             self.calls.append(url)
-            if url.startswith("https://super.lider.cl/ip/"):
-                # El UA por defecto empezó a recibir /blocked con HTTP 200.
+            if url.startswith("https://www.lider.cl/ip/"):
+                # El UA identificable recibe /blocked también en el host nuevo:
+                # medido 0/4 contra 4/4 del de navegador el 2026-11-17.
                 assert headers == {"User-Agent": BROWSER_USER_AGENT}
             else:
                 assert headers is None
-            return {INDEX_URL: index, map_url: sitemap, first["source_url"]: html_for(first), second["source_url"]: html_for(second)}[url]
+            return {
+                INDEX_URL: index,
+                map_url: sitemap,
+                first["source_url"]: html_for(first),
+                key_second["source_url"]: html_for(key_second),
+            }[url]
 
     http = HttpStub()
-    adapter = LiderAdapter(http, [ACEITES, ARROZ])
-    products = [p async for p in adapter.discover(ACEITES)] + [p async for p in adapter.discover(ARROZ)]
-    assert {p.store_sku for p in products} == {first["product"]["sku"], second["product"]["sku"]}
+    adapter = LiderAdapter(http, [cat_a, cat_b])
+    products = [p async for p in adapter.discover(cat_a)] + [
+        p async for p in adapter.discover(cat_b)
+    ]
+    assert {p.store_sku for p in products} == {
+        first["product"]["sku"],
+        key_second["product"]["sku"],
+    }
+    # El índice y el sitemap se piden una sola vez para las dos llaves.
     assert http.calls.count(INDEX_URL) == 1
     assert http.calls.count(map_url) == 1
-    assert http.calls.count(first["source_url"]) == 1
+    # Y las dos entradas que no son productSitemap no se piden nunca.
+    assert not [c for c in http.calls if "categorySitemap" in c or "browseshelf" in c]
+    # La URL del host viejo se descarta: el filtro de netloc sigue vivo.
+    assert not [c for c in http.calls if c.startswith("https://super.lider.cl/")]
 
 
 #: Los cuatro largos de núcleo que Líder tiene en producción, con un valor real
@@ -191,3 +246,91 @@ def test_no_inventa_un_ean_donde_no_hay_uno():
     # su control son un EAN-8 válido; 6 más su control no son ningún estándar.
     assert gtin_desde_sku("00000007802162") == "78021624"
     assert gtin_desde_sku("00000000780216") is None
+
+
+# -----------------------------------------------------------------------------
+# La mudanza de host del 2026-11-13 y lo que dejó
+# -----------------------------------------------------------------------------
+
+
+def test_el_host_vive_en_un_solo_lugar():
+    """El host se derivó de `BASE_URL` porque vivía en tres lugares.
+
+    El 13-nov Líder movió sus sitemaps a `www.lider.cl` y la tienda quedó
+    **cinco días en cero** (`siteindex sin productSitemap`, 4 llaves por pasada)
+    porque el `fullmatch` exigía el host viejo. Había que cambiar tres cosas que
+    tenían que coincidir: la URL base, ese `fullmatch` y el chequeo de `netloc`.
+    Ahora las tres salen de una, y este test falla si alguien las desacopla.
+    """
+    assert HOST == urlsplit(BASE_URL).netloc
+    assert INDEX_URL == f"{BASE_URL}/siteindex.xml"
+    assert PRODUCT_SITEMAP_RE.fullmatch(f"{BASE_URL}/productSitemap.xml")
+    assert PRODUCT_SITEMAP_RE.fullmatch(f"{BASE_URL}/productSitemap1031.xml")
+    # Y no matchea lo que el índice real trae y no son fichas.
+    assert not PRODUCT_SITEMAP_RE.fullmatch(f"{BASE_URL}/categorySitemap.xml")
+    assert not PRODUCT_SITEMAP_RE.fullmatch(f"{BASE_URL}/browseshelfSitemap.xml")
+    # El control: el host viejo ya no pasa por ninguna de las dos puertas.
+    assert not PRODUCT_SITEMAP_RE.fullmatch("https://super.lider.cl/productSitemap.xml")
+    assert HOST != "super.lider.cl"
+
+
+def test_las_fichas_del_host_nuevo_parsean_con_el_parser_de_siempre():
+    """La ficha se arma desde la URL del sitemap, así que no debería cambiar nada.
+
+    Se verifica en vez de asumirlo: son las 8 fichas reales de `www.lider.cl` de
+    las dos llaves nuevas, con el SKU de 14 caracteres y su EAN reconstruido.
+    """
+    assert len(WWW) == 8
+    for item in WWW:
+        category = CategoryRef("supermercado", item["source_url"].split("/ip/")[1].split("/")[0])
+        raw = product_from_page(html_for(item), item["source_url"], category, NOW)
+        assert raw is not None
+        assert raw.store_slug == "lider"
+        assert raw.store_sku == item["product"]["sku"]
+        assert raw.url.startswith(f"{BASE_URL}/ip/")
+        assert raw.price_effective > 0
+        # El SKU de Líder son 14 caracteres y el GTIN sale reconstruido de ahí.
+        assert len(raw.store_sku) == 14
+        assert raw.gtin == gtin_desde_sku(raw.store_sku)
+        assert raw.gtin != raw.store_sku
+    assert {x["source_url"].split("/ip/")[1].split("/")[0] for x in WWW} == {
+        "aceites-y-condimentos",
+        "limpieza-de-ropa",
+    }
+
+
+def test_una_ficha_sin_product_se_saltea_y_no_tira_la_llave():
+    """`ProductGroup` en vez de `Product`, y es intermitente.
+
+    Medido el 2026-11-17 sobre las 26 URLs que el sitemap da para las dos
+    llaves: 21 `Product`, 4 HTTP 404 y **1 `ProductGroup`**. Y esa ficha flipea:
+    3 de 3 `ProductGroup`, después una vez `Product`, después 5 de 5
+    `ProductGroup`. Con el `raise` que había antes, esa sola URL dejaría la llave
+    en `failed` en ~9 de cada 10 pasadas y sin patrón — que es justo lo que pasó
+    el 11-nov, 2 corridas perdidas por este mensaje.
+
+    La red para el caso que sí importa —que Líder migre TODO a `ProductGroup`—
+    no es el `raise`: es el canario, que compara los items de la llave contra su
+    propia historia.
+    """
+    html = "".join(
+        '<script type="application/ld+json">' + json.dumps(b) + "</script>"
+        for b in SIN_PRODUCT["jsonld"]
+    )
+    tipos = [
+        x.get("@type")
+        for b in SIN_PRODUCT["jsonld"]
+        for x in (b if isinstance(b, list) else [b])
+        if isinstance(x, dict)
+    ]
+    assert "Product" not in tipos and "ProductGroup" in tipos, "el fixture perdió el control"
+
+    category = CategoryRef("supermercado", "limpieza-de-ropa")
+    assert product_from_page(html, SIN_PRODUCT["source_url"], category, NOW) is None
+
+    # Y el control que separa las dos lecturas: una ficha que SÍ trae Product
+    # pero con el precio roto sigue levantando. Saltear no es aflojar.
+    roto = json.loads(json.dumps(WWW[0]))
+    roto["product"]["offers"][0]["price"] = 100000001
+    with pytest.raises(ValueError, match="fuera de rango"):
+        product_from_page(html_for(roto), roto["source_url"], category, NOW)

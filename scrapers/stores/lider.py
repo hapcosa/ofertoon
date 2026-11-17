@@ -22,8 +22,27 @@ from scrapers.base import MAX_PLAUSIBLE_CLP, CategoryRef, RawProduct
 from scrapers.http import BROWSER_USER_AGENT, FetchError, HttpClient
 
 logger = logging.getLogger(__name__)
-BASE_URL = "https://super.lider.cl"
+
+#: 🔴 El 2026-11-13 Líder movió sus sitemaps de `super.lider.cl` a
+#: `www.lider.cl` y la tienda quedó en **cero items durante cinco días**, con
+#: `ValueError: Líder: siteindex sin productSitemap` en las 4 llaves de cada
+#: pasada. El `siteindex.xml` seguía respondiendo 200 en el host viejo —y sigue—
+#: pero sus 1.033 entradas apuntan todas al host nuevo, así que el `fullmatch`
+#: que exigía `super\.lider\.cl` no matcheaba ninguna.
+#:
+#: El host vivía en TRES lugares que tenían que coincidir (la URL base, el
+#: `fullmatch` del sitemap y el chequeo de `netloc`), y por eso ahora se deriva
+#: de uno: `HOST` y `PRODUCT_SITEMAP_RE` salen de `BASE_URL`. La próxima mudanza
+#: es una línea, no tres que pueden quedar desfasadas.
+BASE_URL = "https://www.lider.cl"
+HOST = urlsplit(BASE_URL).netloc
 INDEX_URL = f"{BASE_URL}/siteindex.xml"
+
+#: Los sitemaps de producto del índice. Medido el 2026-11-17: **1.031 de las
+#: 1.033 entradas**, y los otros dos son `categorySitemap.xml` y
+#: `browseshelfSitemap.xml`, que no traen fichas.
+PRODUCT_SITEMAP_RE = re.compile(rf"{re.escape(BASE_URL)}/productSitemap\d*\.xml")
+
 GTIN_RE = re.compile(r"\d{8,14}\Z")
 
 #: Largos que `catalog.normalize.normalize_gtin` acepta como GTIN. Reconstruir a
@@ -124,7 +143,26 @@ def product_from_page(html: str, url: str, category: CategoryRef, scraped_at: da
             product = data
             break
     if not isinstance(product, dict):
-        raise ValueError(f"Líder: ficha sin Product JSON-LD: {url}")
+        # Una ficha sin bloque `Product` se SALTEA en vez de tirar la llave, y es
+        # la misma decisión que ya se tomó con el 404 de más abajo. Medido el
+        # 2026-11-17 sobre las 26 URLs que el sitemap da para las dos llaves:
+        # **21 traen `Product`, 4 dan HTTP 404 y 1 trae `ProductGroup`** —una
+        # ficha de variantes, con su `@type` dentro de una lista—.
+        #
+        # Y esa ficha es **intermitente**, que es lo que vuelve esta decisión
+        # obligatoria: sobre la misma URL dio 3 de 3 `ProductGroup`, después una
+        # vez `Product`, después 5 de 5 `ProductGroup`. Ocho de nueve. Con un
+        # `raise` la llave fallaría en ~9 de cada 10 pasadas y sin patrón.
+        #
+        # Si levantara `ValueError`, esa única ficha dejaría la llave entera en
+        # `failed` y la tienda otra vez en cero: el 11-nov pasó exactamente eso,
+        # 2 corridas perdidas por este mensaje. Y el caso que de verdad importa
+        # —que Líder migre TODO a `ProductGroup`— no queda sin red: los items
+        # caerían a ~0 y el canario lo marca contra la historia de la llave, que
+        # es su trabajo. El adaptador tolera una ficha; la pasada entera la
+        # vigila el canario.
+        logger.warning("Líder: ficha sin Product JSON-LD, se saltea: %s", url)
+        return None
     if str(product.get("sku")) != sku:
         raise ValueError(f"Líder: SKU de ficha no coincide con sitemap: {url}")
 
@@ -184,7 +222,7 @@ class LiderAdapter:
         urls = {key: [] for key in keys}
         seen: set[str] = set()
         index = sitemap_locations(await self._http.get_text(INDEX_URL, rps=self.rate_limit_rps))
-        maps = [u for u in index if re.fullmatch(r"https://super\.lider\.cl/productSitemap\d*\.xml", u)]
+        maps = [u for u in index if PRODUCT_SITEMAP_RE.fullmatch(u)]
         if not maps:
             raise ValueError("Líder: siteindex sin productSitemap")
         for sitemap_url in maps:
@@ -192,7 +230,7 @@ class LiderAdapter:
             for url in locations:
                 parts = urlsplit(url)
                 path = parts.path.split("/")
-                if parts.scheme != "https" or parts.netloc != "super.lider.cl" or len(path) < 4 or path[1] != "ip":
+                if parts.scheme != "https" or parts.netloc != HOST or len(path) < 4 or path[1] != "ip":
                     continue
                 key = path[2]
                 sku = path[-1]
