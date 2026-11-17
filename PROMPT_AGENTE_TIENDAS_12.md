@@ -66,7 +66,36 @@ corto que el dueño pueda leer y resolver:
      piso de 10 días con stock, **¿pierde Lippi su madurez?** Eso decide si la
      urgencia es alta o si se puede esperar al feed.
 
-🔴 TAREA 2: SPDIGITAL MURIÓ HOY, Y NADIE LO TIENE
+🟡 TAREA 2: SPDIGITAL ESTÁ EN MANTENIMIENTO — NO LO PERSIGAS
+⚠️ **Dato del dueño, llegado después de que escribí esto: spdigital está en una
+actualización.** Eso explica el HTTP 530 y **cambia la tarea**: no busques un
+endpoint nuevo ni trates el `bff` como si hubiera cambiado. Era la hipótesis
+razonable y es la equivocada.
+
+Lo que corresponde es **esperar y re-medir**, que cuesta una consulta:
+
+    SELECT started_at::date, count(*) FILTER (WHERE status='ok') AS ok,
+           coalesce(sum(items_ok),0) AS items
+      FROM scrape_runs r JOIN stores s ON s.id=r.store_id
+     WHERE s.slug='spdigital' AND started_at > now() - interval '3 days'
+     GROUP BY 1 ORDER BY 1;
+
+Si vuelve solo, no hay nada que arreglar. **Si sigue en cero cuando la
+actualización termine, ahí sí es un endpoint cambiado** y recién entonces vale
+sondear. La evolución para que la compares:
+
+    13-nov   15 llaves    9 ok    25 items
+    14-nov   30          18 ok    50
+    15-nov   30          18 ok    50
+    16-nov   30           9 ok    25
+    17-nov   15           0 ok     0 items
+
+🔎 Y la lección, que es del repo y la acabo de pagar yo escribiendo esta tarea:
+el 530 **es error de origen, no bloqueo** (regla 3 del §Investigación), y un
+origen caído es exactamente lo que una actualización produce. Iba a mandarte a
+cazar un `bff` que no se movió.
+
+LO QUE ERA LA TAREA 2 Y YA NO ES
 Apareció mientras cerrabas y es nuevo:
 
     13-nov   15 llaves    9 ok    25 items
@@ -75,17 +104,9 @@ Apareció mientras cerrabas y es nuevo:
     16-nov   30           9 ok    25
     17-nov   15           0 ok     0 items   ← cero
 
-Error: `FetchError: https://bff.spdigital.cl/api/v1/saleor → HTTP 530`.
-
-🔎 **El 530 es la pista y no es un bloqueo**: es un error de **origen** de
-Cloudflare, el primo del 520 que `CLAUDE.md` §Investigación regla 3 manda
-distinguir —*"un 520 que vuelve al repetir la misma URL es un origen inestable y
-se trata distinto que un WAF"*—. Así que acá **sí** corresponde sondear, con
-cuidado: repetí **la misma URL** espaciada y mirá si alterna 530/200. Si alterna,
-es inestabilidad del origen y la respuesta puede ser un reintento, no un cambio de
-adaptador. Si es 530 constante, el `bff` cambió y hay que encontrar el endpoint
-nuevo — que es lo que pasó con Líder y sus sitemaps.
-⚠️ `spdigital` publica (9 posts en 7 días), así que esto cuesta canal.
+El error era `FetchError: https://bff.spdigital.cl/api/v1/saleor → HTTP 530`.
+`spdigital` publica (9 posts en 7 días), así que mientras dure la actualización
+cuesta canal — pero costar canal no lo vuelve un bug nuestro.
 
 Y si te sobra sesión: `prat` y `rockford` tienen **1 `failed` cada uno**, los dos
 `FetchError` de Shopify. Son baratos y pueden ser el mismo patrón que Lippi.
