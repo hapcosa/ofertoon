@@ -230,8 +230,11 @@ class HttpClient:
         *,
         rps: float | None = None,
         headers: dict[str, str] | None = None,
+        skip_retry_on_429: bool = False,
     ) -> str:
-        text, _ = await self._request("GET", url, rps=rps, headers=headers)
+        text, _ = await self._request(
+            "GET", url, rps=rps, headers=headers, skip_retry_on_429=skip_retry_on_429
+        )
         return text
 
     async def get_with_headers(
@@ -275,6 +278,7 @@ class HttpClient:
         rps: float | None,
         headers: dict[str, str] | None,
         json: object | None = None,
+        skip_retry_on_429: bool = False,
     ) -> tuple[str, dict[str, str]]:
         """`(cuerpo, headers)`. Los headers importan para el canario exacto:
         VTEX declara el total de la categoría en `Resources: 0-49/2546`, que es
@@ -301,7 +305,13 @@ class HttpClient:
                     if cached is not None:
                         cached.write_text(text, encoding="utf-8")
                     return text, dict(response.headers)
-                if response.status_code not in RETRYABLE_STATUS:
+                if response.status_code not in RETRYABLE_STATUS or (
+                    skip_retry_on_429 and response.status_code == 429
+                ):
+                    # Con `skip_retry_on_429` el 429 deja de ser reintentable
+                    # PARA ESTA REQUEST. Es opt-in por tienda y el default
+                    # preserva el comportamiento de las 53: ver el docstring de
+                    # `SIN_REINTENTO_429` en `shopify_family`.
                     raise FetchError(
                         f"{url} -> HTTP {response.status_code}",
                         status_code=response.status_code,
@@ -324,7 +334,15 @@ class HttpClient:
                 )
                 await asyncio.sleep(delay)
 
+        # El status va EN EL MENSAJE y no solo en el atributo porque lo que se
+        # persiste en `scrape_runs.error` es `str(exc)`. Medido el 2026-11-17:
+        # las **722** corridas falladas de Lippi en 10 días decían "agotados 3
+        # reintentos" y ninguna decía con qué status, así que no se podía saber
+        # si era throttle o timeout sin sondear la tienda — que es justo lo que
+        # empeora un throttle.
+        ultimo_status = getattr(last_exc, "status_code", None)
+        causa = f"HTTP {ultimo_status}" if ultimo_status else f"transporte: {type(last_exc).__name__}"
         raise FetchError(
-            f"{url}: agotados {self._max_retries} reintentos",
-            status_code=getattr(last_exc, "status_code", None),
+            f"{url}: agotados {self._max_retries} reintentos (último: {causa})",
+            status_code=ultimo_status,
         ) from last_exc
