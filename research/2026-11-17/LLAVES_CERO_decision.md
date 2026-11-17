@@ -6,7 +6,8 @@ contraste con `scripts/llaves_muertas.py` de la rama `feat/magento-canario`.
 Resultado: **151 llaves**, **3.594 corridas**, **cero items acumulados** desde
 el 6 o el 9-nov. La migración [76](../../migrations/76_desactivar_llaves_sin_items_no_estacionales.sql)
 está preparada, **sin aplicar**. No se pidieron páginas nuevas ni se cambió
-`publish_enabled`.
+`publish_enabled` para preparar la 76. Las ocho rutas de nieve se comprobaron
+después por separado en [LLAVES_NIEVE_HTTP.md](LLAVES_NIEVE_HTTP.md).
 
 El script informa 152 «nunca» porque incluye `cortavientos-kids`, ya
 inactiva por la 73; el cruce con `is_active` deja las 151 de esta decisión.
@@ -36,9 +37,13 @@ rellena después.
 
 - **72 con reposición de temporada plausible**: nieve/ski, abrigo, alta
   montaña, línea infantil, camping o vestuario de temporada. En Marmot hay
-  **18 rutas bajo `ni-os/`**, no 18 rutas de nieve: el informe del otro agente
-  menciona esas 18 infantiles y cuatro con ski/nieve; dos de las cuatro se
-  solapan con `ni-os/`. Por prudencia también se conservaron otras rutas
+  **17 rutas cuyo prefijo es `ni-os/`** y **19 que contienen `ni-os` en cualquier
+  parte**, no 18 rutas de nieve. Las dos adicionales son
+  `equipamiento/mochilas/mochilas-para-ni-os` y
+  `equipamiento/sacos-de-dormir/sacos-para-ni-os`. En todas las tiendas hay
+  ocho llaves de nieve/ski en cero histórico, cuatro de Marmot; dos de esas
+  cuatro también empiezan por `ni-os/`, así que los grupos se solapan.
+  Por prudencia también se conservaron otras rutas
   infantiles y de abrigo. Esto es una hipótesis de reposición, no una prueba
   de que volverán a tener productos.
 - **17 de rotación**: 15 rutas Trek de modelos, familias o niños, que pueden
@@ -89,3 +94,8 @@ llave, **no 302 alarmas**.
    solo las llaves dormidas y reactivaría las que vuelvan a emitir. Evita la
    dependencia de un recordatorio, pero requiere diseñar y desplegar un
    mecanismo nuevo. **No se implementó ni se eligió ninguna opción.**
+
+La [comprobación HTTP posterior](LLAVES_NIEVE_HTTP.md) resolvió el estado actual
+de las ocho rutas de nieve/ski: cinco categorías vacías válidas y tres con
+productos. Todas siguen mapeadas; la decisión general sobre las otras rutas
+estacionales permanece abierta.
