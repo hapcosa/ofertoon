@@ -1,0 +1,321 @@
+{
+ "_fixture": "Fichas /ip/ reales de www.lider.cl, 2026-11-17, de las dos llaves nuevas `aceites-y-condimentos` y `limpieza-de-ropa` (los slugs que reemplazaron a `aceites-y-aderezos` y `detergentes`). Cada entrada trae su `source_url` y el bloque schema.org Product íntegro; se podó el resto del HTML, ~242 KB por ficha.\n`sin_product` es la ficha que sirve HTTP 200 con un `ProductGroup` dentro de una lista y ningún `Product`. Es el control de que una ficha así se saltea en vez de tirar la llave. Y es INTERMITENTE, medido sobre esa misma URL el 17-nov: 3 de 3 ProductGroup, después una vez Product, después 5 de 5 ProductGroup — 8 de 9. Con un `raise` la llave fallaría en ~9 de cada 10 pasadas y de forma intermitente, que es el peor modo. De las 26 URLs que el sitemap da para estas dos llaves: 21 Product, 4 HTTP 404 y esta.",
+ "fichas": [
+  {
+   "source_url": "https://www.lider.cl/ip/aceites-y-condimentos/anis-molido/00844553201127",
+   "product": {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "image": "https://i5.walmartimages.cl/asr/2b1e82e7-ce6a-435b-b704-2f77316cd2f7.23ecbee7bfa7802dec85526bca60e656.jpeg",
+    "name": "Anís molido",
+    "sku": "00844553201127",
+    "gtin13": "00844553201127",
+    "description": "Peso : 25g  Producto 100% natural - sin colorantes , ni preservantes",
+    "model": null,
+    "brand": {
+     "@type": "Brand",
+     "name": "Sazoné"
+    },
+    "offers": [
+     {
+      "@type": "Offer",
+      "url": "https://www.lider.cl/ip/An-s-molido/00844553201127",
+      "priceCurrency": "CLP",
+      "price": 2390,
+      "availability": "https://schema.org/InStock",
+      "itemCondition": "https://schema.org/NewCondition",
+      "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+     }
+    ]
+   }
+  },
+  {
+   "source_url": "https://www.lider.cl/ip/aceites-y-condimentos/nuez-moscada-molida/00844553201124",
+   "product": {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "image": "https://i5.walmartimages.cl/asr/2b1e82e7-ce6a-435b-b704-2f77316cd2f7.23ecbee7bfa7802dec85526bca60e656.jpeg",
+    "name": "Nuez moscada molida",
+    "sku": "00844553201124",
+    "gtin13": "00844553201124",
+    "description": "Peso : 25g  Producto 100% natural - sin colorantes , ni preservantes",
+    "model": null,
+    "brand": {
+     "@type": "Brand",
+     "name": "Sazoné"
+    },
+    "offers": [
+     {
+      "@type": "Offer",
+      "url": "https://www.lider.cl/ip/Nuez-moscada-molida/00844553201124",
+      "priceCurrency": "CLP",
+      "price": 2650,
+      "availability": "https://schema.org/InStock",
+      "itemCondition": "https://schema.org/NewCondition",
+      "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+     }
+    ]
+   }
+  },
+  {
+   "source_url": "https://www.lider.cl/ip/aceites-y-condimentos/sal-de-mar-con-pimienta-negra-ajo-escama-y-oregano-500-gramos/03731866997974",
+   "product": {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "image": "https://i5.walmartimages.cl/asr/d7135f5f-09fc-42a5-8ce1-2756cfc3d228.da2c206cae466536cb58f26c29131ba8.jpeg",
+    "name": "Sal de mar con pimienta negra ,ajo escama y orégano 500 gramos",
+    "sku": "03731866997974",
+    "gtin13": "03731866997974",
+    "description": "Sal de mar extraida artesanalmente, aporta notas profundas y da un toque crocante y matiz herbal equilibrante.Aplicar en parrillas,horno y brasas; Carnes rojas,Aves y carnes blanca,Vegetales y salsas .",
+    "model": null,
+    "brand": {
+     "@type": "Brand",
+     "name": "Terrestra"
+    },
+    "offers": [
+     {
+      "@type": "Offer",
+      "url": "https://www.lider.cl/ip/Sal-de-mar-con-pimienta-negra-ajo-escama-y-or-gano-500-gramos/03731866997974",
+      "priceCurrency": "CLP",
+      "price": 6290,
+      "availability": "https://schema.org/InStock",
+      "itemCondition": "https://schema.org/NewCondition",
+      "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+     }
+    ]
+   }
+  },
+  {
+   "source_url": "https://www.lider.cl/ip/aceites-y-condimentos/aceite-la-oliva-5-litros/00780460750079",
+   "product": {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "image": "https://i5.walmartimages.cl/asr/99621101-0b48-44bd-ba7b-afb9dbf6b0b6.c8dc092fb97eac036a7915cff2c86a7b.png",
+    "name": "ACEITE LA OLIVA 5 litros",
+    "sku": "00780460750079",
+    "gtin13": "00780460750079",
+    "description": "ACEITE OLIVA",
+    "model": null,
+    "brand": {
+     "@type": "Brand",
+     "name": "LA OLIVA"
+    },
+    "offers": [
+     {
+      "@type": "Offer",
+      "url": "https://www.lider.cl/ip/ACEITE-LA-OLIVA-5-litros/00780460750079",
+      "priceCurrency": "CLP",
+      "price": 29990,
+      "availability": "https://schema.org/InStock",
+      "itemCondition": "https://schema.org/NewCondition",
+      "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+     }
+    ]
+   }
+  },
+  {
+   "source_url": "https://www.lider.cl/ip/limpieza-de-ropa/detergente-liquido-biolab-matic-5-litros-pack-2-unidades/00780175728099",
+   "product": {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "image": "https://i5.walmartimages.cl/asr/d73aebc6-20ed-4a39-b5b7-ba6c86ade175.9b252a9d5835c1fc9bcb41e8de7d3a44.png",
+    "name": "Detergente Liquido Biolab Matic 5 Litros Pack 2 Unidades",
+    "sku": "00780175728099",
+    "gtin13": "00780175728099",
+    "description": "Detergente Liquido Biolab Matic 5 Litros Pack 2 Unidades",
+    "model": "Detergente Liquido",
+    "brand": {
+     "@type": "Brand",
+     "name": "BioLab"
+    },
+    "offers": [
+     {
+      "@type": "Offer",
+      "url": "https://www.lider.cl/ip/Detergente-Liquido-Biolab-Matic-5-Litros-Pack-2-Unidades/00780175728099",
+      "priceCurrency": "CLP",
+      "price": 13440,
+      "availability": "https://schema.org/InStock",
+      "itemCondition": "https://schema.org/NewCondition",
+      "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+     }
+    ]
+   }
+  },
+  {
+   "source_url": "https://www.lider.cl/ip/limpieza-de-ropa/metasilicato-de-sodio-multiples-usos-1-kg/00880806212167",
+   "product": {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "image": "https://i5.walmartimages.cl/asr/bb80636c-2966-4637-adcd-cfeb78cc5d55.edf9fb52aaf228a08cecf1945b125d7c.jpeg",
+    "name": "Metasilicato De Sodio Múltiples Usos 1 Kg",
+    "sku": "00880806212167",
+    "gtin13": "00880806212167",
+    "description": "El metasilicato de sodio se utiliza en la limpieza y decapado de metales, como defloculante y regulador de pH en la industria de detergentes industriales, y en la flotación de minerales",
+    "model": null,
+    "brand": {
+     "@type": "Brand",
+     "name": "AIO"
+    },
+    "offers": [
+     {
+      "@type": "Offer",
+      "url": "https://www.lider.cl/ip/Metasilicato-De-Sodio-M-ltiples-Usos-1-Kg/00880806212167",
+      "priceCurrency": "CLP",
+      "price": 4390,
+      "availability": "https://schema.org/InStock",
+      "itemCondition": "https://schema.org/NewCondition",
+      "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+     }
+    ]
+   }
+  },
+  {
+   "source_url": "https://www.lider.cl/ip/limpieza-de-ropa/jabon-crema-humectante-con-glicerina-5l/00061414343277",
+   "product": {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "image": "https://i5.walmartimages.cl/asr/785df1b7-fbf3-49df-842f-591cce3b6e90.1aee969f6fa4f081843d7f06caceb541.png",
+    "name": "Jabón Crema Humectante con Glicerina 5l",
+    "sku": "00061414343277",
+    "gtin13": "00061414343277",
+    "description": "Jabón líquido crema humectante que limpia e hidrata manos y cuerpo; su abundante espuma elimina impurezas, devolviendo la humectación natural y dejando la piel fresca, suave y perfumada.",
+    "model": "No aplica",
+    "brand": {
+     "@type": "Brand",
+     "name": "Gotita"
+    },
+    "offers": [
+     {
+      "@type": "Offer",
+      "url": "https://www.lider.cl/ip/Jab-n-Crema-Humectante-con-Glicerina-5l/00061414343277",
+      "priceCurrency": "CLP",
+      "price": 7990,
+      "availability": "https://schema.org/InStock",
+      "itemCondition": "https://schema.org/NewCondition",
+      "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+     }
+    ]
+   }
+  },
+  {
+   "source_url": "https://www.lider.cl/ip/limpieza-de-ropa/detergente-liquido-para-bebes-aiwibi-1000ml/00930900025733",
+   "product": {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "image": "https://i5.walmartimages.cl/asr/360a353a-0f1d-48d5-9b72-d6d655a11ccc.7062110d334a487a859f37edf419a638.jpeg",
+    "name": "Detergente Líquido para bebés Aiwibi 1000ml",
+    "sku": "00930900025733",
+    "gtin13": "00930900025733",
+    "description": "Detergente Líquido para bebés Aiwibi 1000ml",
+    "model": "detergente",
+    "brand": {
+     "@type": "Brand",
+     "name": "AIWIBI"
+    },
+    "offers": [
+     {
+      "@type": "Offer",
+      "url": "https://www.lider.cl/ip/Detergente-L-quido-para-beb-s-Aiwibi-1000ml/00930900025733",
+      "priceCurrency": "CLP",
+      "price": 6880,
+      "availability": "https://schema.org/InStock",
+      "itemCondition": "https://schema.org/NewCondition",
+      "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+     }
+    ]
+   }
+  }
+ ],
+ "sin_product": {
+  "source_url": "https://www.lider.cl/ip/limpieza-de-ropa/detergente-liquido-bio-desierto-florido-3-lts/00780460973031",
+  "jsonld": [
+   [
+    {
+     "@context": "https://schema.org/",
+     "@type": "ProductGroup",
+     "name": "DETERGENTE LIQUIDO BIO DESIERTO FLORIDO 3 LTS",
+     "description": "Detergente liquido bio frescura 3 litros Desierto florido , un aroma floral y vibrante, inspirado en el milagro natural del norte chileno.",
+     "productGroupID": "",
+     "variesBy": [
+      "https://schema.org/color"
+     ],
+     "hasVariant": [
+      {
+       "@type": "Product",
+       "image": "https://i5.walmartimages.cl/asr/754e61be-ad81-4e73-a01e-fb1645f5eeb2.7fdf4df82d96177b3d519dfa926ec82e.png",
+       "name": "DETERGENTE LIQUIDO BIO DESIERTO FLORIDO 3 LTS",
+       "sku": "00780460973031",
+       "gtin13": "00780460973031",
+       "description": "Detergente liquido bio frescura 3 litros Desierto florido , un aroma floral y vibrante, inspirado en el milagro natural del norte chileno.",
+       "model": null,
+       "brand": {
+        "@type": "Brand",
+        "name": "Bio"
+       },
+       "offers": [
+        {
+         "@type": "Offer",
+         "url": "https://www.lider.cl/ip/DETERGENTE-LIQUIDO-BIO-DESIERTO-FLORIDO-3-LTS/00780460973031",
+         "priceCurrency": "CLP",
+         "price": 6990,
+         "availability": "https://schema.org/InStock",
+         "itemCondition": "https://schema.org/NewCondition",
+         "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+       ],
+       "color": "NARANJO"
+      },
+      {
+       "url": "https://www.lider.cl/ip/Detergente-Liquido-Bio-Campos-De-Hielo-3Lts/00780460973056"
+      },
+      {
+       "url": "https://www.lider.cl/ip/Detergente-L-quido-Bosque-Nativo-Botella-3-L/00780460973030"
+      }
+     ]
+    }
+   ],
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+       "@type": "Thing",
+       "@id": "https://www.lider.cl/content/limpieza-y-aseo/43390617",
+       "name": "Limpieza y aseo"
+      }
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+       "@type": "Thing",
+       "@id": "https://www.lider.cl/browse/limpieza-y-aseo/detergentes-y-cuidado-textil/43390617_6687378",
+       "name": "Detergentes y cuidado textil"
+      }
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "item": {
+       "@type": "Thing",
+       "@id": "https://www.lider.cl/browse/limpieza-y-aseo/detergentes-y-cuidado-textil/detergentes/43390617_6687378_23557375",
+       "name": "Detergentes"
+      }
+     },
+     {
+      "@type": "ListItem",
+      "position": 4,
+      "item": {
+       "@type": "Thing",
+       "@id": "https://www.lider.cl/browse/limpieza-y-aseo/detergentes-y-cuidado-textil/detergentes/detergente-liquido/43390617_6687378_23557375_37826208",
+       "name": "Detergente líquido"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}
