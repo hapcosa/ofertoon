@@ -1,5 +1,11 @@
 # Investigación de auto-repuestos — Pardo Repuesto, 2026-11-11
 
+**Estado verificado el 2026-11-17:** la migración 72 ya figura aplicada en
+`schema_migrations`; `pardorepuesto` está activo con `publish_enabled=FALSE`,
+pero aún no tiene corridas en `scrape_runs`. La primera ingesta real y la fecha
+de evaluación siguen pendientes. La migración 71 de Autoplanet permanece fuera
+de `main` por oscilación del surtido.
+
 Fuente: `https://pardorepuesto.cl`, recorrida con `scrapers.http.HttpClient`
 (User-Agent identificable del proyecto), sin `curl`. Estado: **fuente comprobada**;
 la migración y el adaptador se preparan por separado y no se aplican desde este

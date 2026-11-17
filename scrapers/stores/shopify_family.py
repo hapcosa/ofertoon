@@ -327,6 +327,10 @@ class _ShopifyFamilyAdapter:
     #: categoría interna**, porque cuál llave gana decide contra qué θ se mide el
     #: producto. Ver `LippiAdapter`.
     dedupe_across_categories: bool = False
+    #: Algunas tiendas Shopify confirman fin de catálogo con una página corta.
+    #: Se habilita por tienda tras medir que su API respeta `limit=250`; así se
+    #: evita pedir una página vacía por cada colección pequeña.
+    stop_on_short_page: bool = False
 
     def __init__(self, http: HttpClient, categories: Sequence[CategoryRef]) -> None:
         self._http = http
@@ -399,6 +403,9 @@ class _ShopifyFamilyAdapter:
                 seen.add(product.store_sku)
                 yield product
 
+            if self.stop_on_short_page and len(payload["products"]) < PAGE_SIZE:
+                break
+
             # Sin filas nuevas no hay nada que ganar en la página siguiente: o
             # la tienda dejó de respetar `page`, o el resto son duplicados.
             if fresh == 0:
@@ -469,9 +476,9 @@ class LippiAdapter(_ShopifyFamilyAdapter):
     `/collections/*/products.json`— y **no declara `Crawl-delay`**, así que rige
     el default conservador de la familia.
 
-    **El 429 de esta tienda es por HEADERS, no por tasa — y es el INVERSO exacto
-    de Prat.** Verificado el 2026-11-05 aislando la variable, 4 intentos de cada
-    juego contra la misma URL:
+    **El 429 medido el 5-nov era por HEADERS, no por tasa — el INVERSO de
+    Prat.** Se aisló la variable con 4 intentos de cada juego contra la misma
+    URL:
 
         DEFAULT_USER_AGENT      200, 200, 200, 200
         BROWSER_USER_AGENT      200, 200, 429, 200
@@ -490,7 +497,14 @@ class LippiAdapter(_ShopifyFamilyAdapter):
     una corrida), porque mis barridos mandaban `BROWSER_USER_AGENT`. La regla que
     `CLAUDE.md` ya tiene escrita —**ante un 429 persistente probar el UA ANTES de
     tocar el rps**— aplica en las dos direcciones, y yo la apliqué en ninguna.
-    Con el UA correcto el `rate_limit_rps = 0.5` de la familia alcanza.
+    Con el UA correcto el `rate_limit_rps = 0.5` alcanzó en esa medición.
+
+    ⚠️ **El origen cambió el 13-nov**: entre el 13 y el 17-nov hubo 597
+    `failed` de 684 corridas, y una sonda el 17-nov dio HTTP 429 después de
+    tres listados incluso a 0,1 rps con el mismo UA identificable. Esa prueba
+    no permite atribuir la nueva regresión a headers ni a tasa; la evidencia
+    está en `research/2026-11-11/LIPPI_llaves_cero.md`. El flag de página corta
+    de abajo elimina peticiones vacías, pero por sí solo no resuelve el 429.
 
     **`compare_at_price` no es el margen fijo de Prat.** 9.745 de 9.773 variantes
     traen el campo, pero solo **1.136 (11,6%)** tienen `compare_at > price`, y su
@@ -531,6 +545,7 @@ class LippiAdapter(_ShopifyFamilyAdapter):
     base_url = "https://www.lippioutdoor.com"
     emitir_por_producto = True
     dedupe_across_categories = True
+    stop_on_short_page = True
 
 
 class PardoRepuestoAdapter(_ShopifyFamilyAdapter):
