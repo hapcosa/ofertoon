@@ -569,6 +569,12 @@ class LippiAdapter(_ShopifyFamilyAdapter):
     emitir_por_producto = True
     dedupe_across_categories = True
     stop_on_short_page = True
+    #: Prendido el 18-nov: 121 de 121 corridas falladas de Lippi en las pasadas
+    #: nuevas son HTTP 429 (no timeout, no 503, no transporte). Decisión del
+    #: dueño — paso 2 de `research/2026-11-17/LIPPI_presupuesto.md`. Baja la
+    #: huella 3,2× (~95 requests contra ~305 con la pasada rota); si recupera
+    #: alguna llave se mide sobre la serie, no sobre una pasada.
+    skip_retry_on_429 = True
 
 
 class PardoRepuestoAdapter(_ShopifyFamilyAdapter):

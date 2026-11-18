@@ -243,7 +243,10 @@ async def test_lippi_cierra_pagina_corta_y_sigue_despues_de_pagina_llena():
             self.pages = pages
             self.urls = []
 
-        async def get_text(self, url, *, rps=None, headers=None):
+        async def get_text(self, url, *, rps=None, headers=None, **kw):
+            # Lippi manda `skip_retry_on_429` en cada página (flag prendido el
+            # 18-nov); este test mide paginación, no el flag, así que el stub
+            # lo acepta e ignora en vez de fallar por un kwarg desconocido.
             self.urls.append(url)
             assert len(self.urls) <= len(self.pages), "GET adicional inesperado"
             return json.dumps(self.pages[len(self.urls) - 1])
