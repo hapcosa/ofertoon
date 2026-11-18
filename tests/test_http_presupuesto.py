@@ -22,13 +22,7 @@ import httpx
 import pytest
 
 from scrapers.http import FetchError, HttpClient
-from scrapers.stores.shopify_family import (
-    LippiAdapter,
-    PardoRepuestoAdapter,
-    PetvetAdapter,
-    PratAdapter,
-    _ShopifyFamilyAdapter,
-)
+from scrapers.stores.shopify_family import LippiAdapter, _ShopifyFamilyAdapter
 
 URL = "https://www.lippioutdoor.com/collections/zapatos/products.json?limit=250&page=1"
 
@@ -128,6 +122,30 @@ async def test_el_status_del_ultimo_intento_queda_en_el_mensaje(monkeypatch):
     assert exc2.value.status_code is None
 
 
+def _subclases_de_la_familia() -> list[type]:
+    """Todas las subclases de `_ShopifyFamilyAdapter`, importando el paquete.
+
+    ⚠️ **Sin el `import_module` de todos los módulos esto devuelve de menos**:
+    `__subclasses__()` solo ve lo que ya se importó, así que un test que
+    recorriera la lista sin forzar la importación pasaría por no mirar nada —
+    el falso verde exacto que este helper existe para no tener.
+    """
+    import importlib
+    import pkgutil
+
+    import scrapers.stores as paquete
+
+    for modulo in pkgutil.iter_modules(paquete.__path__):
+        importlib.import_module(f"scrapers.stores.{modulo.name}")
+
+    def descendientes(clase: type):
+        for sub in clase.__subclasses__():
+            yield sub
+            yield from descendientes(sub)
+
+    return sorted(set(descendientes(_ShopifyFamilyAdapter)), key=lambda c: c.__name__)
+
+
 def test_solo_lippi_lo_tiene_prendido():
     """El flag nace apagado en las 53 y **solo Lippi lo prende**: paso 2 de su
     propia recomendación, decisión del dueño del 18-nov.
@@ -137,11 +155,26 @@ def test_solo_lippi_lo_tiene_prendido():
     `research/2026-11-17/LIPPI_presupuesto.md`. `rockford` y `prat` también
     muestran 429 en las pasadas nuevas, pero prenderlo ahí es una decisión
     aparte: no se toca en esta tanda.
+
+    ⚠️ **La guarda recorre la familia por introspección y no una lista a mano.**
+    La primera versión nombraba cuatro clases y la familia tiene **siete**: las
+    de `rockford`, `spacestore` y `volkanica` viven en módulos propios, así que
+    prenderles el flag no rompía ningún test. Medido el 2026-11-18, y es justo
+    la decisión que el dueño tiene abierta para `rockford`.
     """
     assert _ShopifyFamilyAdapter.skip_retry_on_429 is False
-    assert LippiAdapter.skip_retry_on_429 is True
-    for cls in (PratAdapter, PardoRepuestoAdapter, PetvetAdapter):
-        assert cls.skip_retry_on_429 is False, f"{cls.__name__} no debería prenderlo todavía"
+
+    familia = _subclases_de_la_familia()
+    nombres = {c.__name__ for c in familia}
+    # Sin este piso el test pasa con una lista vacía, que es el modo de falla
+    # que el helper de arriba documenta.
+    assert len(familia) >= 7, f"la introspección encontró de menos: {sorted(nombres)}"
+    assert "RockfordAdapter" in nombres, "la clase que la lista a mano se perdía"
+
+    prendidas = {c.__name__ for c in familia if c.skip_retry_on_429}
+    assert prendidas == {"LippiAdapter"}, (
+        f"solo Lippi lo tiene prendido; prendidas: {sorted(prendidas)}"
+    )
 
 
 @pytest.mark.asyncio
