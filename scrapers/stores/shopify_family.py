@@ -331,6 +331,20 @@ class _ShopifyFamilyAdapter:
     #: Se habilita por tienda tras medir que su API respeta `limit=250`; así se
     #: evita pedir una página vacía por cada colección pequeña.
     stop_on_short_page: bool = False
+    #: ¿El 429 de esta tienda deja de ser reintentable? **Default apagado: las 53
+    #: tiendas siguen reintentando como hasta hoy.** Es opt-in por tienda porque
+    #: el cliente HTTP es uno solo para toda la pasada (`runner` abre un
+    #: `HttpClient()` y lo comparte), así que la política viaja por request.
+    #:
+    #: Para qué existe, medido el 2026-11-17 sobre 12 pasadas de Lippi: con
+    #: `max_retries = 3` cada llave que falla cuesta **4 requests**, y con ~70
+    #: llaves fallando la pasada le manda **~305 requests** contra los ~180 de
+    #: una pasada sana. **El 69% de esos requests son reintentos**, y si el
+    #: rechazo es un throttle, los reintentos lo sostienen. Apagarlos deja la
+    #: pasada en **~95 requests**.
+    #: ⚠️ No lo prende ninguna tienda todavía: es decisión del dueño. Ver
+    #: `research/2026-11-17/LIPPI_presupuesto.md`.
+    skip_retry_on_429: bool = False
 
     def __init__(self, http: HttpClient, categories: Sequence[CategoryRef]) -> None:
         self._http = http
@@ -361,10 +375,19 @@ class _ShopifyFamilyAdapter:
         page = 1
 
         while page <= self.max_pages:
+            # El kwarg se manda **solo cuando el flag está prendido**, y no es
+            # cosmética: `get_text` tiene una firma implícita que imita cada
+            # stub de los tests de las 53 tiendas, así que mandarlo siempre
+            # rompe a todos los que no lo conocen —pasó, y el test de página
+            # corta de Lippi lo atajó—. Con el flag apagado la llamada es
+            # idéntica a la de siempre, que es lo que hace que esto no pueda
+            # tocar a las otras 52.
+            extra = {"skip_retry_on_429": True} if self.skip_retry_on_429 else {}
             raw = await self._http.get_text(
                 self._page_url(category, page),
                 rps=self.rate_limit_rps,
                 headers=self._headers,
+                **extra,
             )
             scraped_at = datetime.now(timezone.utc)
             payload = json.loads(raw)
