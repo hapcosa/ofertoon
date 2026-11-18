@@ -128,15 +128,19 @@ async def test_el_status_del_ultimo_intento_queda_en_el_mensaje(monkeypatch):
     assert exc2.value.status_code is None
 
 
-def test_ninguna_tienda_de_la_familia_lo_tiene_prendido():
-    """El flag nace apagado en las 53 y **ni Lippi lo prende**: es del dueño.
+def test_solo_lippi_lo_tiene_prendido():
+    """El flag nace apagado en las 53 y **solo Lippi lo prende**: paso 2 de su
+    propia recomendación, decisión del dueño del 18-nov.
 
     Prenderlo es una decisión de producto —cambia cuántos requests recibe una
     tienda— así que se mide, se reporta y la toma él. Ver
-    `research/2026-11-17/LIPPI_presupuesto.md`.
+    `research/2026-11-17/LIPPI_presupuesto.md`. `rockford` y `prat` también
+    muestran 429 en las pasadas nuevas, pero prenderlo ahí es una decisión
+    aparte: no se toca en esta tanda.
     """
     assert _ShopifyFamilyAdapter.skip_retry_on_429 is False
-    for cls in (LippiAdapter, PratAdapter, PardoRepuestoAdapter, PetvetAdapter):
+    assert LippiAdapter.skip_retry_on_429 is True
+    for cls in (PratAdapter, PardoRepuestoAdapter, PetvetAdapter):
         assert cls.skip_retry_on_429 is False, f"{cls.__name__} no debería prenderlo todavía"
 
 
@@ -146,7 +150,9 @@ async def test_la_familia_le_pasa_su_flag_al_cliente_en_cada_pagina():
     de siempre; con el flag puesto, viaja en cada página.
 
     Sin este test el flag podría quedar definido y nunca llegar al cliente —el
-    modo de falla más tonto y el más fácil de no ver.
+    modo de falla más tonto y el más fácil de no ver. Lippi ya lo tiene
+    prendido (18-nov), así que el caso "apagado" se ejercita con una subclase
+    que lo apaga — misma mecánica, sin tocar lo que corre en producción.
     """
     from pathlib import Path
 
@@ -166,19 +172,19 @@ async def test_la_familia_le_pasa_su_flag_al_cliente_en_cada_pagina():
             # La segunda página corta el recorrido.
             return fixture if len(self.flags) == 1 else '{"products": []}'
 
+    class LippiSinFlag(LippiAdapter):
+        skip_retry_on_429 = False
+
     http = HttpStub()
-    adapter = LippiAdapter(http, (categoria,))
+    adapter = LippiSinFlag(http, (categoria,))
     productos = [p async for p in adapter.discover(categoria)]
     assert productos, "el fixture tiene que emitir algo o el test no mide nada"
     assert http.flags == [False] * len(http.flags), "apagado: como las otras 52"
     # Y apagado el kwarg **no se manda**: la llamada es idéntica a la de siempre.
     assert http.kwargs_vistos == [set()] * len(http.flags)
 
-    class LippiConFlag(LippiAdapter):
-        skip_retry_on_429 = True
-
     http2 = HttpStub()
-    productos2 = [p async for p in LippiConFlag(http2, (categoria,)).discover(categoria)]
+    productos2 = [p async for p in LippiAdapter(http2, (categoria,)).discover(categoria)]
     assert len(productos2) == len(productos), "el flag no cambia lo que se emite"
     assert http2.flags == [True] * len(http2.flags), "prendido: viaja en cada página"
     assert http2.kwargs_vistos == [{"skip_retry_on_429"}] * len(http2.flags)
