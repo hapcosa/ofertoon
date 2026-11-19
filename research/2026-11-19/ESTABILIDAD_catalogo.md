@@ -151,13 +151,43 @@ evaluados aceptados, nunca**:
     urban           0 / 8.980          8.979 threshold, 1 ramp
     kupfer            0 / 919            919 threshold
 
-θ=0.250 no está roto para esta categoría — las otras tiendas que la alimentan
-aceptan sin problema: easy 4.956, kruuse 3.762, ferretek 3.720, sodimac 2.973,
-prat 64, construmart 26. O sea **no es un problema de estabilidad ni de θ de
-categoría**: es que los precios de urban y kupfer, en 55-56 días de serie y
-~9.000/~900 evaluaciones, nunca bajaron 25% contra su propio p50 de 60 días.
-El detector está funcionando — esos catálogos simplemente no descuentan (al
-menos en lo que se midió hasta ahora).
+⚠️ **Corrección de coordinación (19-nov, posterior a este informe)**: los
+números de "otras tiendas aceptan sin problema" de la versión original de este
+párrafo (easy 4.956, kruuse 3.762, ferretek 3.720, sodimac 2.973, prat 64,
+construmart 26) estaban **inflados por un fanout de JOIN contra
+`store_categories`**, que tiene varias filas por tienda mapeando al mismo
+`category_id` (construmart tiene 13 filas hacia `ferre-herramientas`, kruuse 19,
+ferretek 4, easy y sodimac 3, prat 2). Multiplicar `deal_candidates` por esa
+tabla repite cada aceptado una vez por fila de mapeo — el factor reproduce
+exacto: 2×13=26, 198×19=3.762, 930×4=3.720, 991×3=2.973, 32×2=64. Los números
+reales, filtrando por `listings.category_id` directo (sin pasar por
+`store_categories`):
+
+    tienda        aceptados   evaluados
+    easy               906       85.961
+    kruuse             156        3.143
+    ferretek           919       65.554
+    sodimac            684      122.877
+    prat                32       16.395
+    construmart          0        5.251   ← no es un contraejemplo: también da 0
+
+**`urban` (0/8.980) y `kupfer` (0/919) no cambian** — las dos mapean a
+`ferre-herramientas` por una sola fila de `store_categories`, así que el fanout
+no las tocaba; quedan verificadas de forma independiente.
+
+θ=0.250 sigue sin estar roto para esta categoría: easy, kruuse, ferretek,
+sodimac y prat aceptan con volumen real. Pero **`construmart` también da 0
+aceptados en `ferre-herramientas`** y no debería haberse citado como
+contraejemplo — es un tercer caso del mismo patrón que urban/kupfer, aunque su
+estabilidad de cohorte (97%, cohorte de apenas 227) y su categoría secundaria
+(`ferre-jardin`, donde sí tiene sus 2 aceptados) lo hacen menos urgente. No se
+investigó más a fondo; queda para quien retome esto.
+
+O sea **no es un problema de estabilidad ni de θ de categoría** para easy,
+kruuse, ferretek, sodimac y prat: es que los precios de urban y kupfer, en
+55-56 días de serie y ~9.000/~900 evaluaciones, nunca bajaron 25% contra su
+propio p50 de 60 días. El detector está funcionando — esos catálogos
+simplemente no descuentan (al menos en lo que se midió hasta ahora).
 
 **`kupfer` no es un hallazgo nuevo — es una decisión que ya se tomó y está
 vencida hace 26 días.** `HANDOFF.md:414-417` (Fase 1b, cerrada 2026-09-24):
