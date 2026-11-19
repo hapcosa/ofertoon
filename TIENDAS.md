@@ -61,9 +61,9 @@ se pueden), [`INVESTIGACION_deporte_outdoor.md`](INVESTIGACION_deporte_outdoor.m
 
 | tienda | familia / adaptador | llaves | listings | estabilidad de cohorte |
 |---|---|---|---|---|
-| **falabella** | `falabella_family` | 11 | **64.421** | ⚠️ **8%** |
+| **falabella** | `falabella_family` | 11 | **64.421** | ⚠️ **9%** (re-medido 2026-11-19, sin cambio real desde el 8% del 5-nov — ver `research/2026-11-19/ESTABILIDAD_catalogo.md`) |
 | **jumbo** | `cencosud_family` | 6 | 14.240 | sin evaluar (conectada 4-nov) |
-| **paris** | `paris` | 10 | 9.709 | ⚠️ **15%** |
+| **paris** | `paris` | 10 | 9.709 | 🟢 **46%** (re-medido 2026-11-19; era 15% el 5-nov — cohortes que estaban al borde de 30 días terminaron de madurar con el calendario, no un artefacto de medición — ver `research/2026-11-19/ESTABILIDAD_catalogo.md`) |
 | **tottus** | `falabella_family` | 8 | 8.485 | sin evaluar |
 | **santaisabel** | `cencosud_family` | 6 | 6.404 | sin evaluar (conectada 4-nov) |
 | **nike** | `vtex_family` | 5 | 4.174 | 🟢 **52%** (re-medido 2026-11-19; el 0% del 5-nov era el gate de `dias_con_serie` por el agujero de octubre, ya liberado — ver `research/2026-11-19/ESTABILIDAD_catalogo.md`) |
@@ -72,17 +72,19 @@ se pueden), [`INVESTIGACION_deporte_outdoor.md`](INVESTIGACION_deporte_outdoor.m
 | **sodimac** | `falabella_family` | 5 | 2.393 | sin dato |
 | **ferretek** | `ferretek` | 7 | 1.606 | 🟢 **99%** |
 | **prat** | `shopify_family` | 3 | 1.363 | 🟢 **96%** |
-| **pcfactory** | `pcfactory` | 12 | 924 | ⚠️ **39%** |
-| **spdigital** | `spdigital` | 17 | 699 | 🔴 **4%** |
+| **pcfactory** | `pcfactory` | 12 | 924 | 🟢 **76%** (re-medido 2026-11-19; era 39% el 5-nov — ver `research/2026-11-19/ESTABILIDAD_catalogo.md`) |
+| **spdigital** | `spdigital` | 17 | 699 | 🔴 **15%** (re-medido 2026-11-19; venía de 50% sano el 12-oct y cayó a 4% el 5-nov — la caída y la recuperación parcial no están explicadas en ningún documento) |
 | **kruuse** | `kruuse` | 24 | 641 | 🟢 **81%** (14% bruto, corregido por los 518 sin stock) |
-| **urban** | `woo_family` | 1 | 293 | sin dato |
-| **construmart** | `magento_html` | 19 | 234 | 🟢 **92%** |
-| **kupfer** | `magento_html` | 1 | 25 | sin dato |
+| **urban** | `woo_family` | 1 | 293 | ⚠️ **REVISAR** — 80% estable pero **0 de 8.980** candidatos aceptados en `ferre-herramientas`, la única categoría que alimenta (re-medido 2026-11-19, primera vez con cohorte medible) |
+| **construmart** | `magento_html` | 19 | 234 | 🟢 **92%**, pero **0** aceptados en `ferre-herramientas` específicamente (sus 2 aceptados históricos son de `ferre-jardin`) |
+| **kupfer** | `magento_html` | 1 | 25 | 🔴 **Evaluación vencida desde el 2026-10-24** — `HANDOFF.md` ya fijó "si no deja un candidato aceptado propio, apagarla" y sigue en **0 de 919** en `ferre-herramientas`, su única categoría. No se ejecutó el `UPDATE`; es decisión del dueño. |
 
-⚠️ **Cuatro tiendas están bajo `UMBRAL_ESTABILIDAD = 0.40`** y el criterio manda
-apagarlas: `spdigital` (4%), `falabella` (8%), `paris` (15%) y `pcfactory` (39%).
-**No se apagó ninguna**, y es decisión de producto: Falabella y Paris son el 46%
-del canal y llevan 114 publicaciones cada una. El umbral además está sin calibrar.
+⚠️ **Dos tiendas siguen bajo `UMBRAL_ESTABILIDAD = 0.40`** (re-medido
+2026-11-19): `spdigital` (15%) y `falabella` (9%, sin cambio real desde el
+5-nov). `paris` (46%) y `pcfactory` (76%) ya lo superan — el 5-nov estaban
+reprobadas, y el swing no es un artefacto de medición, ver
+`research/2026-11-19/ESTABILIDAD_catalogo.md`. **No se apagó ninguna**, y es
+decisión de producto. El umbral además está sin calibrar.
 
 **Categorías alimentadas** (15): `belleza`, `deporte-calzado`,
 `deporte-equipamiento`, `deporte-vestuario`, `ferre-herramientas`, `ferre-jardin`,
