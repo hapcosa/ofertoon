@@ -9,6 +9,7 @@ y el detector solo conocen `RawProduct`.
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -23,6 +24,50 @@ logger = logging.getLogger(__name__)
 #: y, peor, envenenaría la baseline del SKU de forma permanente. Cualquier cosa
 #: por encima de este techo NO es un precio: es un placeholder de la tienda.
 MAX_PLAUSIBLE_CLP = Decimal("100000000")
+
+
+#: Mínimo de dígitos para que un **repdigit** —un precio con todos los dígitos
+#: iguales— se trate como centinela. El techo de arriba no alcanza porque los
+#: centinelas de esta clase están **debajo** de él: `vetera.cl` publica
+#: $9.999.999 y `bpets.cl` $1.111.111 en los productos que no tienen precio de
+#: lista, y los dos pasan `MAX_PLAUSIBLE_CLP` limpios. Son los mismos productos
+#: (Samylin, Synoquin, de VetPlus) en dos tiendas sin relación: no es la maña de
+#: un comerciante, es cómo el rubro marca "consultá precio".
+#:
+#: 🔴 **Por qué 7 y no "cualquier repdigit".** En CLP, `99.999` y `999.999` son
+#: precios psicológicos corrientes. Medido el **2026-11-19** sobre 181.155
+#: listings activos de 53 tiendas y 4.799.787 observaciones de 60 días, los
+#: repdigits de `price_effective` son todos de 3 a 6 dígitos, y entre ellos hay
+#: **precios reales**: un Galaxy Book6 y un Notebook Dell Latitude 7440 a
+#: $999.999, un celular BLU J4 a $99.999. Un repdigit a secas los rechazaría.
+#:
+#: El falso positivo del piso de 7 está medido donde importa: de las **172.488
+#: observaciones que sí viven en la zona de 7+ dígitos** (4.119 listings, hasta
+#: los $68.299.000 reales de `kruuse`), **cero son repdigit**. Ningún retail
+#: chileno usa un precio de siete cifras iguales.
+#:
+#: Se exige el repdigit **puro** (`9999999`), no una racha dentro de un número
+#: más largo (`19999999` tiene siete nueves y no es centinela): los dos casos
+#: reales son puros de exactamente 7 cifras, y la racha interna es superficie de
+#: falso positivo que nadie midió.
+#:
+#: Ver `research/2026-11-19/CENTINELA_REPDIGIT.md`.
+REPDIGIT_MIN_DIGITOS = 7
+
+#: Todos los dígitos iguales. Se aplica sobre la parte entera: `price_effective`
+#: es `numeric(12,2)` en la base, así que un `str(Decimal)` traería el `.00` y
+#: **ningún valor matchearía nunca** — el cero falso que costó la medición del
+#: 2026-11-10 y que está documentado en `CENTINELAS_correccion.md`.
+_REPDIGIT_RE = re.compile(r"^(\d)\1*$")
+
+
+def es_repdigit_centinela(precio: Decimal) -> bool:
+    """¿Es un placeholder de "sin precio" disfrazado de precio?
+
+    Solo mira la parte entera, y solo a partir de `REPDIGIT_MIN_DIGITOS`.
+    """
+    digitos = str(int(precio))
+    return len(digitos) >= REPDIGIT_MIN_DIGITOS and bool(_REPDIGIT_RE.match(digitos))
 
 
 #: Largo máximo de la etiqueta del `pum`. Es el ancho de `price_points.pum_label`
@@ -232,6 +277,15 @@ class RawProduct:
             raise ValueError(
                 f"{self.store_slug}/{self.store_sku}: price_effective fuera del rango "
                 f"(0, {MAX_PLAUSIBLE_CLP}], llegó {self.price_effective!r}"
+            )
+        # Mismo motivo que el techo —no es un precio, es un placeholder— y por eso
+        # el mismo camino: falla acá, antes de que exista la fila, porque
+        # rechazarlo más tarde no limpia el `price_point` ya escrito.
+        if es_repdigit_centinela(self.price_effective):
+            raise ValueError(
+                f"{self.store_slug}/{self.store_sku}: price_effective es un centinela "
+                f"repdigit de {REPDIGIT_MIN_DIGITOS}+ dígitos, no un precio: "
+                f"{self.price_effective!r}"
             )
         if self.price_condition is not None and (
             not self.price_condition or len(self.price_condition) > PRICE_CONDITION_MAX_CHARS
