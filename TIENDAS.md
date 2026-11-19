@@ -73,7 +73,7 @@ se pueden), [`INVESTIGACION_deporte_outdoor.md`](INVESTIGACION_deporte_outdoor.m
 | **ferretek** | `ferretek` | 7 | 1.606 | 🟢 **99%** |
 | **prat** | `shopify_family` | 3 | 1.363 | 🟢 **96%** |
 | **pcfactory** | `pcfactory` | 12 | 924 | 🟢 **76%** (re-medido 2026-11-19; era 39% el 5-nov — ver `research/2026-11-19/ESTABILIDAD_catalogo.md`) |
-| **spdigital** | `spdigital` | 17 | 699 | 🔴 **15%** (re-medido 2026-11-19; venía de 50% sano el 12-oct y cayó a 4% el 5-nov — la caída y la recuperación parcial no están explicadas en ningún documento) |
+| **spdigital** | `spdigital` | 17 | 699 | 🔴 **CAÍDA** — 60/60 corridas `failed` en 48 h, HTTP 530 en su BFF y 503 en su portada (medido 2026-11-19 18:51 UTC). El 15% de cohorte **no es una recuperación del 4%**: es el denominador encogiéndose de 643 a 181. Su catálogo con stock cayó ~390 → 0 desde el 28-sep. Y el indicador no distingue rotación de desabastecimiento acá (query con `IN_STOCK`) — ver `research/2026-11-19/SPDIGITAL_caida.md` |
 | **kruuse** | `kruuse` | 24 | 641 | 🟢 **81%** (14% bruto, corregido por los 518 sin stock) |
 | **urban** | `woo_family` | 1 | 293 | ⚠️ **REVISAR** — 80% estable pero **0 de 8.980** candidatos aceptados en `ferre-herramientas`, la única categoría que alimenta (re-medido 2026-11-19, primera vez con cohorte medible) |
 | **construmart** | `magento_html` | 19 | 234 | 🟢 **92%**, pero **0** aceptados en `ferre-herramientas` específicamente (sus 2 aceptados históricos son de `ferre-jardin`) |
@@ -85,6 +85,14 @@ se pueden), [`INVESTIGACION_deporte_outdoor.md`](INVESTIGACION_deporte_outdoor.m
 reprobadas, y el swing no es un artefacto de medición, ver
 `research/2026-11-19/ESTABILIDAD_catalogo.md`. **No se apagó ninguna**, y es
 decisión de producto. El umbral además está sin calibrar.
+
+⚠️ Y hay un problema con lo que ese umbral mide: **29 de las 54 tiendas nunca
+emiten `in_stock = false`** —falabella y spdigital entre ellas—, así que para
+ellas un SKU agotado 30 de los últimos 60 días y un SKU borrado del catálogo
+producen los mismos datos. El veredicto imprime "rota demasiado catálogo" sin
+poder distinguir rotación de desabastecimiento. Medido el 2026-11-19 en
+`research/2026-11-19/SPDIGITAL_caida.md` §4; la causa por tienda está verificada
+en código solo para spdigital.
 
 **Categorías alimentadas** (15): `belleza`, `deporte-calzado`,
 `deporte-equipamiento`, `deporte-vestuario`, `ferre-herramientas`, `ferre-jardin`,

@@ -141,6 +141,18 @@ sería la siguiente pregunta a contestar antes de decidir apagarla, porque
 que está saliendo" piden decisiones distintas. Esto no lo investigué más: es
 fuera del alcance de esta tarea, lo dejo anotado.
 
+🔴 **Contestado el mismo día, y la palabra "recuperando" de arriba era
+incorrecta** — ver [`SPDIGITAL_caida.md`](SPDIGITAL_caida.md). El 15% no es una
+recuperación: es aritmética sobre una cohorte que se encogió de 643 a 181 cuando
+la ventana de 90 días dejó salir el catálogo muerto de agosto. Mientras el
+porcentaje "subía" de 3,2% a 14,9%, el catálogo con stock de la tienda bajaba de
+52 productos a **0**. Y lo urgente que esta sección no vio: spdigital lleva
+**60 de 60 corridas fallidas en 48 h** con HTTP 530 en su BFF y 503 en su
+portada, medido el 19-nov 18:51 UTC — la tienda está caída, no rotando. El
+indicador además **no puede** distinguir rotación de desabastecimiento para esta
+tienda (su query filtra `stockAvailability: IN_STOCK`), ni para las otras 28 que
+nunca emiten `in_stock = false`.
+
 ### `urban` y `kupfer` — REVISAR por 0 aceptados propios, pero no es un problema de madurez
 
 Las dos alimentan **una sola categoría cada una**: `ferre-herramientas`
