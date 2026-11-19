@@ -1,9 +1,8 @@
-"""Líder: sitemaps públicos y fichas /ip/ del supermercado.
+"""Líder: sitemaps públicos de www.lider.cl y fichas /ip/.
 
-Los listados /v/ permiten solo 48 productos por URL: ?page=2 y ?page=999
-repiten la primera página. El sitemap de productos sí enumera el catálogo,
-pero cada ficha pesa ~0,8 MB. La migración activa dos grupos disjuntos de
-abarrotes y aseo; ampliar exige medir el presupuesto de red.
+Desde el 13-nov el índice fusiona ~1.031 sitemaps de todo lider.cl: recorrerlos
+para dos llaves cuesta al menos 17 min por pasada. La cobertura y el presupuesto
+se miden antes de ampliar las llaves; ver research/2026-11-17/LIDER_sitemaps.md.
 """
 from __future__ import annotations
 
@@ -127,6 +126,33 @@ def sitemap_locations(xml: str) -> list[str]:
     return locations
 
 
+def _page_evidence(html: str) -> str:
+    """Muestra acotada para que el cero quede legible en scrape_runs.error."""
+    page = HTMLParser(html)
+    title = page.css_first("title")
+    types: set[str] = set()
+    for script in page.css('script[type="application/ld+json"]'):
+        try:
+            value = json.loads(script.text() or "")
+        except json.JSONDecodeError:
+            continue
+        items = value if isinstance(value, list) else [value]
+        if items and isinstance(items[0], list):
+            items = [nested for group in items for nested in group]
+        for item in items:
+            if isinstance(item, dict) and isinstance(item.get("@type"), str):
+                types.add(item["@type"])
+    body = page.css_first("body")
+    sample = (body.text(separator=" ", strip=True) if body else html)[:120]
+    sample = " ".join(sample.split())
+    return (
+        f"status=200|206 bytes={len(html.encode('utf-8'))} "
+        f"title={json.dumps(title.text(strip=True)[:80] if title else None, ensure_ascii=False)} "
+        f"jsonld={','.join(sorted(types)) or '-'} "
+        f"body={json.dumps(sample, ensure_ascii=False)}"
+    )
+
+
 def product_from_page(html: str, url: str, category: CategoryRef, scraped_at: datetime) -> RawProduct | None:
     sku = urlsplit(url).path.rstrip("/").split("/")[-1]
     if not GTIN_RE.fullmatch(sku):
@@ -221,12 +247,29 @@ class LiderAdapter:
         keys = {category.store_key for category in self._categories}
         urls = {key: [] for key in keys}
         seen: set[str] = set()
-        index = sitemap_locations(await self._http.get_text(INDEX_URL, rps=self.rate_limit_rps))
+        index_body = await self._http.get_text(INDEX_URL, rps=self.rate_limit_rps)
+        try:
+            index = sitemap_locations(index_body)
+        except (ValueError, ET.ParseError) as exc:
+            raise ValueError(f"Líder: siteindex inválido {_page_evidence(index_body)}") from exc
         maps = [u for u in index if PRODUCT_SITEMAP_RE.fullmatch(u)]
         if not maps:
-            raise ValueError("Líder: siteindex sin productSitemap")
+            raise ValueError(
+                f"Líder: siteindex sin productSitemap {_page_evidence(index_body)}"
+            )
+        locations_seen = 0
+        sample_location = ""
         for sitemap_url in maps:
-            locations = sitemap_locations(await self._http.get_text(sitemap_url, rps=self.rate_limit_rps))
+            sitemap_body = await self._http.get_text(sitemap_url, rps=self.rate_limit_rps)
+            try:
+                locations = sitemap_locations(sitemap_body)
+            except (ValueError, ET.ParseError) as exc:
+                raise ValueError(
+                    f"Líder: sitemap inválido {_page_evidence(sitemap_body)} url={sitemap_url}"
+                ) from exc
+            locations_seen += len(locations)
+            if not sample_location:
+                sample_location = locations[0][:120]
             for url in locations:
                 parts = urlsplit(url)
                 path = parts.path.split("/")
@@ -239,12 +282,22 @@ class LiderAdapter:
                     seen.add(sku)
         for key, items in urls.items():
             if not items:
-                raise ValueError(f"Líder: sitemap sin productos para {key}")
+                raise ValueError(
+                    f"Líder: sitemap sin productos para {key} status=200|206 "
+                    f"index_bytes={len(index_body.encode('utf-8'))} "
+                    f"maps={len(maps)} urls={locations_seen} sample_url={sample_location}"
+                )
         self._urls = urls
         return urls
 
     async def discover(self, category: CategoryRef) -> AsyncIterator[RawProduct]:
         urls = (await self._load_urls())[category.store_key]
+        found = 0
+        missing = 0
+        without_price = 0
+        blocked = 0
+        blocked_sample = ""
+        sample = ""
         for url in urls:
             try:
                 # 2026-11-11: el UA identificable recibe HTTP 200 en /blocked
@@ -258,8 +311,35 @@ class LiderAdapter:
             except FetchError as exc:
                 if exc.status_code == 404:
                     logger.warning("Líder: ficha ausente del sitemap: %s", url)
+                    missing += 1
                     continue
                 raise
+            if re.search(r"<title[^>]*>\s*Robot or human\?", html[:10000], re.I):
+                # El muro devuelve HTTP exitoso y puede alternar con una ficha
+                # real en la misma URL. Conservamos las otras fichas y al final
+                # marcamos la llave partial, nunca ok con cobertura incompleta.
+                blocked += 1
+                if not blocked_sample:
+                    blocked_sample = f"{_page_evidence(html)} url={url}"
+                continue
             product = product_from_page(html, url, category, datetime.now(timezone.utc))
             if product is not None:
+                found += 1
                 yield product
+            else:
+                without_price += 1
+                if not sample or "Robot or human?" in html[:10000]:
+                    sample = f"{_page_evidence(html)} url={url}"
+        if blocked:
+            raise ValueError(
+                f"Líder muro key={category.store_key} urls={len(urls)} "
+                f"ok={found} 404={missing} muro={blocked} {blocked_sample}"
+            )
+        if not found:
+            # El canario marca cero, pero su mensaje genérico no guarda por qué.
+            # Una excepción corta y acotada persiste en scrape_runs.error, aun
+            # cuando el HTML válido era un muro HTTP 200 o cambió de estructura.
+            raise ValueError(
+                f"Líder cero key={category.store_key} urls={len(urls)} "
+                f"404={missing} sin_precio={without_price} {sample or 'sin cuerpo HTTP exitoso'}"
+            )
