@@ -82,14 +82,29 @@ MAX_PER_DAY = 30
 #: produciendo aceptados, el tope de 5 por tienda ponía el techo real en 40 — muy
 #: por debajo de los 160 que dan ocho temas a 20.
 #:
-#: ⚠️ **Lo que esto abandona a propósito**: con los topes iguales a la cuota, una
-#: sola tienda o una sola categoría puede llenar un tema entero. Antes eso estaba
-#: prohibido por diseño y hay un test que lo documenta
-#: (`test_una_sola_tienda_puede_llenar_un_tema`). Falabella es el 46% del canal y
-#: tiene 64 mil listings, así que es el resultado probable, no el extremo. **Es el
-#: primer número a revisar cuando el canal tenga suscriptores**: bajar cualquiera
-#: de los dos a menos de la cuota devuelve la variedad al instante.
-MAX_PER_STORE_PER_DAY = 20
+#: ⚠️ Eso se abandonó a propósito el 2026-11-07 y se midió que el resultado
+#: probable, no el extremo, ocurrió: el 16-nov colloky publicó **204** aceptados
+#: de un día en `vestuario` contra 1-6 del resto; el 14-nov andesgear se llevó
+#: los 20 lugares de `deporte` solo; tottus se llevó 20 de 20 en `supermercado`
+#: cuatro de los seis días previos al cambio de abajo, con jumbo, santaisabel y
+#: unimarc en cero esos días a pesar de tener aceptados ese mismo día (ver
+#: `research/2026-11-19/VARIEDAD_tope_por_tienda.md`).
+#:
+#: **Decisión del dueño del 2026-11-19: volver a limitar, `MAX_PER_STORE_PER_DAY`
+#: a 5.** Reversión parcial de la del 07-nov — la variedad importa más que llenar
+#: la cuota, incluso sin suscriptores todavía. `MAX_PER_CATEGORY_PER_DAY` queda en
+#: 20: ningún tema tiene el problema por categoría, todos menos uno tienen 3+
+#: categorías propias, así que ese tope nunca fue el que se llenaba solo.
+#:
+#: El costo medido, no solo el beneficio: con 5, un tema donde un solo pico
+#: domina un día (colloky el 16-nov, andesgear el 14-nov) pasa de llenar sus 20
+#: lugares a llenar 5 — la cuota queda sin usar el resto si ninguna otra tienda
+#: tiene aceptados ese día. Es la contrapartida explícita de priorizar variedad:
+#: en los días con pocas tiendas produciendo, el tema publica menos que antes, no
+#: más repartido. `test_una_sola_tienda_puede_llenar_un_tema` documentaba el
+#: comportamiento viejo y se reescribió para el nuevo, no se borró.
+#: **Es el primer número a revisar si el canal necesita volumen y no variedad.**
+MAX_PER_STORE_PER_DAY = 5
 MAX_PER_CATEGORY_PER_DAY = 20
 
 #: ¿Se retiene un segundo post del mismo producto en el mismo destino y día?

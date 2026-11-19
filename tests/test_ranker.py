@@ -349,26 +349,32 @@ def test_el_tope_por_tienda_no_estrangula_la_cuota():
     assert techo_real >= ranker.MAX_PER_DAY
 
 
-def test_una_sola_tienda_puede_llenar_un_tema():
-    """Desde el 2026-11-07 los topes finos NO limitan: la cuota decide sola.
+def test_una_sola_tienda_no_puede_llenar_un_tema():
+    """Desde el 2026-11-19 el tope por tienda vuelve a limitar: variedad sobre volumen.
 
-    Este test afirmaba lo contrario —"subir el tope no puede volver el canal
-    monotienda"— y se reescribió, no se borró, porque el cambio de criterio
-    conviene que quede visible: con `MAX_PER_STORE_PER_DAY` y
-    `MAX_PER_CATEGORY_PER_DAY` iguales a la cuota del destino, once candidatos de
-    la MISMA tienda entran los once. Es la decisión del dueño de priorizar
-    volumen de ofertas sobre variedad mientras el canal no tiene suscriptores, y
-    el comentario de los topes en `ranker.py` dice cómo revertirla.
+    Entre el 07-nov y el 19-nov este test afirmaba lo contrario —"los topes
+    finos NO limitan, la cuota decide sola"— con once candidatos de la MISMA
+    tienda entrando los once. Se midió el costo de eso (colloky 204 aceptados
+    en un día de `vestuario`, andesgear llenando `deporte` solo, tottus 20/20 en
+    `supermercado` con otras tres tiendas en cero) y el dueño decidió revertir:
+    ver `research/2026-11-19/VARIEDAD_tope_por_tienda.md` y el comentario de
+    `MAX_PER_STORE_PER_DAY` en `ranker.py`.
 
-    Si alguien baja cualquiera de los dos topes por debajo de la cuota, este test
-    falla — que es exactamente lo que se quiere: el cambio tiene que ser
-    deliberado y no un efecto lateral.
+    Se reescribe, no se borra, por la misma razón que la vez anterior: el
+    cambio de criterio conviene que quede visible. Si alguien vuelve a subir el
+    tope a la cuota, este test falla — deliberado, no efecto lateral.
     """
+    tope = ranker.MAX_PER_STORE_PER_DAY
     candidatos = [make(i, store_id=1, category_id=1) for i in range(1, 12)]
+    candidatos.append(make(12, store_id=2, category_id=2, score="1"))
 
     elegidos = ranker.select(candidatos, posted=PostedToday(), now=NOW)
-    assert len(elegidos) == 11
-    assert {c.store_id for c in elegidos} == {1}
+    assert len(elegidos) == tope + 1
+    assert sum(1 for c in elegidos if c.store_id == 1) == tope
+    assert {c.store_id for c in elegidos} == {1, 2}, (
+        "la tienda 2 tiene que entrar aunque tenga peor score: "
+        "es la variedad que el tope existe para dar"
+    )
 
 
 # -----------------------------------------------------------------------------
