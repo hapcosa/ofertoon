@@ -66,7 +66,7 @@ se pueden), [`INVESTIGACION_deporte_outdoor.md`](INVESTIGACION_deporte_outdoor.m
 | **paris** | `paris` | 10 | 9.709 | ⚠️ **15%** |
 | **tottus** | `falabella_family` | 8 | 8.485 | sin evaluar |
 | **santaisabel** | `cencosud_family` | 6 | 6.404 | sin evaluar (conectada 4-nov) |
-| **nike** | `vtex_family` | 5 | 4.174 | 0% ⚠️ por el agujero de octubre, no por rotación |
+| **nike** | `vtex_family` | 5 | 4.174 | 🟢 **52%** (re-medido 2026-11-19; el 0% del 5-nov era el gate de `dias_con_serie` por el agujero de octubre, ya liberado — ver `research/2026-11-19/ESTABILIDAD_catalogo.md`) |
 | **andesgear** | `magento_html` | 25 | 3.025 | 🟢 **79%** |
 | **easy** | `easy` | 8 | 3.021 | 🟢 **96%** por cohorte (34% transversal, que miente) |
 | **sodimac** | `falabella_family` | 5 | 2.393 | sin dato |
