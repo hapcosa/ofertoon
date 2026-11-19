@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from scrapers.base import CategoryRef, StoreAdapter
-from scrapers.http import BROWSER_USER_AGENT
+from scrapers.http import BROWSER_USER_AGENT, FetchError
 from catalog.identity import canonical_key
 from catalog.normalize import normalize_gtin
 from urllib.parse import urlsplit
@@ -35,6 +35,9 @@ PRODUCTS = json.loads((Path(__file__).parent / "fixtures" / "lider_products.json
 _WWW = json.loads((Path(__file__).parent / "fixtures" / "lider_www_fichas.json").read_text())
 WWW = _WWW["fichas"]
 SIN_PRODUCT = _WWW["sin_product"]
+_OOS = json.loads(json.dumps(WWW[0]))
+_OOS["product"]["offers"][0]["availability"] = "https://schema.org/OutOfStock"
+_OOS["product"]["offers"][0].pop("price", None)
 NOW = datetime(2026, 11, 9, tzinfo=timezone.utc)
 ACEITES = CategoryRef("supermercado", "aceites-y-aderezos", "Supermercado")
 ARROZ = CategoryRef("supermercado", "arroz-y-legumbres", "Supermercado")
@@ -89,6 +92,28 @@ def test_ficha_invalida_falla_y_no_ingresa_precio_falso():
 def test_sitemap_rechaza_respuesta_vacia():
     with pytest.raises(ValueError, match="sin URLs"):
         sitemap_locations("<urlset/>")
+
+
+@pytest.mark.asyncio
+async def test_indice_sin_sitemaps_guarda_muestra_en_error():
+    body = (
+        "<sitemapindex><sitemap><loc>https://www.lider.cl/categorySitemap.xml"
+        "</loc></sitemap></sitemapindex>"
+    )
+
+    class HttpStub:
+        async def get_text(self, url, *, rps):
+            assert url == INDEX_URL
+            return body
+
+    adapter = LiderAdapter(HttpStub(), [CategoryRef("supermercado", "aceites-y-condimentos")])
+    with pytest.raises(ValueError, match="siteindex sin productSitemap") as caught:
+        await adapter._load_urls()
+    error = f"ValueError: {caught.value}"
+    assert "status=200|206" in error
+    assert f"bytes={len(body.encode('utf-8'))}" in error
+    assert "categorySitemap" in error
+    assert len(error) < 500
 
 
 @pytest.mark.asyncio
@@ -334,3 +359,76 @@ def test_una_ficha_sin_product_se_saltea_y_no_tira_la_llave():
     roto["product"]["offers"][0]["price"] = 100000001
     with pytest.raises(ValueError, match="fuera de rango"):
         product_from_page(html_for(roto), roto["source_url"], category, NOW)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("html", "expected"),
+    [
+        ("<script type='application/ld+json'>" + json.dumps(SIN_PRODUCT["jsonld"]) + "</script>", "jsonld=ProductGroup"),
+        (html_for(_OOS), "jsonld=Product"),
+    ],
+    ids=["productgroup", "agotado"],
+)
+async def test_cero_guarda_diagnostico_acotado_en_error(html, expected):
+    url = WWW[0]["source_url"]
+    category = CategoryRef("supermercado", "aceites-y-condimentos")
+
+    class HttpStub:
+        async def get_text(self, requested, *, rps, headers):
+            assert requested == url
+            assert headers == {"User-Agent": BROWSER_USER_AGENT}
+            return html
+
+    adapter = LiderAdapter(HttpStub(), [category])
+    adapter._urls = {category.store_key: [url]}
+    with pytest.raises(ValueError, match="Líder cero") as caught:
+        _ = [item async for item in adapter.discover(category)]
+    error = f"ValueError: {caught.value}"
+    assert "status=200|206" in error
+    assert f"bytes={len(html.encode('utf-8'))}" in error
+    assert expected in error
+    assert len(error) < 500  # runner persiste solo los primeros 500 caracteres
+    assert "x" * 200 not in error
+
+
+@pytest.mark.asyncio
+async def test_muro_200_intermitente_marca_partial_y_conserva_ficha_real():
+    first, second = WWW[0], WWW[1]
+    url_first, url_second = first["source_url"], second["source_url"]
+    category = CategoryRef("supermercado", "aceites-y-condimentos")
+    wall = "<html><title>Robot or human?</title><body>/blocked muro " + "x" * 2000 + "</body></html>"
+
+    class HttpStub:
+        async def get_text(self, requested, *, rps, headers):
+            assert headers == {"User-Agent": BROWSER_USER_AGENT}
+            return {url_first: html_for(first), url_second: wall}[requested]
+
+    adapter = LiderAdapter(HttpStub(), [category])
+    adapter._urls = {category.store_key: [url_first, url_second]}
+    results = []
+    with pytest.raises(ValueError, match="Líder muro") as caught:
+        async for item in adapter.discover(category):
+            results.append(item)
+    assert len(results) == 1
+    error = f"ValueError: {caught.value}"
+    assert "ok=1" in error and "muro=1" in error
+    assert "status=200|206" in error and "Robot or human?" in error
+    assert f"bytes={len(wall.encode('utf-8'))}" in error
+    assert len(error) < 500
+    assert "x" * 200 not in error
+
+
+@pytest.mark.asyncio
+async def test_cero_por_404_guarda_status_y_cantidad():
+    url = WWW[0]["source_url"]
+    category = CategoryRef("supermercado", "aceites-y-condimentos")
+
+    class HttpStub:
+        async def get_text(self, requested, *, rps, headers):
+            raise FetchError(f"{requested} -> HTTP 404", status_code=404)
+
+    adapter = LiderAdapter(HttpStub(), [category])
+    adapter._urls = {category.store_key: [url]}
+    with pytest.raises(ValueError, match="404=1 sin_precio=0"):
+        _ = [item async for item in adapter.discover(category)]
