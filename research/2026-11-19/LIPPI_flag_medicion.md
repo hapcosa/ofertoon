@@ -112,6 +112,52 @@ mal descrito y esta sección se cae.
 
 ---
 
+## 4bis. El costo traducido al producto: la maduración se detiene
+
+Las llaves y los items son medios; el producto es **la serie de precios**. Y ahí
+el efecto es más nítido que en cualquier otra métrica.
+
+Recomputado desde `price_points` —días distintos **con stock**, el criterio de
+`pricing/baselines.py`, nunca leyendo `listing_baselines.n_days` que se
+sobreescribe—, para cada pasada se puede contar cuántos de los listings que tocó
+**ya estaban maduros** (≥10 días, el piso de la migración 53) y cuántos no:
+
+    pasada                 observados   ya maduros   inmaduros tocados
+    2026-11-15 18:00 (sin)     734         309            390
+    2026-11-16 06:00 (sin)     730         310            380
+    2026-11-16 18:00 (sin)     715         309            250
+    2026-11-17 06:00 (sin)     708         314            362
+    2026-11-17 19:00 (sin)     580         323            219
+    2026-11-18 08:00 (sin)     604         356            142
+    ───────────────────────────────────────────────────────────────────
+    2026-11-18 21:27 (FLAG)    481         308             20
+    2026-11-19 10:23 (FLAG)    337         307             30
+
+🔴 **Los listings inmaduros que una pasada alcanza a tocar caen de 142-390 a
+20-30**, o sea entre 7× y 13× menos. El motivo es estructural y no es ruido: las
+llaves que sobreviven al flag son **las que ya están maduras** —`botines` y
+`botas` se observan todos los días desde el 6-nov—, así que la pasada gasta sus
+~78 requests re-confirmando series que ya cruzaron el piso y casi no toca las que
+todavía lo necesitan.
+
+**Sin sesgo de ventana**: la primera observación de Lippi es del **2026-11-06**,
+13,5 días atrás, así que **toda su historia entra en los 60 días** y el conteo de
+días previos de cada listing es exacto, no truncado.
+
+⚠️ **Lo que esto NO dice.** Cuántos listings *cruzan* el piso en una pasada es
+ruido puro con el flag puesto, y conviene no confundirlo con lo de arriba: la
+pasada del 18-nov hizo cruzar **153** (le tocó `polar-y-chiporros-mujer`, 166
+listings que venían de 9 días) y la del 19-nov **0** (le tocó `petos-mujer`, 22
+listings que no estaban al borde). Depende enteramente de qué llave rotativa
+salga. Lo que sí es estable es el estancamiento del padrón inmaduro.
+
+Y el estado de la serie al **2026-11-19**, para fechar: de los 3.612 listings de
+Lippi con historia, **817 maduros**, **1.083 en exactamente 9 días**, 1.533 en
+6-8 días, 179 en 1-5. El 17-nov eran 558 maduros y 1.173 al borde — la
+maduración venía avanzando y es justo lo que el flag frena.
+
+---
+
 ## 5. Lo que ya se puede decir, y lo que no
 
 **Se puede decir**, con las dos pasadas y el análisis retrospectivo:
@@ -122,6 +168,9 @@ mal descrito y esta sección se cae.
    posible, y es el que salió.
 3. **Además cuesta cobertura**, y el costo tiene mecanismo medido: los reintentos
    rescataban el 61% de las corridas con items.
+4. **Y el costo cae donde más duele**: los listings inmaduros tocados por pasada
+   bajan de 142-390 a 20-30 (§4bis), porque lo que sobrevive al flag son las dos
+   llaves que ya están maduras. La maduración de Lippi se frena.
 
 **No se puede decir todavía**: si el límite de Lippi cede por ventana larga. Esa
 era la única razón por la que valía la pena intentarlo, y necesita días, no
