@@ -73,6 +73,20 @@ de lo que las 1.478 llaves sugerían.
 
 ## 2. Lippi: el flag no se revirtió, y la ventana larga da una señal ambigua, no una respuesta
 
+⚠️ **Corrección, horas después de escribir esto**: el agente que mide Lippi
+(`feat/lippi-medicion`, commit `e188d00`) resolvió la ambigüedad que dejo
+escrita abajo, y la resolvió mejor de lo que yo la dejé — con un control que a
+mí no se me ocurrió (medir `rockford` y `prat`, que **no** tienen el flag, y
+que suben y bajan los mismos días que Lippi; `prat` llegó a 0 `429` el 22-nov
+sin flag alguno). Conclusión: la cobertura la domina el estado del origen, no
+el flag, y la maduración **no se frenó** (558→817→1.322 listings maduros entre
+el 17 y el 23-nov, ~126/día, el mismo ritmo de antes). Verifiqué los dos
+números que más importan de esa corrección contra la base de forma
+independiente — `maduros=1.322` hoy y `prat 429=0` el 22-nov — y los dos
+cierran exactos. Dejo mi texto original abajo tal cual lo escribí, para que se
+vea el error, pero **no lo tomen como vigente**: lo vigente es
+`research/2026-11-19/LIPPI_flag_medicion.md` con la corrección del 23-nov.
+
 `skip_retry_on_429 = True` sigue en el código desplegado (`shopify_family.py`
 línea 577, sin commits posteriores). Nadie lo revirtió. Con 10 pasadas más de
 datos desde el 19-nov, la pregunta que quedó abierta — *"si el límite de Lippi
