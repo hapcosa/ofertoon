@@ -8,13 +8,17 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
+import sys
 import xml.etree.ElementTree as ET
 from collections.abc import AsyncIterator, Sequence
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from urllib.parse import urlsplit
 
+import asyncpg
 from selectolax.parser import HTMLParser
 
 from scrapers.base import MAX_PLAUSIBLE_CLP, CategoryRef, RawProduct
@@ -47,6 +51,84 @@ GTIN_RE = re.compile(r"\d{8,14}\Z")
 #: Largos que `catalog.normalize.normalize_gtin` acepta como GTIN. Reconstruir a
 #: un largo que no esté acá no sirve: el valor se descarta igual más adelante.
 _GTIN_LENGTHS = frozenset({8, 12, 13, 14})
+PROBE_KEY = "limpieza-de-ropa"
+PROBE_ANCHOR = "aceites-y-condimentos"
+PROBE_SIZE = 100
+_AUTO_PROBE = object()
+
+
+@dataclass(frozen=True)
+class _ProbeState:
+    paused: bool
+    urls: tuple[str, ...]
+    next_offset: int
+
+
+class _DbProbeState:
+    """Estado durable del sondeo; el modo vive en `store_categories.is_active`."""
+
+    def __init__(self, dsn: str) -> None:
+        self._dsn = dsn
+
+    async def load(self) -> _ProbeState | None:
+        conn = await asyncpg.connect(self._dsn)
+        try:
+            row = await conn.fetchrow(
+                """SELECT NOT sc.is_active AS paused, p.probe_urls, p.next_offset
+                     FROM lider_probe_state p
+                     JOIN stores s ON s.id = p.store_id
+                     JOIN store_categories sc ON sc.store_id = p.store_id
+                       AND sc.store_key = p.store_key
+                    WHERE s.slug = 'lider' AND p.store_key = $1""",
+                PROBE_KEY,
+            )
+            if row is None:
+                return None
+            return _ProbeState(row["paused"], tuple(row["probe_urls"]), row["next_offset"])
+        finally:
+            await conn.close()
+
+    async def finish(self, urls: tuple[str, ...], next_offset: int, signal: bool) -> None:
+        conn = await asyncpg.connect(self._dsn)
+        try:
+            async with conn.transaction():
+                changed = await conn.execute(
+                    """UPDATE lider_probe_state p
+                          SET probe_urls = $1, next_offset = $2
+                         FROM stores s, store_categories sc
+                        WHERE s.id = p.store_id AND s.slug = 'lider'
+                          AND p.store_key = $3 AND sc.store_id = p.store_id
+                          AND sc.store_key = p.store_key AND NOT sc.is_active""",
+                    [] if signal else list(urls), 0 if signal else next_offset, PROBE_KEY,
+                )
+                if changed != "UPDATE 1":
+                    raise RuntimeError("Líder: estado de sondeo dejó de estar pausado")
+                if signal:
+                    activated = await conn.execute(
+                        """UPDATE store_categories sc SET is_active = TRUE
+                             FROM stores s
+                            WHERE s.id = sc.store_id AND s.slug = 'lider'
+                              AND sc.store_key = $1 AND NOT sc.is_active""",
+                        PROBE_KEY,
+                    )
+                    if activated != "UPDATE 1":
+                        raise RuntimeError("Líder: no se pudo reactivar limpieza")
+        finally:
+            await conn.close()
+
+    async def pause_after_zero(self) -> None:
+        conn = await asyncpg.connect(self._dsn)
+        try:
+            await conn.execute(
+                """UPDATE store_categories sc SET is_active = FALSE
+                     FROM stores s, lider_probe_state p
+                    WHERE s.id = sc.store_id AND s.slug = 'lider'
+                      AND sc.store_key = $1 AND sc.is_active
+                      AND p.store_id = s.id AND p.store_key = sc.store_key""",
+                PROBE_KEY,
+            )
+        finally:
+            await conn.close()
 
 
 def _digito_control(digitos: str) -> str:
@@ -233,10 +315,26 @@ class LiderAdapter:
     slug = "lider"
     rate_limit_rps = 1.0
 
-    def __init__(self, http: HttpClient, categories: Sequence[CategoryRef]) -> None:
+    def __init__(
+        self, http: HttpClient, categories: Sequence[CategoryRef], probe_state: object = _AUTO_PROBE
+    ) -> None:
         self._http = http
         self._categories = categories
         self._urls: dict[str, list[str]] | None = None
+        self._probe_key_needed = False
+        self._probe_loaded = False
+        self._probe_state: _ProbeState | None = None
+        if probe_state is _AUTO_PROBE:
+            # El runner solo pasa (http, categories). Los tests con HTTP simulado
+            # no abren una conexión por accidente; --dry-run no muta el estado.
+            dsn = os.environ.get("TEST_DATABASE_URL") or os.environ.get("DATABASE_URL")
+            self._probe = (
+                _DbProbeState(dsn)
+                if isinstance(http, HttpClient) and dsn and "--dry-run" not in sys.argv
+                else None
+            )
+        else:
+            self._probe = probe_state
 
     def categories(self) -> Sequence[CategoryRef]:
         return self._categories
@@ -244,7 +342,8 @@ class LiderAdapter:
     async def _load_urls(self) -> dict[str, list[str]]:
         if self._urls is not None:
             return self._urls
-        keys = {category.store_key for category in self._categories}
+        active_keys = {category.store_key for category in self._categories}
+        keys = active_keys | ({PROBE_KEY} if self._probe_key_needed else set())
         urls = {key: [] for key in keys}
         seen: set[str] = set()
         index_body = await self._http.get_text(INDEX_URL, rps=self.rate_limit_rps)
@@ -280,7 +379,8 @@ class LiderAdapter:
                 if key in urls and GTIN_RE.fullmatch(sku) and sku not in seen:
                     urls[key].append(url)
                     seen.add(sku)
-        for key, items in urls.items():
+        for key in active_keys:
+            items = urls[key]
             if not items:
                 raise ValueError(
                     f"Líder: sitemap sin productos para {key} status=200|206 "
@@ -290,8 +390,60 @@ class LiderAdapter:
         self._urls = urls
         return urls
 
+    async def _run_probe(self, state: _ProbeState, current_urls: list[str]) -> None:
+        # El snapshot se congela durante el ciclo: cambiar el sitemap entre
+        # pasadas no puede hacer saltar un grupo de 100 ni repetirlo.
+        snapshot = state.urls if state.next_offset < len(state.urls) else tuple(sorted(current_urls))
+        offset = state.next_offset if snapshot == state.urls else 0
+        batch = snapshot[offset:offset + PROBE_SIZE]
+        if not batch:
+            logger.warning("Líder: sondeo sin URLs de %s", PROBE_KEY)
+            return
+        category = CategoryRef("supermercado", PROBE_KEY)
+        signal = False
+        for url in batch:
+            try:
+                html = await self._http.get_text(
+                    url, rps=self.rate_limit_rps,
+                    headers={"User-Agent": BROWSER_USER_AGENT},
+                )
+            except FetchError as exc:
+                if exc.status_code == 404:
+                    continue
+                raise
+            if re.search(r"<title[^>]*>\s*Robot or human\?", html[:10000], re.I):
+                continue
+            try:
+                product = product_from_page(html, url, category, datetime.now(timezone.utc))
+            except ValueError as exc:
+                logger.warning("Líder: ficha inválida en sondeo %s: %s", url, exc)
+                continue
+            if product is not None:
+                signal = True
+        if self._probe is not None:
+            await self._probe.finish(snapshot, offset + len(batch), signal)
+        logger.info(
+            "Líder sondeo key=%s offset=%d total=%d pedidas=%d señal=%s",
+            PROBE_KEY, offset, len(snapshot), len(batch), signal,
+        )
+
     async def discover(self, category: CategoryRef) -> AsyncIterator[RawProduct]:
+        if not self._probe_loaded and self._probe is not None:
+            self._probe_loaded = True
+            try:
+                self._probe_state = await self._probe.load()
+            except Exception:
+                # Fallar el estado del sondeo no debe perder precios de aceites.
+                logger.exception("Líder: no se pudo leer el estado del sondeo")
+            self._probe_key_needed = bool(self._probe_state and self._probe_state.paused)
         urls = (await self._load_urls())[category.store_key]
+        if category.store_key == PROBE_ANCHOR and self._probe_state and self._probe_state.paused:
+            try:
+                await self._run_probe(self._probe_state, (self._urls or {}).get(PROBE_KEY, []))
+            except Exception:
+                # El cursor no avanza en un lote incompleto; el siguiente turno
+                # reintenta el grupo. Aceites conserva su propia ingesta.
+                logger.exception("Líder: sondeo interrumpido; se reintentará")
         found = 0
         missing = 0
         without_price = 0
@@ -330,6 +482,10 @@ class LiderAdapter:
                 without_price += 1
                 if not sample or "Robot or human?" in html[:10000]:
                     sample = f"{_page_evidence(html)} url={url}"
+        if category.store_key == PROBE_KEY and not found and self._probe is not None:
+            # Cero en un recorrido completo basta para volver al sondeo. Un
+            # error que cortó el loop antes de aquí deja la llave activa.
+            await self._probe.pause_after_zero()
         if blocked:
             raise ValueError(
                 f"Líder muro key={category.store_key} urls={len(urls)} "
