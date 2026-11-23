@@ -66,22 +66,78 @@ que mirar la primera pasada real tras desplegar.
 no levantara, el test con una ficha real y una bloqueada falló con
 `DID NOT RAISE ValueError`; restaurado el código, volvió a pasar.
 
-## Tres caminos para el dueño
+## Cinco caminos para el dueño
 
 `db.PASS_WINDOW` es **2 h** y `curation.MAX_AGE_HOURS` es **13 h**. El prompt
-midió una pasada completa de **159 min**, 39 por encima de la ventana. Los
-caminos atacan el costo del descubrimiento, no la inestabilidad de las fichas.
+midió una pasada completa de **159 min**, 39 por encima de la ventana. Las
+primeras cuatro vías tratan el costo del descubrimiento o el tamaño del
+catálogo; la quinta evita pedir una llave sin señal. Ninguna cura el muro.
 
 | camino | tiempo | frescura y costo |
 |---|---|---|
 | Aceptar la partición | Ahorro **0**; Líder costó 47,3 min en parcial, 62,9 en la última y 70,1 en la sana. | Precio de SKU accesible cada 12 h; `ultima_pasada` puede contar una pasada de más de 2 h como dos grupos y enmascarar bajo volumen. Persiste riesgo frente a caducidad de 13 h. Sin código nuevo. |
 | Caché con `If-Modified-Since` | Si índice da 304, evita **1.031 sitemaps y al menos 17,2 min** de espera a 1 rps, más transferencia y parseo. Si cambió, ahorra casi cero en esa pasada. Restar solo ese piso a 159 deja **~142 min**. | Snapshot persistente y reemplazo atómico; `HttpClient` hoy trata 304 como `FetchError`, así que hace falta manejo local o coordinar API. El 19-nov el índice y tres sitemaps aún declaraban `Last-Modified` del **17-nov**, y el índice respondió 304. La hipótesis de regeneración diaria no está confirmada para estos dos días; no se puede prometer que cada mañana cambie ni que siempre se ahorre. |
 | Descubrimiento fuera de la pasada | Quita al menos **17,2 min** del primer target cuando el índice cambia. Líder sano bajaría de 70,1 a **≤52,9 min**; la última, de 62,9 a **≤45,7**. El total de 159 quedaría **≤141,8 min** usando solo ese piso: no garantiza volver bajo 120. | Job separado y snapshot durable por llave con fecha y promoción atómica. Si falla, el scraper usa URLs viejas o no tiene lista; nuevos SKU esperan al siguiente snapshot y luego hasta 12 h a la pasada, posiblemente más si falla el job. SKU ya conocidos siguen refrescando precio cada 12 h. Dos procesos simultáneos duplican rps porque el limitador es por proceso: requieren horario sin solapamiento o presupuesto compartido. El canario debe conocer la edad del snapshot para no comparar poblaciones distintas. No se escribió este diseño: es elección del dueño. |
-| Ampliar las llaves de catálogo | El descubrimiento de 1.031 sitemaps ya se paga, pero cada ficha adicional agrega **al menos 1 segundo** a 1 rps, más transferencia y parseo. Agregar 1.700 fichas cuesta **≥28 min por pasada**; no reduce los 159 min de la pasada completa. | Es la única de las cuatro opciones que puede subir el número de candidatos si 903 SKUs resultan insuficientes. Exige medir taxonomía y disjunción sobre SKU reales antes de elegir llaves. El tope nuevo de **5 posts por tienda y tema** limita el beneficio visible; no se agregaron llaves. Ver medición posterior abajo. |
+| Ampliar las llaves de catálogo | El descubrimiento de 1.031 sitemaps ya se paga, pero cada ficha adicional agrega **al menos 1 segundo** a 1 rps, más transferencia y parseo. Agregar 1.700 fichas cuesta **≥28 min por pasada**; no reduce los 159 min de la pasada completa. | Es la única de estas vías que puede subir el número de candidatos si 903 SKUs resultan insuficientes. Exige medir taxonomía y disjunción sobre SKU reales antes de elegir llaves. El tope nuevo de **5 posts por tienda y tema** limita el beneficio visible; no se agregaron llaves. Ver medición posterior abajo. |
+| Pausar `limpieza-de-ropa` hasta que dé señal | Evita **1.594 requests de fichas**, unos **26,6 min** de espera a 1 rps; la llave tardó **26,7–26,9 min** en las siete pasadas del 19–23 nov. Un sondeo de 100 fichas por pasada dejaría **1.494 requests / ≥24,9 min** de ahorro neto. El índice y los 1.031 sitemaps se siguen pagando para aceites. | Si se recupera al nivel de la pasada sana, se dejan de observar **460 SKU**, potencialmente más; no equivale a 460 ofertas. **0/460** tienen hoy diez días de historia. Sondeo rotativo de 100 URLs por pasada, sin segundo proceso; ante una ficha real con precio, restaurar la llave completa en la próxima pasada. Puede tardar hasta 16 sondeos en encontrar una recuperación persistente de un solo SKU del catálogo conocido. Ver costo y límites abajo. |
 
 El `Last-Modified` del índice y tres sitemaps seguía en 17-nov
 02:07–02:27 UTC el 19-nov. Es evidencia de estos recursos, no garantía de
 calendario para el futuro.
+
+### Quinta vía: ahorro, señal y costo de perder una recuperación (23-nov)
+
+La pasada sana del **17-nov** escribió **460 precios de 460 listings distintos**
+de `/ip/limpieza-de-ropa/`. En las siete pasadas siguientes, del 19 al 23-nov,
+la llave vio **0, 0, 1, 0, 0, 0, 0** fichas y tardó entre **26,727 y 26,906
+min** cada vez. Son **1.594 URLs** por pasada; a 1 rps hay **1.593 intervalos**
+entre requests, unos **26 min 33 s**, más transferencia y parseo. Como
+aceites sigue necesitando el mismo siteindex y los 1.031
+sitemaps, **no se cuentan como ahorro**. Con un sondeo de 100 fichas, el piso
+neto es **1.494 s = 24 min 54 s**; las siete duraciones sugieren ~25,0–25,2
+min netos por pasada. Sobre el total antiguo de 159 min, restar solo esta vía
+dejaría ~**134 min** con sondeo: todavía por encima de la ventana de 2 h. Esa
+resta es orientativa porque las pasadas no tuvieron idéntica cobertura.
+
+El costo de equivocarse no es cero porque una llave bloqueada hoy puede
+despertar mañana. Si recupera el rendimiento **ya observado** del 17-nov, una
+pausa sin detección dejaría de registrar cerca de **460 observaciones por
+pasada** de esos SKU, aproximadamente **920 por día** a dos pasadas diarias;
+son 460 listings distintos, no 920 productos ni 460 ofertas. Más de 460
+también es posible: 1.594 es el número de URLs, no el techo comprobado de
+fichas con precio. De los 460 listings históricos, **410 tienen `n_days=1`,
+46 tienen 5 y los otros cuatro tienen 2–4**; **ninguno** alcanza el piso de
+10 días y **ningún candidato persistido** de Líder proviene de esta llave al
+23-nov. Para los 46 más avanzados faltan al menos cinco días distintos de
+observaciones con stock; para los 410 con un día, al menos nueve. Cada fecha
+recuperada que se omite puede desplazar esa elegibilidad. No hay tasa propia
+madura con la que convertir los 460 en una cifra de ofertas perdidas.
+Además, el detector descarta un último precio con más de **26 h**, y el ranker
+usa una ventana de **13 h** para candidatos: una pausa sin señal no conserva
+frescura útil cuando el catálogo vuelve.
+
+**Diseño del sondeo, sin implementarlo:** en la pasada normal de aceites,
+aprovechar el catálogo de URLs que ya sale de los sitemaps y pedir **100 de
+las 1.594 fichas de limpieza por turno**, rotando sin reemplazo hasta cubrir
+el snapshot completo. A 1 rps cuestan unos **100 s** y representan el
+**6,3%** de esas URLs. Señal significa una ficha `Product` con precio pagable,
+no solo HTTP 200: el muro devuelve éxito HTTP. Una señal habilitaría un
+recorrido completo de limpieza en la **siguiente pasada normal**; si vuelve a
+dar casi cero, se reevalúa la pausa. El sondeo debe quedar separado de
+`price_points`, del canario y de `scrape_runs` de ingesta: 100 fichas no son
+una pasada representativa. No abre otro proceso ni duplica el límite de rps.
+
+**Límite del detector de recuperación:** 100 URLs rotativas cubren las 1.594
+conocidas en **16 pasadas**. Si un único SKU conocido vuelve de forma
+persistente y cae en el último grupo, la señal demoraría hasta 16 pasadas:
+con los intervalos observados de ~12,6–14 h, **hasta ~9,4 días** para verlo,
+más otra pasada (hasta ~14 h observadas) para volver al recorrido completo.
+Si despiertan cientos de SKU, es razonable esperar señal antes, pero no hay
+garantía: bloqueo correlacionado, URLs nuevas o una recuperación transitoria
+pueden escapar al panel. Una sola URL fija de control cubriría apenas
+**1/1.594** y no reduciría ese riesgo de forma defendible. Este diseño
+intercambia ~25 min por pasada por posible pérdida y demora de historia; el
+dueño debe decidir si ese intercambio vale la pena. No se apagó la llave.
 
 **Criterio de verificación fijado el 19-nov:** las dos filas de Líder en
 `scrape_runs`, con `items_seen`, `status` y `error` completos. Un muro debe
