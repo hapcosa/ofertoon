@@ -77,12 +77,63 @@ caminos atacan el costo del descubrimiento, no la inestabilidad de las fichas.
 | Aceptar la partición | Ahorro **0**; Líder costó 47,3 min en parcial, 62,9 en la última y 70,1 en la sana. | Precio de SKU accesible cada 12 h; `ultima_pasada` puede contar una pasada de más de 2 h como dos grupos y enmascarar bajo volumen. Persiste riesgo frente a caducidad de 13 h. Sin código nuevo. |
 | Caché con `If-Modified-Since` | Si índice da 304, evita **1.031 sitemaps y al menos 17,2 min** de espera a 1 rps, más transferencia y parseo. Si cambió, ahorra casi cero en esa pasada. Restar solo ese piso a 159 deja **~142 min**. | Snapshot persistente y reemplazo atómico; `HttpClient` hoy trata 304 como `FetchError`, así que hace falta manejo local o coordinar API. El 19-nov el índice y tres sitemaps aún declaraban `Last-Modified` del **17-nov**, y el índice respondió 304. La hipótesis de regeneración diaria no está confirmada para estos dos días; no se puede prometer que cada mañana cambie ni que siempre se ahorre. |
 | Descubrimiento fuera de la pasada | Quita al menos **17,2 min** del primer target cuando el índice cambia. Líder sano bajaría de 70,1 a **≤52,9 min**; la última, de 62,9 a **≤45,7**. El total de 159 quedaría **≤141,8 min** usando solo ese piso: no garantiza volver bajo 120. | Job separado y snapshot durable por llave con fecha y promoción atómica. Si falla, el scraper usa URLs viejas o no tiene lista; nuevos SKU esperan al siguiente snapshot y luego hasta 12 h a la pasada, posiblemente más si falla el job. SKU ya conocidos siguen refrescando precio cada 12 h. Dos procesos simultáneos duplican rps porque el limitador es por proceso: requieren horario sin solapamiento o presupuesto compartido. El canario debe conocer la edad del snapshot para no comparar poblaciones distintas. No se escribió este diseño: es elección del dueño. |
+| Ampliar las llaves de catálogo | El descubrimiento de 1.031 sitemaps ya se paga, pero cada ficha adicional agrega **al menos 1 segundo** a 1 rps, más transferencia y parseo. Agregar 1.700 fichas cuesta **≥28 min por pasada**; no reduce los 159 min de la pasada completa. | Es la única de las cuatro opciones que puede subir el número de candidatos si 903 SKUs resultan insuficientes. Exige medir taxonomía y disjunción sobre SKU reales antes de elegir llaves. El tope nuevo de **5 posts por tienda y tema** limita el beneficio visible; no se agregaron llaves. Ver medición posterior abajo. |
 
 El `Last-Modified` del índice y tres sitemaps seguía en 17-nov
 02:07–02:27 UTC el 19-nov. Es evidencia de estos recursos, no garantía de
 calendario para el futuro.
 
-**Efecto a verificar tras desplegar esta rama:** las dos filas de Líder en
+**Criterio de verificación fijado el 19-nov:** las dos filas de Líder en
 `scrape_runs`, con `items_seen`, `status` y `error` completos. Un muro debe
 dejar `title="Robot or human?"` y `bytes=14404`; ningún cero debe quedar solo
 como `canario: 0 items`.
+
+## Seguimiento del 19-nov: ¿alcanzan 903 fichas para el tope de 5?
+
+Medido contra la base a las **~15:00 UTC**, antes de la primera pasada con el
+diagnóstico nuevo. `MAX_PER_STORE_PER_DAY=5` se aplica por destino, y las dos
+llaves de Líder van a `supermercado` (θ 0,250, historia mínima 10 días).
+La última fila de Líder en `scrape_runs` seguía empezando a las **09:56 UTC**;
+no había todavía una corrida posterior al despliegue de las 14:31 UTC. En ese corte, el efecto real del diagnóstico nuevo seguía pendiente; no
+se interpreta el `canario: 0 items` anterior como un fallo del código
+desplegado.
+El timer transitorio `ofertoon-lider4-postpass.timer` programado para las
+23:00 UTC se detuvo a las **16:08 UTC del 19-nov**, antes de ejecutarse. La
+primera pasada real terminó a las 23:58 UTC. La verificación manual, extendida
+a siete pasadas hasta el 23-nov, está en [LIDER_postdeploy_auto.md](LIDER_postdeploy_auto.md).
+No se disparó scraping ni se tocaron servicios para medirla.
+
+- Líder tiene **1.478 listings acumulados**, pero la pasada sana del 17-nov vio
+  **903**. De éstos, **811 se vieron por primera vez el 17-nov**. El 19-nov, el mayor
+  `listing_baselines.n_days` era **6**; **0 de 1.478** tenían 10 días y
+  **0 candidatos** de Líder se habían persistido. No había tasa propia madura. Aun si
+  la ingesta fuese diaria desde ahora, los 811 nuevos no llegarían a diez días
+  distintos antes del **26-nov**; cada día perdido mueve esa fecha.
+- Para no confundir corridas dobles con ofertas distintas, la comparación usa
+  **listings distintos aceptados por día**, divididos por **listings distintos
+  observados ese día** en `supermercado` de cada tienda. Multiplicar esa tasa
+  por 903 supone una muestra uniforme de su surtido: es una escala ilustrativa,
+  no una predicción de los precios de Líder. El detector y θ son los reales;
+  el recorte de 13 h, cooldown y competencia del ranker pueden bajar los posts.
+
+| tienda de referencia | observados/día | aceptados distintos/día, 14–19 nov | escala a 903 fichas | días cuya escala llega a 5 |
+|---|---:|---:|---:|---:|
+| Jumbo | 10.840–10.865 | 17–29 | **1,4–2,4** | **0/6** |
+| Santa Isabel | 4.909–5.065 | 4–11 | **0,7–2,0** | **0/6** |
+| Tottus | 7.464–7.763 | 31–158 | **3,6–18,5** | **5/6** |
+| Unimarc | 6.793–6.812 | 0–12 | **0–1,6** | **0/6**; aún está madurando |
+
+Con una frecuencia de ofertas como Jumbo o Santa Isabel, **903 fichas no
+sostendrían cinco candidatos distintos diarios**. Con la de Tottus, sí en la
+mayoría de estos seis días. El surtido de Líder son aceites y limpieza, así que
+no se puede suponer que se comporte como ninguna de ellas. Para alcanzar cinco
+al ritmo mediano de Jumbo harían falta **~2.600 fichas observadas y maduras**;
+al de Santa Isabel, **~3.100**. Esos son órdenes de magnitud, no metas: podrían
+requerir **~1.700–2.200 fichas adicionales**, o **≥28–37 min de requests por
+pasada** solo por el límite de 1 rps, y agravarían el problema de tiempo.
+
+La conclusión accionable es condicional: **optimizar el descubrimiento no
+crea ofertas**. Primero hay que estabilizar las dos llaves y acumular 10 días
+distintos de precios por SKU; entonces se mide la tasa propia de aceptados por
+903 observados y se decide si vale pagar más catálogo. No se cambió el tope, la
+cuota, θ ni las llaves.
