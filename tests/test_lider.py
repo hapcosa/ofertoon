@@ -37,6 +37,9 @@ PRODUCTS = json.loads((Path(__file__).parent / "fixtures" / "lider_products.json
 _WWW = json.loads((Path(__file__).parent / "fixtures" / "lider_www_fichas.json").read_text())
 WWW = _WWW["fichas"]
 SIN_PRODUCT = _WWW["sin_product"]
+AMPLIACION = json.loads(
+    (Path(__file__).parent / "fixtures" / "lider_ampliacion_20261123.json").read_text()
+)["fichas"]
 _OOS = json.loads(json.dumps(WWW[0]))
 _OOS["product"]["offers"][0]["availability"] = "https://schema.org/OutOfStock"
 _OOS["product"]["offers"][0].pop("price", None)
@@ -192,6 +195,48 @@ async def test_sitemap_carga_una_vez_y_solo_las_llaves_elegidas():
     assert not [c for c in http.calls if "categorySitemap" in c or "browseshelf" in c]
     # La URL del host viejo se descarta: el filtro de netloc sigue vivo.
     assert not [c for c in http.calls if c.startswith("https://super.lider.cl/")]
+
+
+@pytest.mark.asyncio
+async def test_llaves_nuevas_usan_adaptador_generico_y_saltan_agotados():
+    """Fichas Product reales del host actual: una con precio y una agotada por llave."""
+    keys = {"pastas-y-salsas", "cereales"}
+    assert {item["source_url"].split("/ip/")[1].split("/")[0] for item in AMPLIACION} == keys
+    assert len(AMPLIACION) == 4
+    map_url = f"{BASE_URL}/productSitemap.xml"
+    index = f"<sitemapindex><sitemap><loc>{map_url}</loc></sitemap></sitemapindex>"
+    sitemap = "<urlset>" + "".join(
+        f'<url><loc>{item["source_url"]}</loc></url>' for item in AMPLIACION
+    ) + "</urlset>"
+    pages = {item["source_url"]: html_for(item) for item in AMPLIACION}
+
+    class HttpStub:
+        def __init__(self):
+            self.calls = []
+
+        async def get_text(self, url, *, rps, headers=None):
+            self.calls.append(url)
+            if url in pages:
+                assert headers == {"User-Agent": BROWSER_USER_AGENT}
+                return pages[url]
+            assert headers is None
+            return {INDEX_URL: index, map_url: sitemap}[url]
+
+    http = HttpStub()
+    categories = [CategoryRef("supermercado", key) for key in sorted(keys)]
+    adapter = LiderAdapter(http, categories)
+    found = []
+    for category in categories:
+        found.extend([item async for item in adapter.discover(category)])
+    expected = {
+        item["product"]["sku"]
+        for item in AMPLIACION
+        if item["product"]["offers"][0]["availability"].endswith("InStock")
+    }
+    assert {item.store_sku for item in found} == expected
+    assert {item.category_path for item in found} == keys
+    assert all(item.price_effective > 0 for item in found)
+    assert http.calls.count(INDEX_URL) == http.calls.count(map_url) == 1
 
 
 #: Los cuatro largos de núcleo que Líder tiene en producción, con un valor real

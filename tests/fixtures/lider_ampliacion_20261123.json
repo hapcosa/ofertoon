@@ -1,0 +1,285 @@
+{
+  "_fixture": "Fichas reales de www.lider.cl; capturadas 2026-11-23T18:20:28.180615+00:00; Product JSON-LD íntegro, HTML podado.",
+  "fichas": [
+    {
+      "source_url": "https://www.lider.cl/ip/pastas-y-salsas/pasta-tomate-seco-bornibus-1-x-240-gr/00359286001842",
+      "product": {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "image": "https://i5.walmartimages.cl/asr/129841c2-4145-41c8-91cb-ce8ec1c4b4d8.f8bd0760aae73cb52673c4db8470204a.png",
+        "name": "Pasta Tomate Seco Bornibus 1 x 240 gr",
+        "sku": "00359286001842",
+        "gtin13": "00359286001842",
+        "description": "Pasta Tomate Seco Bornibus 1 x 240 gr",
+        "model": null,
+        "brand": {
+          "@type": "Brand",
+          "name": "Bornibus"
+        },
+        "offers": [
+          {
+            "@type": "Offer",
+            "url": "https://www.lider.cl/ip/Pasta-Tomate-Seco-Bornibus-1-x-240-gr/00359286001842",
+            "priceCurrency": "CLP",
+            "price": 7610,
+            "availability": "https://schema.org/InStock",
+            "itemCondition": "https://schema.org/NewCondition",
+            "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+          }
+        ]
+      }
+    },
+    {
+      "source_url": "https://www.lider.cl/ip/pastas-y-salsas/palmito-cabello-de-angel-340-gr/00085569400441",
+      "product": {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "image": "https://i5.walmartimages.cl/asr/66104243-2c7d-43bc-80b5-4addfc7d4c7e.85ee2ab5ed0f840a139d3d71f2f04907.jpeg",
+        "name": "Palmito Cabello De Angel 340 Gr",
+        "sku": "00085569400441",
+        "gtin13": "00085569400441",
+        "description": "Tallarín Linguini de Palmito, sin sellos, saludable",
+        "model": null,
+        "brand": {
+          "@type": "Brand",
+          "name": "Palmini"
+        },
+        "offers": [
+          {
+            "@type": "Offer",
+            "url": "https://www.lider.cl/ip/Palmito-Cabello-De-Angel-340-Gr/00085569400441",
+            "priceCurrency": "CLP",
+            "price": 3990,
+            "availability": "https://schema.org/OutOfStock",
+            "itemCondition": "https://schema.org/NewCondition",
+            "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+          }
+        ],
+        "review": [
+          {
+            "@type": "Review",
+            "name": "Los mejores fideos bajos en carbohidratos",
+            "datePublished": "11/14/2025",
+            "reviewBody": "Estos son mis fideos bajos en carbohidratos favoritos, los compro cada vez que quiero camarones scampi, se mezclan muy bien, son fáciles de preparar, rápidos y casi no tienen carbohidratos. Tengo aproximadamente una taza y no tienen más de 6 carbohidratos. Tiene buen sabor y lo he hecho para amigos, pero ellos no notan la diferencia.",
+            "reviewRating": {
+              "@type": "Rating",
+              "worstRating": 1,
+              "ratingValue": 5,
+              "bestRating": 5
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Stargirl"
+            }
+          },
+          {
+            "@type": "Review",
+            "name": "¡Aprobado por personas con diabetes que aman la pasta!",
+            "datePublished": "1/18/2026",
+            "reviewBody": "Soy diabético, así que necesitaba cambiar a una dieta baja en carbohidratos. La desventaja es que me encanta la pasta, pero incluso las pastas de proteína “altas en fibra” tienen demasiados carbohidratos para mí. Después de meses sin lata comer nada y teniendo antojo de la textura de la pasta, no pude satisfacerme; por casualidad encontré esta marca. Desconfiado de cómo sería, compré uno solo para ver si me gustaba y lo cociné con un poco de marinara, espinaca y salchicha italiana de pollo. La felicidad que sentí cuando se me antojó la pasta es insuperable. Aunque no es perfecto, definitivamente cumplió su función. Aunque también decía 3 porciones, puedes comer fácilmente los packs enteros sin culpa y sin un gran aumento de culpa, pero lo dividí en dos porciones ya que cociné 4 salchichas en total, así que ahora tengo sobras para después. Aunque puede ser un poco caro, sinceramente no está tan mal si preparas más de una comida con cada paquete. Así que si estás cuidando tus carbohidratos o simplemente quieres una opción más saludable en general, definitivamente compra este producto.",
+            "reviewRating": {
+              "@type": "Rating",
+              "worstRating": 1,
+              "ratingValue": 5,
+              "bestRating": 5
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Adam"
+            }
+          },
+          {
+            "@type": "Review",
+            "name": "¡Simplemente tuve que reseñar esto!",
+            "datePublished": "11/14/2025",
+            "reviewBody": "¡Qué sorpresa recibí cuando probé esto! Sé que puede que te hayas encogido al ver \"¿de qué están hechos?\" Pero no te dejes engañar, este es el MEJOR sustituto de la pasta regular, o de los fideos Konjac, por MUCHO. Compra uno, pruébalo, VAS a gastar el dinero en comprar más si eres vegano, estás a dieta o no puedes comer pasta regular. No contiene OGM, es keto, sin gluten, bajo en carbohidratos y calorías, kosher... lo que sea. Creo que se hizo famoso en Shark Tank. De todos modos, es muy fácil de preparar: abre el paquete, ponlo bajo el agua y listo. ¡Ya está hecho! Agrega tu salsa, carne, verduras, lo que quieras, y listo para comer. Por sí solos, no tienen mucho sabor, simplemente son insípidos. Pero cuando le agregas tu salsa, etc., no se nota que no es pasta. De hecho, es mejor porque tiene un pequeño \"crujido\". Prefiero el cabello de ángel delgado (aunque el linguini también es excelente). Ahora no tengo que comerme todas las otras pastas de wannabe por la fuerza y disfruto esta cuando quiero. Un poco caro en comparación con otras pastas que no son pastas, pero ¿no valen la pena?",
+            "reviewRating": {
+              "@type": "Rating",
+              "worstRating": 1,
+              "ratingValue": 5,
+              "bestRating": 5
+            },
+            "author": {
+              "@type": "Person",
+              "name": "e"
+            }
+          },
+          {
+            "@type": "Review",
+            "name": "Por supuesto que no es espagueti",
+            "datePublished": "3/25/2026",
+            "reviewBody": "Muy bueno, esto incluso se puede preparar, no quiero criticar nada porque es una forma de sentir el sabor de la proteína y la marinara sin todos los carbohidratos, pero por supuesto no va a igualar el sabor del espagueti real. Es bueno tenerlo como relleno.",
+            "reviewRating": {
+              "@type": "Rating",
+              "worstRating": 1,
+              "ratingValue": 5,
+              "bestRating": 5
+            },
+            "author": {
+              "@type": "Person",
+              "name": "victoria"
+            }
+          },
+          {
+            "@type": "Review",
+            "name": null,
+            "datePublished": "10/31/2025",
+            "reviewBody": "Si buscas algo bajo en carbohidratos, estos son los fideos perfectos para sustituir los fideos de espagueti. Me gustan mucho más que los fideos de calabacín. El sabor y la textura son muy comparables a los fideos de espagueti regulares. Lo recomiendo mucho.",
+            "reviewRating": {
+              "@type": "Rating",
+              "worstRating": 1,
+              "ratingValue": 5,
+              "bestRating": 5
+            },
+            "author": {
+              "@type": "Person",
+              "name": "cortney"
+            }
+          },
+          {
+            "@type": "Review",
+            "name": "¡Diferente pero excelente!",
+            "datePublished": "1/7/2026",
+            "reviewBody": "Me encantan estos fideos, básicamente absorben el sabor de la salsa con la que los cocinas, me sorprendieron gratamente. Salteé el mío con pimientos asados y un poco de pollo a la parrilla japonés. ¡Fue EXCELENTE!",
+            "reviewRating": {
+              "@type": "Rating",
+              "worstRating": 1,
+              "ratingValue": 5,
+              "bestRating": 5
+            },
+            "author": {
+              "@type": "Person",
+              "name": "tesa"
+            }
+          },
+          {
+            "@type": "Review",
+            "name": "Parece pasta",
+            "datePublished": "1/25/2026",
+            "reviewBody": "Parece pasta, se siente como pasta, pero es mucho más saludable. Nunca notarías que es un corazón de palmas. Ya no compro pasta. Ojalá pudieran hacer esto en forma de coditos.",
+            "reviewRating": {
+              "@type": "Rating",
+              "worstRating": 1,
+              "ratingValue": 5,
+              "bestRating": 5
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Dee"
+            }
+          },
+          {
+            "@type": "Review",
+            "name": null,
+            "datePublished": "1/17/2026",
+            "reviewBody": "Estuvieron bien, los preparé siguiendo las instrucciones del paquete, pero los dejé cocinar un poco más en la salsa Alfred y les agregué un poco de condimento y los dejé hervir a fuego lento durante unos 10-15 minutos más. Buena alternativa a la pasta.",
+            "reviewRating": {
+              "@type": "Rating",
+              "worstRating": 1,
+              "ratingValue": 5,
+              "bestRating": 5
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Sallie"
+            }
+          },
+          {
+            "@type": "Review",
+            "name": null,
+            "datePublished": "3/23/2026",
+            "reviewBody": "Uso este producto para mezclarlo con chili cuando lo preparo. Se mezcla bien y tiene una textura y apariencia similar a la del espagueti. Lo muy positivo es que es bajo en carbohidratos o sin carbohidratos, que es lo que quiero para la dieta keto. No combina perfectamente, pero es lo suficientemente parecido y, con un buen chili, en realidad es muy bueno y funciona bien cuando se calientan juntos.",
+            "reviewRating": {
+              "@type": "Rating",
+              "worstRating": 1,
+              "ratingValue": 4,
+              "bestRating": 5
+            },
+            "author": {
+              "@type": "Person",
+              "name": "anonymous"
+            }
+          },
+          {
+            "@type": "Review",
+            "name": "No",
+            "datePublished": "4/15/2026",
+            "reviewBody": "Honestamente, simplemente sabe raro, sin importar cuánto lo enjuagué. Y no importaba cuánto intentara suavizarla, seguía estando crujiente y eso no es lo que quiero que sea mi \"pasta\". Quiero mi pasta suave. Supongo que podrías picarlo y ponerlo en una ensalada, pero aún así sabe raro. Los ingredientes son buenos y limpios, pero simplemente no puedo superar el sabor. Lo siento.",
+            "reviewRating": {
+              "@type": "Rating",
+              "worstRating": 1,
+              "ratingValue": 2,
+              "bestRating": 5
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Margie"
+            }
+          }
+        ],
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": 4,
+          "bestRating": 5,
+          "reviewCount": 92
+        }
+      }
+    },
+    {
+      "source_url": "https://www.lider.cl/ip/cereales/barra-cereal-underfive-almen-5un/00780467687001",
+      "product": {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "image": "https://i5.walmartimages.cl/asr/5bb3fc52-6bdf-4c53-9cd3-e0008cf453f2.aad37fdbd3bd1d925cdf7426f2a5a69f.jpeg",
+        "name": "BARRA CEREAL UNDERFIVE ALMEN. 5UN",
+        "sku": "00780467687001",
+        "gtin13": "00780467687001",
+        "description": "Barra Proteina Almendra 14gr Vegana 45gr",
+        "model": null,
+        "brand": {
+          "@type": "Brand",
+          "name": "Underfive"
+        },
+        "offers": [
+          {
+            "@type": "Offer",
+            "url": "https://www.lider.cl/ip/BARRA-CEREAL-UNDERFIVE-ALMEN-5UN/00780467687001",
+            "priceCurrency": "CLP",
+            "price": 6390,
+            "availability": "https://schema.org/OutOfStock",
+            "itemCondition": "https://schema.org/NewCondition",
+            "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+          }
+        ]
+      }
+    },
+    {
+      "source_url": "https://www.lider.cl/ip/cereales/yoghurt-con-cereal-1-1-choco-krispis-chocolate/00780290033241",
+      "product": {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "image": "https://i5.walmartimages.cl/asr/6370e4d2-1e88-4043-86ea-83ed87ec84b6.5cdf352a38d1c2195ccdde99fbbc5ff7.jpeg",
+        "name": "Yoghurt con Cereal 1+1 Choco Krispis Chocolate 140 g",
+        "sku": "00780290033241",
+        "gtin13": "00780290033241",
+        "description": "<p>Yoghurt con Cereal 1+1 Choco Krispis Chocolate 140 g de Soprole es una alternativa dentro de su categoría. Una alternativa para incorporar a tus comidas o preparaciones cotidianas.</p>\n<p><strong>Características principales:</strong></p>\n<ul><li>Contenido neto: 140 g.</li></ul>",
+        "model": "anatomía modelo de esqueleto",
+        "brand": {
+          "@type": "Brand",
+          "name": "Soprole"
+        },
+        "offers": [
+          {
+            "@type": "Offer",
+            "url": "https://www.lider.cl/ip/Yoghurt-con-Cereal-1-1-Choco-Krispis-Chocolate-140-g/00780290033241",
+            "priceCurrency": "CLP",
+            "price": 760,
+            "availability": "https://schema.org/InStock",
+            "itemCondition": "https://schema.org/NewCondition",
+            "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+          }
+        ]
+      }
+    }
+  ]
+}
