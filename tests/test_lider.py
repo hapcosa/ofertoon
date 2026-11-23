@@ -25,6 +25,8 @@ from scrapers.stores.lider import (
     INDEX_URL,
     PRODUCT_SITEMAP_RE,
     LiderAdapter,
+    PROBE_KEY,
+    _ProbeState,
     gtin_desde_sku,
     product_from_page,
     sitemap_locations,
@@ -35,6 +37,9 @@ PRODUCTS = json.loads((Path(__file__).parent / "fixtures" / "lider_products.json
 _WWW = json.loads((Path(__file__).parent / "fixtures" / "lider_www_fichas.json").read_text())
 WWW = _WWW["fichas"]
 SIN_PRODUCT = _WWW["sin_product"]
+AMPLIACION = json.loads(
+    (Path(__file__).parent / "fixtures" / "lider_ampliacion_20261123.json").read_text()
+)["fichas"]
 _OOS = json.loads(json.dumps(WWW[0]))
 _OOS["product"]["offers"][0]["availability"] = "https://schema.org/OutOfStock"
 _OOS["product"]["offers"][0].pop("price", None)
@@ -190,6 +195,48 @@ async def test_sitemap_carga_una_vez_y_solo_las_llaves_elegidas():
     assert not [c for c in http.calls if "categorySitemap" in c or "browseshelf" in c]
     # La URL del host viejo se descarta: el filtro de netloc sigue vivo.
     assert not [c for c in http.calls if c.startswith("https://super.lider.cl/")]
+
+
+@pytest.mark.asyncio
+async def test_llaves_nuevas_usan_adaptador_generico_y_saltan_agotados():
+    """Fichas Product reales del host actual: una con precio y una agotada por llave."""
+    keys = {"pastas-y-salsas", "cereales"}
+    assert {item["source_url"].split("/ip/")[1].split("/")[0] for item in AMPLIACION} == keys
+    assert len(AMPLIACION) == 4
+    map_url = f"{BASE_URL}/productSitemap.xml"
+    index = f"<sitemapindex><sitemap><loc>{map_url}</loc></sitemap></sitemapindex>"
+    sitemap = "<urlset>" + "".join(
+        f'<url><loc>{item["source_url"]}</loc></url>' for item in AMPLIACION
+    ) + "</urlset>"
+    pages = {item["source_url"]: html_for(item) for item in AMPLIACION}
+
+    class HttpStub:
+        def __init__(self):
+            self.calls = []
+
+        async def get_text(self, url, *, rps, headers=None):
+            self.calls.append(url)
+            if url in pages:
+                assert headers == {"User-Agent": BROWSER_USER_AGENT}
+                return pages[url]
+            assert headers is None
+            return {INDEX_URL: index, map_url: sitemap}[url]
+
+    http = HttpStub()
+    categories = [CategoryRef("supermercado", key) for key in sorted(keys)]
+    adapter = LiderAdapter(http, categories)
+    found = []
+    for category in categories:
+        found.extend([item async for item in adapter.discover(category)])
+    expected = {
+        item["product"]["sku"]
+        for item in AMPLIACION
+        if item["product"]["offers"][0]["availability"].endswith("InStock")
+    }
+    assert {item.store_sku for item in found} == expected
+    assert {item.category_path for item in found} == keys
+    assert all(item.price_effective > 0 for item in found)
+    assert http.calls.count(INDEX_URL) == http.calls.count(map_url) == 1
 
 
 #: Los cuatro largos de núcleo que Líder tiene en producción, con un valor real
@@ -432,3 +479,115 @@ async def test_cero_por_404_guarda_status_y_cantidad():
     adapter._urls = {category.store_key: [url]}
     with pytest.raises(ValueError, match="404=1 sin_precio=0"):
         _ = [item async for item in adapter.discover(category)]
+
+
+class ProbeMemory:
+    def __init__(self, urls):
+        self.state = _ProbeState(True, tuple(urls), 0)
+        self.pauses = 0
+
+    async def load(self):
+        return self.state
+
+    async def finish(self, urls, next_offset, signal):
+        self.state = _ProbeState(
+            not signal, () if signal else urls, 0 if signal else next_offset
+        )
+
+    async def pause_after_zero(self):
+        self.pauses += 1
+        self.state = _ProbeState(True, (), 0)
+
+
+@pytest.mark.asyncio
+async def test_sondeo_rotativo_solo_ficha_con_precio_restaura_llave():
+    aceite = WWW[0]
+    limpieza = next(x for x in WWW if "/ip/limpieza-de-ropa/" in x["source_url"])
+    aceite_url = aceite["source_url"]
+    limpieza_url = limpieza["source_url"]
+    urls = [f"https://www.lider.cl/ip/{PROBE_KEY}/prueba/{i:014d}" for i in range(205)]
+    urls[100] = limpieza_url
+    wall = "<html><title>Robot or human?</title><body>/blocked</body></html>"
+    anchor = CategoryRef("supermercado", "aceites-y-condimentos")
+    target = CategoryRef("supermercado", PROBE_KEY)
+    state = ProbeMemory(urls)
+
+    class HttpStub:
+        def __init__(self):
+            self.calls = []
+
+        async def get_text(self, url, *, rps, headers):
+            self.calls.append(url)
+            assert headers == {"User-Agent": BROWSER_USER_AGENT}
+            if url == aceite_url:
+                return html_for(aceite)
+            if url == limpieza_url:
+                return html_for(limpieza)
+            if url == urls[0]:
+                # HTTP 200 con JSON-LD pero sin Product pagable tampoco es señal.
+                return "<script type='application/ld+json'>" + json.dumps(SIN_PRODUCT["jsonld"]) + "</script>"
+            return wall
+
+    first_http = HttpStub()
+    first = LiderAdapter(first_http, [anchor], probe_state=state)
+    first._urls = {anchor.store_key: [aceite_url], PROBE_KEY: urls}
+    assert len([p async for p in first.discover(anchor)]) == 1
+    assert state.state.paused and state.state.next_offset == 100
+    assert first_http.calls[:100] == urls[:100]
+    assert limpieza_url not in first_http.calls
+
+    second_http = HttpStub()
+    second = LiderAdapter(second_http, [anchor], probe_state=state)
+    second._urls = {anchor.store_key: [aceite_url], PROBE_KEY: urls}
+    assert len([p async for p in second.discover(anchor)]) == 1
+    assert second_http.calls[:100] == urls[100:200]
+    assert not state.state.paused  # La señal es Product + precio, no HTTP 200.
+
+    # La fila activa entra solo al cargar targets de la siguiente pasada.
+    full_http = HttpStub()
+    full = LiderAdapter(full_http, [anchor, target], probe_state=state)
+    full._urls = {anchor.store_key: [aceite_url], PROBE_KEY: urls}
+    products = []
+    with pytest.raises(ValueError, match="Líder muro"):
+        async for product in full.discover(target):
+            products.append(product)
+    assert len(products) == 1
+    assert full_http.calls == urls
+    assert state.pauses == 0
+
+
+@pytest.mark.asyncio
+async def test_sondeo_sin_senal_rota_y_cero_completo_vuelve_a_pausar():
+    aceite = WWW[0]
+    aceite_url = aceite["source_url"]
+    urls = [f"https://www.lider.cl/ip/{PROBE_KEY}/prueba/{i:014d}" for i in range(205)]
+    wall = "<html><title>Robot or human?</title></html>"
+    anchor = CategoryRef("supermercado", "aceites-y-condimentos")
+    target = CategoryRef("supermercado", PROBE_KEY)
+    state = ProbeMemory(urls)
+
+    class HttpStub:
+        def __init__(self):
+            self.calls = []
+
+        async def get_text(self, url, *, rps, headers):
+            self.calls.append(url)
+            return html_for(aceite) if url == aceite_url else wall
+
+    for start, size in ((0, 100), (100, 100), (200, 5)):
+        http = HttpStub()
+        adapter = LiderAdapter(http, [anchor], probe_state=state)
+        adapter._urls = {anchor.store_key: [aceite_url], PROBE_KEY: urls}
+        assert len([p async for p in adapter.discover(anchor)]) == 1
+        assert http.calls[:size] == urls[start:start + size]
+        assert state.state.paused and state.state.next_offset == start + size
+
+    # Si el recorrido entero vuelve a cero, reentra al modo sondeo.
+    state.state = _ProbeState(False, (), 0)
+    http = HttpStub()
+    adapter = LiderAdapter(http, [anchor, target], probe_state=state)
+    adapter._urls = {anchor.store_key: [aceite_url], PROBE_KEY: urls}
+    with pytest.raises(ValueError, match="Líder muro"):
+        _ = [p async for p in adapter.discover(target)]
+    assert http.calls == urls
+    assert state.state.paused and state.pauses == 1
