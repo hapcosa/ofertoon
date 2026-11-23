@@ -175,3 +175,55 @@ ilusión de una respuesta.
 Y si se ejecuta el (2), la condición que yo pondría es que **el control
 simultáneo de `rockford` y `prat` se mire antes de leer el resultado** — es lo que
 me habría ahorrado la refutación de mi propio mecanismo.
+
+---
+
+## 7. De dónde sale cada número, para que se pueda recalcular
+
+La revisión del 23-nov no pudo reproducir dos de estos por buscarlos en
+`category_id` —que es la taxonomía interna, 3 valores—. **La granularidad de
+llave está en `scrape_runs.store_key` (`text`)**, que es el handle de colección
+de Shopify. Con eso los dos salen directo:
+
+```sql
+-- las 75 llaves por clase: 43 nunca / 31 intermedias / 1 siempre
+with por_llave as (
+  select sr.store_key, count(*) as pasadas,
+         count(*) filter (where sr.items_ok > 0) as con_items
+  from scrape_runs sr join stores st on st.id = sr.store_id
+  where st.slug = 'lippi' and sr.started_at > '2026-11-18 14:34'
+  group by 1
+)
+select case when con_items = 0 then 'nunca'
+            when con_items = pasadas then 'siempre'
+            else 'intermedia' end, count(*)
+from por_llave group by 1;
+
+-- la correlación NO necesita store_key: es el % de llaves con items por día
+select st.slug, (sr.started_at - interval '3 hours')::date as dia,
+       100.0*count(*) filter (where sr.items_ok > 0)/count(*) as pct
+from scrape_runs sr join stores st on st.id = sr.store_id
+where st.slug in ('lippi','rockford','prat') and sr.started_at > '2026-11-13'
+group by 1,2;
+```
+
+Esa segunda serie, los 11 días que dan `r(lippi,prat) = +0,727`:
+
+    día          lippi  rockford    prat
+    2026-11-13    14,5      87,5    75,0
+    2026-11-14    11,8      50,0    25,0
+    2026-11-15     9,2      50,0     0,0
+    2026-11-16    12,5      50,0     0,0
+    2026-11-17     9,9      62,5    50,0
+    2026-11-18     9,3      50,0    25,0
+    2026-11-19     4,0      62,5    25,0
+    2026-11-20     6,7      75,0     0,0
+    2026-11-21    13,3     100,0   100,0
+    2026-11-22    19,3     100,0   100,0
+    2026-11-23     4,0      25,0     0,0
+
+⚠️ **El `% de llaves` no es comparable en nivel entre tiendas** —Lippi tiene 75
+llaves y `prat` 2, así que el 100% de `prat` son dos llaves— pero sí lo es en
+**forma**, que es lo que mide la correlación: las tres suben el 21-22 y caen el
+23. Y el nivel de Lippi (máximo 19,3%) contra su propio 83% pre-quiebre es otro
+dato: **ni en el mejor día volvió a lo que era.**
