@@ -1,10 +1,94 @@
-# Lippi con el flag prendido: la huella bajó 4,6× y la cobertura cayó con ella
+# Lippi con el flag prendido: la huella bajó 4,6× y de la cobertura no se puede decir nada
 
 Medición en curso, escrita el **2026-11-19 a las 13:45 UTC** con **dos** pasadas
 con el flag. Todo desde `scrape_runs`; **cero requests a Lippi**.
 
 **La §4 es una predicción registrada antes de ver las pasadas 3 y 4**, para que
 sirvan de test y no de ajuste.
+
+---
+
+> ## 🔴 CORRECCIÓN DEL 2026-11-23: mi predicción se cumplió al revés y el
+> mecanismo de la §4 está REFUTADO
+>
+> Con **nueve** pasadas con flag en vez de dos, el falsador que yo mismo escribí
+> —*"si una pasada da 8+ llaves con items, el mecanismo está mal descrito"*— **se
+> cumplió cuatro veces**:
+>
+>     pasada (todas CON flag)   con_items  items  429   dur_failed
+>     2026-11-18 21:27              3        481   68      2,0 s
+>     2026-11-19 10:23              3        337   68      2,0 s
+>     2026-11-19 23:xx              3        321   68      2,0 s
+>     2026-11-20 14:xx              5        516   66      2,0 s
+>     2026-11-21 03:xx             10        851   58      2,0 s
+>     2026-11-21 16:xx             10        838   58      2,0 s
+>     2026-11-22 06:xx           ► 20      1.094   48      2,0 s
+>     2026-11-22 19:xx              9        940   59      2,0 s
+>     2026-11-23 08:xx              3        124   71      2,0 s
+>
+> Predije "clavadas en 3-4 llaves, 300-500 items". Salió **3 a 20 llaves y 124 a
+> 1.094 items**, y la pasada del 22-nov con flag trajo **más items que cualquier
+> pasada post-quiebre** salvo la del 13-nov.
+>
+> ### 🔴 Y el control de otras tiendas mata la atribución al flag
+>
+> `rockford` y `prat` **no tienen el flag** y se movieron en los mismos días:
+>
+>     día        lippi (FLAG)        rockford (sin)   prat (sin)
+>     19-nov     3 llaves, 68×429    5 llaves, 5×429  1 llave, 3×429
+>     20-nov     5 llaves, 66×429    3 llaves, 3×429  0 llaves, 2×429
+>     21-nov    10 llaves, 58×429    8/8,     2×429   4/4,    1×429
+>     22-nov    20 llaves, 48×429    8/8,     2×429   4/4,    0×429
+>     23-nov     3 llaves, 71×429    1 llave, 4×429   0 llaves, 2×429
+>
+> **Las tres suben y bajan juntas, y `prat` llegó a cero 429 sin flag alguno.**
+> La variable que domina la cobertura es **el estado del origen**, no mi cambio.
+>
+> ### 🔴 La refutación directa del mecanismo
+>
+> El mecanismo de la §4 decía que los reintentos eran *por lo que* entraban las
+> llaves rotativas. Pero el 22-nov entraron **20 llaves con el flag puesto**, o
+> sea **sin un solo reintento disponible**, y todas en **2,0-4,1 s**: todas al
+> primer intento. Si el reintento fuera necesario para que una llave entre, esa
+> pasada era imposible.
+>
+> Lo que pasa es más simple: **cuando el origen de Lippi responde, responde al
+> primer intento; cuando no, no responde ni con tres reintentos.** Mis dos
+> pasadas iniciales cayeron en el peor tramo del origen y leí como mecanismo lo
+> que era el estado de la tienda ese día.
+>
+> ### 🔴 La §4bis también se cae
+>
+> Decía que los listings inmaduros tocados por pasada caían de 142-390 a 20-30 y
+> que "la maduración se frena". Con la serie completa, **con flag el rango es
+> 15-409 y dos pasadas con flag (409 y 404) superan a TODAS las pasadas sin flag**
+> (máximo 394). Y los listings maduros de Lippi pasaron de **558 (17-nov) → 817
+> (19-nov) → 1.322 (23-nov)**: ~126 por día con el flag puesto, el mismo ritmo
+> que antes de prenderlo. **La maduración no se frenó.**
+>
+> ### 🟢 Lo que SÍ queda en pie
+>
+> 1. **La huella.** Determinística y confirmada en las nueve pasadas: `dur_failed`
+>    2,0 s contra 10,5-11,1, pasada de **2,5 min contra 11-14**, ~78 requests
+>    contra ~293. Esto no depende del origen.
+> 2. **El flag no impide la recuperación.** El temor simétrico —que matara la
+>    cobertura— tampoco se sostiene: con el flag puesto Lippi hizo 20 llaves,
+>    1.094 items y 404 inmaduros tocados en una sola pasada.
+> 3. **Y por lo tanto la pregunta del encargo sigue abierta**: con este diseño
+>    **no se puede** saber si el flag recupera o cuesta cobertura, porque la
+>    variable dominante (el origen) varía más que el efecto buscado. Para
+>    contestarla haría falta apagarlo unos días y comparar contra estos mismos, y
+>    aun así el origen se mueve tanto que haría falta varios ciclos.
+>
+> **La regla que me dejó, y es la del repo**: *una pasada no es una serie* — pero
+> tampoco **dos**, y menos cuando hay una variable externa que varía en la misma
+> escala. El control que lo resolvió no fue medir más Lippi: fue mirar **dos
+> tiendas que no tenían el cambio**.
+>
+> Todo lo que sigue de la §3 en adelante se escribió con dos pasadas: **la §3, la
+> §4 y la §4bis están mal** y quedan acá como está el error, no borradas. La §1 y
+> la §2 (la huella y que entra una sola rotativa *en esas dos pasadas*) son
+> correctas como descripción de esas dos pasadas, no como regla.
 
 ---
 
