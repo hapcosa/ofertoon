@@ -26,6 +26,7 @@ from scrapers.stores.lider import (
     PRODUCT_SITEMAP_RE,
     LiderAdapter,
     PROBE_KEY,
+    _DiscoverySnapshot,
     _ProbeState,
     gtin_desde_sku,
     product_from_page,
@@ -50,6 +51,98 @@ ARROZ = CategoryRef("supermercado", "arroz-y-legumbres", "Supermercado")
 
 def html_for(item: dict) -> str:
     return '<script type="application/ld+json">' + json.dumps(item["product"]) + "</script>"
+
+
+class DiscoveryCacheStub:
+    def __init__(self, snapshot=None):
+        self.snapshot = snapshot
+        self.saved = []
+
+    async def load(self):
+        return self.snapshot
+
+    async def save(self, snapshot):
+        self.snapshot = snapshot
+        self.saved.append(snapshot)
+
+
+@pytest.mark.asyncio
+async def test_304_reutiliza_snapshot_sin_pedir_sitemaps():
+    key = "aceites-y-condimentos"
+    url = WWW[0]["source_url"]
+    cache = DiscoveryCacheStub(_DiscoverySnapshot("Tue, 17 Nov 2026 10:00:00 GMT", {key: [url]}))
+
+    class HttpStub:
+        def __init__(self):
+            self.calls = []
+
+        async def get_with_headers(self, request_url, *, rps, headers):
+            self.calls.append((request_url, headers))
+            raise FetchError("HTTP 304", status_code=304)
+
+    http = HttpStub()
+    adapter = LiderAdapter(http, [CategoryRef("supermercado", key)], cache_state=cache)
+    assert await adapter._load_urls() == {key: [url]}
+    assert http.calls == [(INDEX_URL, {"If-Modified-Since": cache.snapshot.last_modified})]
+    assert cache.saved == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("has_previous", [False, True], ids=["primera_vez", "indice_cambiado"])
+async def test_200_recorre_y_reemplaza_snapshot_solo_al_completar(has_previous):
+    key = "aceites-y-condimentos"
+    old = "https://www.lider.cl/ip/aceites-y-condimentos/viejo/00780445400187"
+    fresh = WWW[0]["source_url"]
+    map_url = f"{BASE_URL}/productSitemap.xml"
+    previous = _DiscoverySnapshot("Tue, 17 Nov 2026 10:00:00 GMT", {key: [old]}) if has_previous else None
+    cache = DiscoveryCacheStub(previous)
+
+    class HttpStub:
+        def __init__(self):
+            self.calls = []
+
+        async def get_with_headers(self, request_url, *, rps, headers):
+            self.calls.append((request_url, headers))
+            return (
+                f"<sitemapindex><sitemap><loc>{map_url}</loc></sitemap></sitemapindex>",
+                {"Last-Modified": "Thu, 19 Nov 2026 10:00:00 GMT"},
+            )
+
+        async def get_text(self, request_url, *, rps):
+            self.calls.append((request_url, None))
+            return f"<urlset><url><loc>{fresh}</loc></url></urlset>"
+
+    http = HttpStub()
+    adapter = LiderAdapter(http, [CategoryRef("supermercado", key)], cache_state=cache)
+    assert await adapter._load_urls() == {key: [fresh]}
+    assert http.calls == [
+        (INDEX_URL, {"If-Modified-Since": previous.last_modified} if previous else None),
+        (map_url, None),
+    ]
+    assert cache.saved == [_DiscoverySnapshot("Thu, 19 Nov 2026 10:00:00 GMT", {key: [fresh]})]
+
+
+@pytest.mark.asyncio
+async def test_llave_nueva_fuerza_indice_incondicional():
+    key = "cereales"
+    fresh = next(x["source_url"] for x in AMPLIACION if "/ip/cereales/" in x["source_url"])
+    map_url = f"{BASE_URL}/productSitemap.xml"
+    cache = DiscoveryCacheStub(_DiscoverySnapshot("Tue, 17 Nov 2026 10:00:00 GMT", {
+        "aceites-y-condimentos": [WWW[0]["source_url"]]
+    }))
+
+    class HttpStub:
+        async def get_with_headers(self, request_url, *, rps, headers):
+            assert request_url == INDEX_URL and headers is None
+            return f"<sitemapindex><sitemap><loc>{map_url}</loc></sitemap></sitemapindex>", {}
+
+        async def get_text(self, request_url, *, rps):
+            assert request_url == map_url
+            return f"<urlset><url><loc>{fresh}</loc></url></urlset>"
+
+    adapter = LiderAdapter(HttpStub(), [CategoryRef("supermercado", key)], cache_state=cache)
+    assert await adapter._load_urls() == {key: [fresh]}
+    assert cache.snapshot.last_modified is None
 
 
 def test_contrato_y_precios_reales():

@@ -154,6 +154,49 @@ class _DbProbeState:
             await conn.close()
 
 
+@dataclass(frozen=True)
+class _DiscoverySnapshot:
+    last_modified: str | None
+    urls_by_key: dict[str, list[str]]
+
+
+class _DbDiscoveryCache:
+    """El validador del índice y todas las llaves se reemplazan juntos."""
+
+    def __init__(self, dsn: str) -> None:
+        self._dsn = dsn
+
+    async def load(self) -> _DiscoverySnapshot | None:
+        conn = await asyncpg.connect(self._dsn)
+        try:
+            row = await conn.fetchrow(
+                """SELECT c.index_last_modified, c.urls_by_key
+                     FROM lider_discovery_cache c JOIN stores s ON s.id = c.store_id
+                    WHERE s.slug = 'lider'"""
+            )
+            if row is None:
+                return None
+            return _DiscoverySnapshot(row["index_last_modified"], json.loads(row["urls_by_key"]))
+        finally:
+            await conn.close()
+
+    async def save(self, snapshot: _DiscoverySnapshot) -> None:
+        conn = await asyncpg.connect(self._dsn)
+        try:
+            result = await conn.execute(
+                """INSERT INTO lider_discovery_cache (store_id, index_last_modified, urls_by_key)
+                   SELECT id, $1, $2::jsonb FROM stores WHERE slug = 'lider'
+                   ON CONFLICT (store_id) DO UPDATE SET
+                       index_last_modified = EXCLUDED.index_last_modified,
+                       urls_by_key = EXCLUDED.urls_by_key""",
+                snapshot.last_modified, json.dumps(snapshot.urls_by_key),
+            )
+            if result != "INSERT 0 1":
+                raise RuntimeError("Líder: no existe fila de tienda para caché")
+        finally:
+            await conn.close()
+
+
 def _digito_control(digitos: str) -> str:
     """Dígito de control GS1: pesos 3 y 1 alternados desde la derecha.
 
@@ -339,7 +382,8 @@ class LiderAdapter:
     rate_limit_rps = 1.0
 
     def __init__(
-        self, http: HttpClient, categories: Sequence[CategoryRef], probe_state: object = _AUTO_PROBE
+        self, http: HttpClient, categories: Sequence[CategoryRef], probe_state: object = _AUTO_PROBE,
+        cache_state: object = _AUTO_PROBE,
     ) -> None:
         self._http = http
         self._categories = categories
@@ -347,17 +391,17 @@ class LiderAdapter:
         self._probe_key_needed = False
         self._probe_loaded = False
         self._probe_state: _ProbeState | None = None
+        # El runner solo pasa (http, categories). Los tests con HTTP simulado
+        # no abren una conexión por accidente; --dry-run no muta el estado.
+        dsn = os.environ.get("TEST_DATABASE_URL") or os.environ.get("DATABASE_URL")
+        persistent = isinstance(http, HttpClient) and dsn and "--dry-run" not in sys.argv
         if probe_state is _AUTO_PROBE:
-            # El runner solo pasa (http, categories). Los tests con HTTP simulado
-            # no abren una conexión por accidente; --dry-run no muta el estado.
-            dsn = os.environ.get("TEST_DATABASE_URL") or os.environ.get("DATABASE_URL")
             self._probe = (
-                _DbProbeState(dsn)
-                if isinstance(http, HttpClient) and dsn and "--dry-run" not in sys.argv
-                else None
+                _DbProbeState(dsn) if persistent else None
             )
         else:
             self._probe = probe_state
+        self._cache = (_DbDiscoveryCache(dsn) if persistent else None) if cache_state is _AUTO_PROBE else cache_state
 
     def categories(self) -> Sequence[CategoryRef]:
         return self._categories
@@ -369,7 +413,32 @@ class LiderAdapter:
         keys = active_keys | ({PROBE_KEY} if self._probe_key_needed else set())
         urls = {key: [] for key in keys}
         seen: set[str] = set()
-        index_body = await self._http.get_text(INDEX_URL, rps=self.rate_limit_rps)
+        snapshot = None
+        if self._cache is not None:
+            try:
+                snapshot = await self._cache.load()
+            except Exception:
+                logger.exception("Líder: no se pudo leer caché de descubrimiento; recorrido completo")
+        complete = bool(snapshot and all(
+            key in snapshot.urls_by_key and (key not in active_keys or snapshot.urls_by_key[key])
+            for key in keys
+        ))
+        conditional = snapshot.last_modified if complete else None
+        request_headers = {"If-Modified-Since": conditional} if conditional else None
+        response_headers: dict[str, str] = {}
+        try:
+            if self._cache is not None:
+                index_body, response_headers = await self._http.get_with_headers(
+                    INDEX_URL, rps=self.rate_limit_rps, headers=request_headers
+                )
+            else:
+                index_body = await self._http.get_text(INDEX_URL, rps=self.rate_limit_rps)
+        except FetchError as exc:
+            if exc.status_code != 304 or not conditional or snapshot is None:
+                raise
+            self._urls = {key: list(snapshot.urls_by_key[key]) for key in keys}
+            logger.info("Líder: siteindex 304; se reutilizan %d llaves", len(keys))
+            return self._urls
         try:
             index = sitemap_locations(index_body)
         except (ValueError, ET.ParseError) as exc:
@@ -410,6 +479,16 @@ class LiderAdapter:
                     f"index_bytes={len(index_body.encode('utf-8'))} "
                     f"maps={len(maps)} urls={locations_seen} sample_url={sample_location}"
                 )
+        if self._cache is not None:
+            last_modified = next(
+                (value for name, value in response_headers.items() if name.lower() == "last-modified"),
+                None,
+            )
+            try:
+                await self._cache.save(_DiscoverySnapshot(last_modified, urls))
+            except Exception:
+                # El recorrido ya terminó: perder la caché no pierde los precios.
+                logger.exception("Líder: no se pudo guardar caché de descubrimiento")
         self._urls = urls
         return urls
 
