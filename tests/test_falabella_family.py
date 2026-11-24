@@ -342,14 +342,21 @@ class _FakeHttp:
         return self.paginas.get(page, _pagina([], declarado=0))
 
 
-def _pagina(skus, *, declarado, current=None):
-    """Una página con la forma de `__NEXT_DATA__` de la familia."""
+def _pagina(skus, *, declarado, current=None, precios=None):
+    """Una página con la forma de `__NEXT_DATA__` de la familia.
+
+    `precios` sobreescribe el precio de un SKU puntual: es lo que permite poner
+    un centinela en el medio de una página sana.
+    """
+    precios = precios or {}
     results = [
         {
             "skuId": str(s),
             "url": f"https://x/{s}",
             "displayName": f"Producto {s}",
-            "prices": [{"type": "internetPrice", "price": ["10.000"]}],
+            "prices": [
+                {"type": "internetPrice", "price": [precios.get(s, "10.000")]}
+            ],
         }
         for s in skus
     ]
@@ -432,3 +439,58 @@ async def test_un_catalogo_que_entra_no_ensucia_el_log(caplog):
         [p async for p in adapter.discover(cat)]
 
     assert "catalogo_mas_grande_que_la_ventana" not in caplog.text
+
+
+# -----------------------------------------------------------------------------
+# El centinela repdigit del 2026-11-24: el que vive DEBAJO de MAX_PLAUSIBLE_CLP
+# -----------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_el_centinela_repdigit_no_se_lleva_el_resto_de_la_pagina(caplog):
+    """Es el caso que costó ~221 observaciones en `cat720161/Smartphones`.
+
+    `RawProduct` rechaza un repdigit de 7+ dígitos lanzando `ValueError`, y acá
+    los productos se construyen dentro del bucle de la página: sin el filtro, esa
+    excepción sube por `discover()` —que es un generador asíncrono y por lo tanto
+    queda CERRADO— y se pierde la página en construcción y todas las siguientes.
+
+    El centinela va a propósito **en el medio** de la página: el camino feliz
+    (último producto) no distingue "perdí el centinela" de "perdí la página".
+    """
+    cat = CategoryRef(slug="tecno-smartphones", store_key="cat720161/Smartphones")
+    paginas = {
+        1: _pagina([1, 2, 3], declarado=6, current=1, precios={2: "9.999.999"}),
+        2: _pagina([4, 5, 6], declarado=6, current=2),
+    }
+    http = _FakeHttp(paginas)
+    adapter = FalabellaAdapter(http, [cat])
+
+    with caplog.at_level(logging.WARNING):
+        productos = [p async for p in adapter.discover(cat)]
+
+    skus = [p.store_sku for p in productos]
+    # El 3 es el producto POSTERIOR al centinela, en su misma página.
+    assert skus == ["1", "3", "4", "5", "6"]
+    # Y la paginación siguió: la página 2 se pidió y se emitió entera.
+    assert http.pedidos[:2] == [1, 2]
+    assert "precio_centinela_repdigit" in caplog.text
+    assert "sku=2" in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_un_repdigit_de_6_digitos_sigue_siendo_un_precio():
+    """Caso de control del piso de 7: $999.999 es un precio psicológico real.
+
+    Medido el 2026-11-19 — un Galaxy Book6 y un Dell Latitude 7440 a ese precio.
+    Si este test se pone rojo, alguien bajó `REPDIGIT_MIN_DIGITOS` y el filtro
+    está tirando catálogo legítimo.
+    """
+    cat = CategoryRef(slug="tecno-notebooks", store_key="cat70057/Notebooks")
+    http = _FakeHttp({1: _pagina([1, 2], declarado=2, current=1, precios={2: "999.999"})})
+    adapter = FalabellaAdapter(http, [cat])
+
+    productos = [p async for p in adapter.discover(cat)]
+
+    assert [p.store_sku for p in productos] == ["1", "2"]
+    assert productos[1].price_effective == Decimal("999999")
