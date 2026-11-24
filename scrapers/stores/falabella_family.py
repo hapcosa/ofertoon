@@ -27,6 +27,7 @@ from scrapers.base import (
     CategoryRef,
     Pum,
     RawProduct,
+    es_repdigit_centinela,
 )
 from scrapers.http import BROWSER_HEADERS, HttpClient
 
@@ -178,6 +179,24 @@ def parse_listing(
             # aborte la pasada completa de la categoría.
             logger.debug(
                 "precio_centinela store=%s sku=%s valor=%s", store_slug, sku, effective
+            )
+            continue
+        if es_repdigit_centinela(effective):
+            # El otro centinela de la casa, el que vive DEBAJO del techo:
+            # $9.999.999 en el SKU 160163816 el 2026-11-24, $7.777.777 en el
+            # 160287220 el 19-nov (ese alcanzó a persistirse). `RawProduct` ya lo
+            # rechaza, pero lo hace lanzando — y acá los productos se construyen
+            # dentro del bucle de la página, así que esa excepción se llevaba la
+            # página entera y cortaba la paginación: `cat720161/Smartphones`
+            # cerró `partial` con 1.510 items contra 1.713 y 1.749 de las dos
+            # pasadas previas, unas 221 observaciones perdidas por un SKU.
+            # Filtrarlo antes de construir el producto pierde solo el centinela.
+            logger.warning(
+                "precio_centinela_repdigit store=%s categoria=%s sku=%s valor=%s",
+                store_slug,
+                category.slug,
+                sku,
+                effective,
             )
             continue
 
