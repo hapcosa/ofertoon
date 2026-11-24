@@ -450,3 +450,69 @@ def test_el_tamano_de_pagina_es_el_que_sirve_la_tienda():
     """40, y no se puede cambiar: ninguna variante de tamaño hace efecto."""
     assert PAGE_SIZE == 40
     assert SantaIsabelAdapter.rate_limit_rps == 0.5, "Crawl-delay: 1 permite 1.0"
+
+
+# -----------------------------------------------------------------------------
+# El centinela repdigit: hardening preventivo (2026-11-24), no un incidente
+# -----------------------------------------------------------------------------
+#
+# Medido el 2026-11-24 contra producción: de las 797.070 observaciones de 60
+# días de las dos tiendas, NINGUNA llega a siete dígitos (máximos $308.990 en
+# Jumbo y $119.450 en Santa Isabel), así que no hay un caso real que reproducir.
+# Lo que se prueba es el mecanismo, que sí es el mismo que le costó ~221
+# observaciones a `falabella/cat720161/Smartphones`: `parse_listing` arma la
+# página completa y `discover()` es un generador asíncrono, así que un
+# `ValueError` de `RawProduct` se lleva la página en curso y todas las
+# siguientes.
+
+
+def _con_centinela(html: str) -> str:
+    """Cambia el precio del TERCERO de los seis productos de la página 1.
+
+    Va en el medio a propósito: con el centinela al final, perder solo el
+    centinela y perder la página entera se ven igual.
+    """
+    envenenado = html.replace('"price":12990', '"price":9999999', 1)
+    assert envenenado != html, "el fixture cambió: revisar el precio que se sustituye"
+    return envenenado
+
+
+@pytest.mark.asyncio
+async def test_el_centinela_repdigit_no_se_lleva_el_resto_de_la_pagina(caplog):
+    p1 = _con_centinela(PAGINA_1.read_text(encoding="utf-8"))
+    http = _Http(p1, PAGINA_8.read_text(encoding="utf-8"), 404)
+    adapter = JumboAdapter(http, [CATEGORY])
+
+    with caplog.at_level("WARNING"):
+        productos = [p async for p in adapter.discover(CATEGORY)]
+
+    skus = [p.store_sku for p in productos]
+    # 5 de la página 1 (el tercero es el centinela) + los 18 de la página 8.
+    assert len(skus) == 5 + len(_parse(PAGINA_8).products)
+    assert "leche-sin-lactosa-svelty-softpack-polvo-descremada800-g" not in skus
+    # El producto POSTERIOR al centinela, en su misma página, sí sale.
+    assert "leche-en-polvo-svelty-sin-lactosa-300g-2008412" in skus
+    # Y la paginación siguió hasta el 404: página 1, página 2 y el fin.
+    assert len(http.urls) == 3
+    assert "precio_centinela_repdigit" in caplog.text
+    assert "sku=leche-sin-lactosa-svelty-softpack-polvo-descremada800-g" in caplog.text
+    assert "categoria=supermercado" in caplog.text
+
+
+def test_un_repdigit_de_6_digitos_sigue_siendo_un_precio():
+    """Caso de control del piso de 7, que acá es puro margen.
+
+    El techo medido de las dos tiendas es $308.990, así que `$999.999` ni
+    existiría en su catálogo — pero el piso es global y este test falla si
+    alguien lo baja a 6 creyendo que en supermercado es gratis.
+    """
+    html = PAGINA_1.read_text(encoding="utf-8").replace('"price":12990', '"price":999999', 1)
+    parsed = parse_listing(html, store_slug="jumbo", category=CATEGORY, scraped_at=NOW)
+
+    assert len(parsed.products) == 6
+    svelty = next(
+        p
+        for p in parsed.products
+        if p.store_sku == "leche-sin-lactosa-svelty-softpack-polvo-descremada800-g"
+    )
+    assert svelty.price_effective == Decimal("999999")

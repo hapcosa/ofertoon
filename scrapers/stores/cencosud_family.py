@@ -143,7 +143,12 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from catalog.normalize import clean_text, normalize_brand
-from scrapers.base import MAX_PLAUSIBLE_CLP, CategoryRef, RawProduct
+from scrapers.base import (
+    MAX_PLAUSIBLE_CLP,
+    CategoryRef,
+    RawProduct,
+    es_repdigit_centinela,
+)
 from scrapers.http import FetchError, HttpClient
 
 logger = logging.getLogger(__name__)
@@ -287,6 +292,26 @@ def parse_listing(
         if effective > MAX_PLAUSIBLE_CLP:
             logger.debug(
                 "precio_centinela store=%s sku=%s valor=%s", store_slug, sku, effective
+            )
+            continue
+        if es_repdigit_centinela(effective):
+            # Preventivo, no correctivo: medido el 2026-11-24, de las 797.070
+            # observaciones de 60 días de las dos tiendas **ninguna** llega a
+            # siete dígitos (máximos $308.990 en Jumbo y $119.450 en Santa
+            # Isabel), así que esta guarda no tiene un caso real todavía. Se pone
+            # igual porque el costo de que aparezca uno es la PÁGINA, no el
+            # producto: `RawProduct` rechaza el repdigit lanzando `ValueError`,
+            # estos productos se construyen dentro del bucle de la página y
+            # `discover()` es un generador asíncrono —una excepción lo deja
+            # cerrado y se pierde la página en curso y todas las siguientes. Es
+            # exactamente lo que le costó ~221 observaciones a
+            # `falabella/cat720161/Smartphones` el 24-nov.
+            logger.warning(
+                "precio_centinela_repdigit store=%s categoria=%s sku=%s valor=%s",
+                store_slug,
+                category.slug,
+                sku,
+                effective,
             )
             continue
 
