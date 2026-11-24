@@ -56,6 +56,29 @@ PROBE_ANCHOR = "aceites-y-condimentos"
 PROBE_SIZE = 100
 _AUTO_PROBE = object()
 
+#: Fracción mínima de fichas pagables en un recorrido **completo** para que la
+#: llave sondeada se quede activa. Debajo de esto vuelve al sondeo.
+#:
+#: 🔴 **Por qué no alcanza "cero", que era el criterio original.** El sondeo
+#: encontró señal el 2026-11-24 de madrugada y reactivó `limpieza-de-ropa`
+#: correctamente; la pasada completa que siguió recorrió las 1.630 URLs y trajo
+#: **1 ítem** (`ok=1 muro=1629`). Con la condición `not found` —exactamente
+#: cero— la llave se quedaba activa y habría seguido pagando los ~27 min por
+#: pasada indefinidamente mientras encontrara una sola ficha, que es el ahorro
+#: entero de la vía 5 perdido por un hit aislado.
+#:
+#: El número separa dos cosas medidas, no estimadas:
+#:
+#:     aceites-y-condimentos   259-284 de 1.013 URLs   25,6-28%   (pasada a pasada)
+#:     limpieza-de-ropa, 24-nov      1 de 1.630 URLs      0,06%   (el hit aislado)
+#:
+#: 5% deja 5× de margen contra el rendimiento sostenido de `aceites` —si
+#: limpieza se recupera de verdad, se queda activa con holgura— y 80× contra el
+#: hit medido. En costo por ficha: 1.630 URLs son ~27 min, así que al 5% (82
+#: fichas) sale ~20 s por ficha, del orden de los ~8 s de `aceites`; con 1 ficha
+#: salía 27 min por ficha.
+PROBE_MIN_YIELD = 0.05
+
 
 @dataclass(frozen=True)
 class _ProbeState:
@@ -116,7 +139,7 @@ class _DbProbeState:
         finally:
             await conn.close()
 
-    async def pause_after_zero(self) -> None:
+    async def pause_after_low_yield(self) -> None:
         conn = await asyncpg.connect(self._dsn)
         try:
             await conn.execute(
@@ -482,10 +505,15 @@ class LiderAdapter:
                 without_price += 1
                 if not sample or "Robot or human?" in html[:10000]:
                     sample = f"{_page_evidence(html)} url={url}"
-        if category.store_key == PROBE_KEY and not found and self._probe is not None:
-            # Cero en un recorrido completo basta para volver al sondeo. Un
-            # error que cortó el loop antes de aquí deja la llave activa.
-            await self._probe.pause_after_zero()
+        if category.store_key == PROBE_KEY and self._probe is not None:
+            # Un recorrido completo que rinde menos que `PROBE_MIN_YIELD` vuelve
+            # al sondeo: lo que decide no es si encontró algo, es si encontró lo
+            # suficiente para justificar los ~27 min que cuesta recorrerlo. Un
+            # error que cortó el loop antes de aquí deja la llave activa, igual
+            # que antes. Sin URLs cuenta como cero y no divide.
+            rendimiento = found / len(urls) if urls else 0.0
+            if rendimiento < PROBE_MIN_YIELD:
+                await self._probe.pause_after_low_yield()
         if blocked:
             raise ValueError(
                 f"Líder muro key={category.store_key} urls={len(urls)} "

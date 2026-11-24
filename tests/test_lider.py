@@ -494,7 +494,7 @@ class ProbeMemory:
             not signal, () if signal else urls, 0 if signal else next_offset
         )
 
-    async def pause_after_zero(self):
+    async def pause_after_low_yield(self):
         self.pauses += 1
         self.state = _ProbeState(True, (), 0)
 
@@ -553,7 +553,71 @@ async def test_sondeo_rotativo_solo_ficha_con_precio_restaura_llave():
             products.append(product)
     assert len(products) == 1
     assert full_http.calls == urls
-    assert state.pauses == 0
+    # 1 de 205 es 0,49%: el recorrido emite su ficha, pero no alcanza el piso,
+    # así que vuelve al sondeo en vez de quedarse activo. Con el criterio viejo
+    # (`not found`) acá se afirmaba `pauses == 0`, y es justo el bug que se
+    # materializó en producción el 24-nov.
+    assert state.pauses == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "fichas, total, vuelve_a_pausar, caso",
+    [
+        (1, 1630, True, "el caso real del 24-nov en producción: ok=1 muro=1629, 0,06%"),
+        (0, 1630, True, "cero, que ya pausaba antes y tiene que seguir pausando"),
+        (81, 1630, True, "4,97%: justo debajo del piso"),
+        (82, 1630, False, "5,03%: justo encima del piso, se queda activa"),
+        (424, 1630, False, "26%, el rendimiento sostenido de aceites-y-condimentos"),
+    ],
+)
+async def test_el_recorrido_completo_se_queda_activo_solo_si_rinde(
+    fichas, total, vuelve_a_pausar, caso
+):
+    """El umbral de re-pausa es el rendimiento, no "¿encontró algo?".
+
+    Nació de producción: el 2026-11-24 el sondeo reactivó `limpieza-de-ropa`
+    bien, y el recorrido completo que siguió trajo **1 ficha de 1.630 URLs**.
+    Con el criterio anterior (`not found`) la llave se quedaba activa y seguía
+    pagando ~27 min por pasada por ese único ítem.
+    """
+    ficha = next(x for x in WWW if "/ip/limpieza-de-ropa/" in x["source_url"])
+    urls = [f"https://www.lider.cl/ip/{PROBE_KEY}/p/{i:014d}" for i in range(total)]
+    con_ficha = set(urls[:fichas])
+    target = CategoryRef("supermercado", PROBE_KEY)
+    state = ProbeMemory(urls)
+    state.state = _ProbeState(False, (), 0)  # activa, como la dejó el sondeo
+
+    def html_con_sku(url: str) -> str:
+        # El adaptador exige que `product.sku` coincida con el SKU de la URL del
+        # sitemap, así que la ficha se reetiqueta por URL en vez de repetir una
+        # sola: si no, el recorrido muere con "SKU de ficha no coincide".
+        producto = dict(ficha["product"], sku=url.rsplit("/", 1)[-1])
+        return '<script type="application/ld+json">' + json.dumps(producto) + "</script>"
+
+    class HttpStub:
+        async def get_text(self, url, *, rps, headers):
+            if url in con_ficha:
+                return html_con_sku(url)
+            # 404 en vez de muro: así la corrida no termina en "Líder muro" y
+            # el test mide el umbral, no el camino de la excepción.
+            raise FetchError("ausente", status_code=404)
+
+    adapter = LiderAdapter(HttpStub(), [target], probe_state=state)
+    adapter._urls = {PROBE_KEY: urls}
+
+    emitidos = []
+    try:
+        async for product in adapter.discover(target):
+            emitidos.append(product)
+    except ValueError as exc:
+        # Con cero fichas el recorrido cierra con el error de diagnóstico; con
+        # una o más no levanta nada. Las dos ramas son válidas acá.
+        assert fichas == 0 and "Líder cero" in str(exc)
+
+    assert len(emitidos) == fichas, "las fichas que pasan se emiten igual"
+    assert state.pauses == (1 if vuelve_a_pausar else 0), caso
+    assert state.state.paused is vuelve_a_pausar, caso
 
 
 @pytest.mark.asyncio
