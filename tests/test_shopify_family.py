@@ -244,3 +244,121 @@ async def test_los_headers_del_adaptador_llegan_al_fetch(monkeypatch):
             pass
 
     assert vistos == [{"User-Agent": BROWSER_USER_AGENT}]
+
+
+# -----------------------------------------------------------------------------
+# El centinela repdigit: acá SÍ hay casos reales, y son el bloqueo de
+# `vetera`/`bpets` (2026-11-25)
+# -----------------------------------------------------------------------------
+#
+# Medido el 2026-11-19: `vetera.cl` publica 2 productos en $9.999.999 y
+# `bpets.cl` 12 en $1.111.111 (`research/2026-11-19/CENTINELA_REPDIGIT.md`). Las
+# dos son Shopify y siguen sin conectar. En las 7 tiendas Shopify YA conectadas
+# no hay un solo repdigit de 7+ dígitos en 60 días —medido el 2026-11-25; la
+# única que llega a siete dígitos es Prat, con 263 observaciones y un máximo de
+# $2.908.341— así que esto no corrige una pérdida observada: desbloquea las dos
+# que faltan.
+#
+# El fixture del camino feliz es el de Prat (tienda conectada, una variante por
+# producto); los valores del centinela son los dos reales.
+
+LIPPI_FIXTURE = Path(__file__).parent / "fixtures" / "lippi_collection_poleras.json"
+
+
+def _pagina_con_centinela(valor: str) -> str:
+    """La página 1 de Prat con el TERCERO de sus cuatro productos envenenado.
+
+    En el medio a propósito: con el centinela al final, "perdí el centinela" y
+    "perdí la página" se ven igual.
+    """
+    texto = FIXTURE.read_text(encoding="utf-8")
+    envenenado = texto.replace('"price": "301356"', f'"price": "{valor}"', 1)
+    assert envenenado != texto, "el fixture cambió: revisar el precio que se sustituye"
+    return envenenado
+
+
+def _pagina_2() -> str:
+    """Otra página de Prat con ids distintos.
+
+    Los ids se corren a mano porque el adaptador corta la paginación cuando una
+    página no aporta un `store_sku` nuevo: con el fixture repetido tal cual, el
+    test pasaría sin haber probado que se siguió paginando.
+    """
+    payload = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    for producto in payload["products"]:
+        producto["handle"] += "-p2"
+        for variante in producto["variants"]:
+            variante["id"] += 1
+    return json.dumps(payload)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "valor, de_donde",
+    [("9999999", "vetera.cl, 2 productos"), ("1111111", "bpets.cl, 12 productos")],
+)
+async def test_el_centinela_repdigit_no_se_lleva_el_resto_de_la_pagina(
+    valor, de_donde, caplog
+):
+    http = _Http([_pagina_con_centinela(valor), _pagina_2(), VACIA])
+
+    with caplog.at_level("WARNING"):
+        productos = [p async for p in PratAdapter(http, []).discover(CATEGORY)]
+
+    skus = [p.store_sku for p in productos]
+    # 3 de la página 1 (el tercero es el centinela) + los 4 de la página 2.
+    assert len(skus) == 3 + 4, de_donde
+    assert "59518453186846" not in skus, "el centinela no se emite"
+    # El producto POSTERIOR al centinela, en su misma página, sí sale.
+    assert "60036142760222" in skus
+    # Y la paginación siguió: página 1, página 2 y la vacía que cierra.
+    assert len(http.urls) == 3
+    assert "precio_centinela_repdigit" in caplog.text
+    assert "sku=59518453186846" in caplog.text
+    assert f"valor={valor}" in caplog.text
+
+
+def test_con_emitir_por_producto_el_log_lleva_el_id_del_producto(caplog):
+    """`store_sku` cambia de significado según la tienda, y el log tiene que
+    seguirlo: con `emitir_por_producto` la llave es el id del PRODUCTO, así que
+    logear el de la variante dejaría un sku que no existe en `listings`.
+
+    Es también el caso de `vetera`, donde el centinela es el precio de todas las
+    variantes del producto y no de una talla suelta.
+    """
+    payload = json.loads(LIPPI_FIXTURE.read_text(encoding="utf-8"))
+    primero = payload["products"][0]
+    for v in primero["variants"]:
+        v["price"] = "9999999"
+
+    with caplog.at_level("WARNING"):
+        productos = parse_listing(
+            payload,
+            store_slug="lippi",
+            base_url="https://lippi.cl",
+            category=CATEGORY,
+            scraped_at=NOW,
+            emitir_por_producto=True,
+        )
+
+    # El producto envenenado desaparece; el otro del fixture sobrevive.
+    assert [p.store_sku for p in productos] == ["10042817773889"]
+    assert f"sku={primero['id']}" in caplog.text
+
+
+def test_un_repdigit_de_6_digitos_sigue_siendo_un_precio():
+    """Caso de control del piso de 7. Prat llega a $2.908.341 real, así que acá
+    el falso positivo sería catálogo propio perdido, no teoría."""
+    payload = json.loads(_pagina_con_centinela("999999"))
+    productos = parse_listing(
+        payload,
+        store_slug="prat",
+        base_url=BASE,
+        category=CATEGORY,
+        scraped_at=NOW,
+        non_brand_vendors=PratAdapter.non_brand_vendors,
+    )
+
+    assert len(productos) == 4
+    makita = next(p for p in productos if p.store_sku == "59518453186846")
+    assert makita.price_effective == Decimal("999999")

@@ -57,7 +57,12 @@ from decimal import Decimal
 from typing import Any
 
 from catalog.normalize import clean_text, normalize_brand
-from scrapers.base import MAX_PLAUSIBLE_CLP, CategoryRef, RawProduct
+from scrapers.base import (
+    MAX_PLAUSIBLE_CLP,
+    CategoryRef,
+    RawProduct,
+    es_repdigit_centinela,
+)
 from scrapers.http import BROWSER_USER_AGENT, HttpClient
 
 logger = logging.getLogger(__name__)
@@ -221,6 +226,30 @@ def parse_listing(
                     "precio_centinela store=%s variante=%s valor=%s",
                     store_slug,
                     variant_id,
+                    price,
+                )
+                continue
+            if es_repdigit_centinela(price):
+                # El centinela que vive DEBAJO del techo, y acá no es hipotético:
+                # es el motivo por el que existe la guarda. Medido el 2026-11-19,
+                # `vetera.cl` publica 2 productos en $9.999.999 y `bpets.cl` 12 en
+                # $1.111.111 — las dos son Shopify y las dos siguen sin conectar.
+                #
+                # `RawProduct` ya lo rechaza, pero lanzando: esta función arma la
+                # página COMPLETA (hasta 250 productos) antes de devolverla y
+                # `discover()` es un generador asíncrono, así que un centinela se
+                # llevaba la página entera y el resto de la colección. Es lo que
+                # le costó ~221 observaciones a `falabella/cat720161/Smartphones`
+                # el 24-nov, y con `bpets` serían 12 por pasada.
+                #
+                # Se logea el id que HABRÍA sido el `store_sku` —el del producto
+                # con `emitir_por_producto`, el de la variante sin él— para que el
+                # log se pueda cruzar con `listings`.
+                logger.warning(
+                    "precio_centinela_repdigit store=%s categoria=%s sku=%s valor=%s",
+                    store_slug,
+                    category.slug,
+                    str(entry_id) if emitir_por_producto else str(variant_id),
                     price,
                 )
                 continue
