@@ -606,6 +606,131 @@ class LippiAdapter(_ShopifyFamilyAdapter):
     skip_retry_on_429 = True
 
 
+class VeteraAdapter(_ShopifyFamilyAdapter):
+    """Vetera. `store_key` = colección **`all`**, que es su catálogo entero.
+
+    Tercera tienda Shopify de la vertical `mascotas`, investigada el 2026-11-09
+    (`INVESTIGACION_mascotas.md`) y **re-medida el 2026-11-25** antes de
+    conectarla. Es una farmacia veterinaria de marca propia: 471 de los 500
+    productos medidos traen `vendor` "Vetera" y el resto son laboratorios
+    (Elanco, MSD, Zoetis, Boehringer). El 67% de su catálogo son fármacos, y eso
+    **no** la excluye: la decisión del dueño del 2026-11-10 es que los
+    medicamentos veterinarios entran al canal.
+
+    🔴 **El throttle es el dato que decide cómo se la conecta, y es nuevo.** La
+    investigación del 9-nov recorrió 539/539 dos veces sin un error. El 25-nov
+    eso **no se reproduce**: ver `research/2026-11-25/VETERA_BPETS_throttle.md`.
+    Con el `rate_limit_rps = 0.5` de la familia, la página 2 contesta **HTTP 429
+    con `Retry-After: 60`** y el backoff de `HttpClient` (1+2+4 s) no alcanza, así
+    que la llave muere con `agotados 3 reintentos`. Por eso esta tienda va a
+    **una página por minuto**, que es exactamente lo que la tienda pide.
+
+    ⚠️ **`skip_retry_on_429` queda APAGADO, y es a propósito.** La medición lo
+    pide —contra un `Retry-After: 60`, tres reintentos en 7 s solo gastan
+    requests dentro de la ventana que la tienda pidió esperar— pero prenderlo
+    **es decisión del dueño**: cambia cuántos requests recibe una tienda y hay un
+    test que lo fija (`test_solo_lippi_lo_tiene_prendido`). El costo de dejarlo
+    apagado está acotado: 3 requests extra por llave y por pasada, una sola vez,
+    porque el primer 429 ya corta la llave. Si se decide prenderlo es una línea
+    por clase. Ver `research/2026-11-25/VETERA_BPETS_throttle.md` §3.
+
+    ⚠️ Y eso **no garantiza el catálogo completo**: el 25-nov, incluso con 60 s
+    entre páginas, la tercera dio 429 en tres intentos separados por 120 s. La decisión explícita
+    es conectarla igual, porque lo que se pierde es la cola del catálogo y no la
+    serie: las dos primeras páginas son las mismas 500 fichas en cada pasada —el
+    orden es estable, cobertura 1,000 en dos recorridos— así que esas 500 sí
+    acumulan baseline. La cola entra cuando entre.
+
+    Medido el 2026-11-25 sobre las 500 fichas que sí se obtuvieron (de 539):
+
+    - **1,00 variantes por producto**, las 500. `emitir_por_producto` queda en el
+      default `False`: con una variante por ficha los dos modos emiten lo mismo y
+      el default mantiene el `store_sku` en el id de variante, como el resto de
+      la familia.
+    - **Stock real**: 11 de 500 agotadas (2,2%), el mínimo de la vertical.
+    - **Sin `compare_at_price` útil**: 0 de 500 variantes con `compare_at >
+      price`. O sea esta tienda **no declara descuentos**, lo que la hace la más
+      limpia de la vertical para el detector y a la vez inútil para fijar θ
+      midiendo el "antes" declarado.
+    - **Sin barcode**: 0 de 500, como toda la familia.
+    - Precios entre $1.790 y $109.990 en lo medido. Los centinelas están en la
+      cola que el throttle no dejó leer hoy, y hoy son **tres y no dos**:
+      $9.999.999 en VETPLUS SAMYLIN **MEDIUM, SMALL y LARGE** BREED TABS, los
+      tres confirmados el 25-nov por el buscador de la propia tienda (el informe
+      del 19-nov contaba dos). Los filtra `parse_listing` desde `266a060`.
+
+    **`BROWSER_HEADERS` da 403**, igual que PetVet y Lippi: esta clase no define
+    `_headers` a propósito. Medido el 2026-11-25, el UA identificable
+    `(+ofertascl-bot)` pasa y el juego completo de headers de navegador no.
+
+    Su `robots.txt` no declara `Crawl-delay` para `*` y solo prohíbe variantes de
+    `sort_by`, `filter` y `preview_theme_id`: nada que toque
+    `/collections/all/products.json?limit=250&page=N`.
+    """
+
+    slug = "vetera"
+    base_url = "https://vetera.cl"
+    #: Una página por minuto, que es **exactamente lo que la tienda pide**: su 429
+    #: viene con `Retry-After: 60`. A 0.5 (el default de la familia) la página 2
+    #: es 429 sin excepción. Con 3 páginas, la llave cuesta ~3 min de pasada.
+    rate_limit_rps = 1 / 60
+
+
+class BpetsAdapter(_ShopifyFamilyAdapter):
+    """B Pets. `store_key` = colección **`all`**.
+
+    Cuarta Shopify de `mascotas` y la que trae el caso real de centinela que
+    motivó la guarda de `es_repdigit_centinela`. **No confundirla con
+    `biopetshop`** (Bio Pet Shop, `biopetshop.cl`, Jumpseller, migración 62):
+    son dos tiendas distintas y las dos están en `mascotas`.
+
+    🔴 **Mismo throttle que `vetera`** —429 con `Retry-After: 60` en la segunda
+    página consecutiva a 0.5 rps— y por el mismo motivo el mismo rps, con
+    `skip_retry_on_429` igualmente apagado esperando al dueño.
+    Acá cuesta más, porque su catálogo son **6 páginas** y no 3: el 25-nov se
+    leyeron **750 de 1.328** (3 páginas) y la cuarta quedó en 429 tres veces
+    seguidas, así que lo que entra por pasada es la primera tajada del orden. Ver
+    `research/2026-11-25/VETERA_BPETS_throttle.md`.
+
+    Medido el 2026-11-25 sobre las 750 fichas obtenidas (de 1.328):
+
+    - 🔴 **Los centinelas son reales y hoy siguen ahí**: `Coatex 60 Cápsulas` y
+      `Cystaid 30 Cápsulas`, los dos `vendor` VetPlus, los dos en **$1.111.111**
+      y los dos `available: true`. Son 2 de los 12 que el informe del 19-nov
+      contó; los otros 10 (Synoquin ×4, Samylin ×3, PROMAX ×3) están en las 578
+      fichas que el throttle no dejó leer. Los dos traen `compare_at_price` con
+      el precio de verdad ($24.750 y $19.990): el centinela no es un producto
+      caro, es "consultá precio" escrito en el campo del precio. Sin el filtro de
+      `266a060`, cada uno se llevaba su página entera.
+    - **1,51 variantes por producto**, y la variante es un formato real: de los
+      74 productos multi-variante, **44 (59%) tienen precios distintos entre sus
+      variantes**. Es el criterio que la familia usa para decidir granularidad
+      (Lippi: 0,6% → por producto; acá y en Prat: por variante), así que
+      `emitir_por_producto` queda en `False`.
+    - **Stock real**: 488 de 1.129 variantes agotadas (43,2%).
+    - `compare_at > price` en 560 de 1.129 variantes (50%). No se usa para el
+      descuento (regla 1); queda en `price_normal` como evidencia.
+    - **Sin barcode**: 0 de 1.129.
+    - ⚠️ **Vende servicios veterinarios, no solo productos**: 21 de las 750
+      fichas son consultas, exámenes y ecografías con precio real, entre $20.000
+      y $79.990 (`Ecografía Abdominal para Mascotas` $55.000, `Consulta
+      Veterinaria Presencial para Perros` $20.000). Entran como listings
+      cualquiera y **el canal las podría publicar**. Es una decisión de producto
+      abierta, distinta de la de los fármacos; queda anotada en la migración
+      80 §5.
+      Las que NO entran son las 9 fichas "Auxilia" de precio **$0** —entre ellas
+      dos de 86 variantes cada una— porque `parse_price` descarta el cero: sin
+      eso serían **227 series idénticas** de un servicio sin precio publicado.
+    """
+
+    slug = "bpets"
+    base_url = "https://bpets.cl"
+    #: Lo mismo que `vetera`, y acá son **6 páginas**: ~6 min de pasada para esta
+    #: llave. Contra los 99-168 min que ya dura, entra; pero es el costo más alto
+    #: que paga una sola llave del sistema y hay que saberlo.
+    rate_limit_rps = 1 / 60
+
+
 class PardoRepuestoAdapter(_ShopifyFamilyAdapter):
     """Pardo Repuesto: una llave `all` para evitar cruces por vehículo.
 

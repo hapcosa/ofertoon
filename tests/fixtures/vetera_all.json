@@ -1,0 +1,87 @@
+{
+ "products": [
+  {
+   "id": 10136916984114,
+   "title": "ADAPTIL COLLAR L - M",
+   "handle": "adaptil-collar-l-m",
+   "vendor": "Vetera",
+   "product_type": "Farmacia General",
+   "images": [],
+   "variants": [
+    {
+     "id": 50991523889458,
+     "title": "Default Title",
+     "price": "19990",
+     "compare_at_price": null,
+     "available": true,
+     "sku": "3411112116676",
+     "barcode": null
+    }
+   ]
+  },
+  {
+   "id": 10136939200818,
+   "title": "DRONTAL PLUS 35 KG 1 COMPRIMIDO",
+   "handle": "drontal-plus-35-kg-1",
+   "vendor": "Elanco",
+   "product_type": "Farmacia General",
+   "images": [
+    {
+     "src": "https://cdn.shopify.com/s/files/1/0974/9538/4370/files/ISOMETRIA-ACTUALIZADA-DRONTAL-PERROS-GRND_CHILEdetamanomediano.jpg?v=1774908208"
+    }
+   ],
+   "variants": [
+    {
+     "id": 50991551283506,
+     "title": "Default Title",
+     "price": "11990",
+     "compare_at_price": null,
+     "available": false,
+     "sku": "4007221054979",
+     "barcode": null
+    }
+   ]
+  },
+  {
+   "id": 10136942117170,
+   "title": "PREVICOX 227 MG X 60 COMP",
+   "handle": "previcox-227-mg-x-60-comp",
+   "vendor": "Vetera",
+   "product_type": "Antiinflamatorios",
+   "images": [],
+   "variants": [
+    {
+     "id": 50991554330930,
+     "title": "Default Title",
+     "price": "109990",
+     "compare_at_price": null,
+     "available": false,
+     "sku": "7809599501768",
+     "barcode": null
+    }
+   ]
+  },
+  {
+   "id": 10136907546930,
+   "title": "VETPLUS SAMYLIN MEDIUM BREED TABS",
+   "handle": "vetplus-samylin-medium-breed-tabs",
+   "vendor": "Vetera",
+   "product_type": "Suplementos",
+   "images": [
+    {
+     "src": "https://cdn.shopify.com/s/files/1/0974/9538/4370/files/Vetplus-Samylin-Proteccion-Hepatica-para-perros-medianos.png?v=1782186821"
+    }
+   ],
+   "variants": [
+    {
+     "id": 50991511863602,
+     "title": "Default Title",
+     "price": "9999999",
+     "compare_at_price": "",
+     "sku": "5031812507062",
+     "barcode": null
+    }
+   ]
+  }
+ ]
+}
