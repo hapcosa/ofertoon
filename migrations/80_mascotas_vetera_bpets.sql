@@ -27,6 +27,14 @@
 --     a 60 s entre páginas                p1 200, p2 200, p3 **429** ×2
 --     el 429 reaparece hasta una hora después sobre la misma ruta
 --
+-- ✅ **Y después de 45 min de reposo, a 1 página / 70 s, el cuadro cambia**:
+--   `vetera` cerró **539 de 539** (3 páginas: 250+250+39) sin un 429, y `bpets`
+--   llegó a **1.250 de 1.328** (5 páginas, 94%) antes del 429 en la sexta. O sea
+--   el throttle es real a 0,5 rps pero **no es un techo de dos páginas**: los 429
+--   de la primera hora los causó la propia sonda, que le pegó unas diez veces a
+--   cada tienda. Arrancando en frío y a una página por minuto, `vetera` entra
+--   completa y a `bpets` le falta una página.
+--
 --   y el throttle es **de esa ruta**, no del host: con la ruta en 429,
 --   `/search/suggest.json` y `/products/<handle>.json` contestaron 200 en la
 --   misma ventana, 90 s uno del otro.
@@ -46,9 +54,8 @@
 --       el primer 429 ya corta la llave. Si se decide prenderlo son dos líneas:
 --       `skip_retry_on_429 = True` en `VeteraAdapter` y `BpetsAdapter`, más el
 --       conjunto esperado de ese test.
---   (c) **No está garantizado el catálogo completo.** El 25-nov se leyeron 500
---       de 539 (`vetera`, 93%, la página 3 en 429 tres veces) y 750 de 1.328
---       (`bpets`, 56%, la página 4 en 429 tres veces). Se conecta igual
+--   (c) **`vetera` entra completa; a `bpets` le falta una página.** Medido en
+--       frío el 25-nov: 539/539 y 1.250/1.328 (94%). Se conecta igual
 --       y es una decisión consciente: el orden es estable (cobertura 1,000 en
 --       dos recorridos, 9-nov), así que las primeras 500 fichas son las MISMAS
 --       en cada pasada y acumulan baseline; lo que entra tarde es la cola.
@@ -56,6 +63,8 @@
 --       diez veces a cada tienda en una hora—, así que **la primera pasada real
 --       hay que mirarla**: `scrape_runs.status` de las dos llaves dice si con
 --       una página por minuto alcanza para el catálogo.
+--       Lo que la pasada real agrega y ninguna sonda puede: el scraper llega a
+--       estas dos llaves después de recorrer otras 53 tiendas, no en frío.
 --       Y lo ya leído **no se pierde** cuando la página siguiente da 429:
 --       `scrape_target` escribe el buffer pendiente también cuando el adaptador
 --       revienta y marca la corrida `partial`, no `failed` (el precedente de
@@ -88,34 +97,36 @@
 --
 -- 4. LO MEDIDO EL 2026-11-25 (500 fichas de cada una)
 --
---   tienda  fichas  var/prod  agotadas  compare>price  sin imagen  barcode
---   vetera   500/539    1,00      2,2%        0,0%          26%        0%
---   bpets    750/1328   1,51     43,2%       50,0%           0%        0%
+--   tienda   fichas            var/prod  agotadas  compare>price  sin img  barcode
+--   vetera     539/539   100%      1,00      2,0%        0,0%         27%      0%
+--   bpets    1.250/1.328  94%      1,32     46,3%       55,0%          0%      0%
 --
---   * **Los centinelas son reales y siguen ahí.** `vetera`: $9.999.999 en
---     VETPLUS SAMYLIN **MEDIUM, SMALL y LARGE** — el informe del 19-nov contaba
---     dos, el buscador de la tienda hoy devuelve tres. `bpets`: $1.111.111 en
---     `Coatex 60 Cápsulas` y `Cystaid 30 Cápsulas` (VetPlus, `available: true`),
---     2 de los 12 contados el 19-nov; los otros 10 están en las 578 fichas que
---     el throttle no dejó leer. Los dos traen `compare_at_price` con el precio
---     de verdad (**$24.750** y **$19.990**): el centinela no es un producto caro,
---     es "consultá precio" escrito en el campo del precio.
+--   * **Los centinelas son reales y son más de los contados.** `vetera`:
+--     **tres** y no dos, $9.999.999 en VETPLUS SAMYLIN MEDIUM, SMALL y LARGE,
+--     los tres `available: true`. `bpets`: **ocho** de los 12 contados el 19-nov
+--     —Coatex, Cystaid, PROMAX ×3 y Samylin ×3, todos VetPlus y todos
+--     `available: true`—; los 4 Synoquin están en las 78 fichas que faltaron.
+--     **Los ocho de `bpets` traen el precio de verdad en `compare_at_price`**,
+--     entre $19.990 y $115.368: el centinela no es un producto caro, es
+--     "consultá precio" escrito en el campo del precio.
+--     ⚠️ O sea **once centinelas conocidos entran por esta migración**, y lo
+--     único que los para es el filtro de `266a060`.
 --   * **`emitir_por_producto = False` en las dos, y está medido**: en `bpets`,
---     44 de sus 74 productos multi-variante (**59%**) tienen precios distintos
+--     49 de sus 86 productos multi-variante (**57%**) tienen precios distintos
 --     entre variantes, así que la variante es un formato real (el kilaje del
 --     saco) como en Prat y PetVet, no el talle de Lippi. En `vetera` la pregunta
---     es vacía: 500 de 500 fichas tienen una sola variante.
---   * **`vetera` no declara descuentos** (0 de 500 con `compare_at > price`), lo
+--     es vacía: las 539 fichas tienen una sola variante.
+--   * **`vetera` no declara descuentos** (0 de 539 con `compare_at > price`), lo
 --     contrario de `petvet` (94,4%). Ninguna de las dos sirve para fijar θ
 --     midiendo el "antes" declarado.
---   * **26% del catálogo de `vetera` no tiene imagen** (132 de 500). Degrada el
+--   * **27% del catálogo de `vetera` no tiene imagen** (144 de 539). Degrada el
 --     copy, no la señal.
 --
 -- 5. LA DECISIÓN DE PRODUCTO QUE ESTA MIGRACIÓN **NO** TOMA
 -- Los fármacos veterinarios **sí entran** (decisión del dueño, 2026-11-10), y
 -- por eso `vetera` puede existir siendo 67% farmacia de marca propia. Lo que
 -- aparece ahora es otra cosa: **`bpets` vende servicios veterinarios con precio
--- real** — 21 de las 750 fichas medidas son consultas, exámenes y ecografías,
+-- real** — 21 de las 1.250 fichas medidas son consultas, exámenes y ecografías,
 -- entre $20.000 y $79.990 (`Ecografía Abdominal para Mascotas` $55.000,
 -- `Consulta Veterinaria Presencial para Perros` $20.000). Entran como listings
 -- cualquiera y el canal
@@ -188,8 +199,8 @@ UPDATE stores SET publish_enabled = FALSE WHERE slug IN ('vetera', 'bpets')
 INSERT INTO store_categories (store_id, category_id, store_key)
 SELECT s.id, c.id, v.store_key
   FROM (VALUES
-        ('vetera', 'mascotas', 'all'),   -- 539 declarados el 9-nov; 500 leídos el 25-nov
-        ('bpets',  'mascotas', 'all')    -- 1.328 declarados el 9-nov; 750 leídos el 25-nov
+        ('vetera', 'mascotas', 'all'),   -- 539 de 539 leídos el 25-nov
+        ('bpets',  'mascotas', 'all')    -- 1.250 de 1.328 leídos el 25-nov (94%)
        ) AS v(store_slug, category_slug, store_key)
   JOIN stores     s ON s.slug = v.store_slug
   JOIN categories c ON c.slug = v.category_slug
@@ -200,4 +211,4 @@ COMMIT;
 -- Conexión 2026-11-25 → aceptación 2026-12-25. θ de `mascotas` = 0.250 heredado
 -- y SIN CALIBRAR (migración 58 §1): ninguna de las dos sirve para fijarlo
 -- midiendo, porque `vetera` no declara "antes" en ninguna ficha y `bpets` en el
--- 44%.
+-- 55%.

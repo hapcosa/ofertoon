@@ -1,6 +1,6 @@
 # Vetera y B Pets: el throttle que la investigación del 9-nov no vio
 
-Medido el **2026-11-25 entre las 14:30 y las 16:25 UTC**, desde la IP de
+Medido el **2026-11-25 entre las 14:30 y las 17:17 UTC**, desde la IP de
 producción (`190.95.82.113`, que es la misma máquina donde corre
 `ofertascl-scraper`), con `DEFAULT_USER_AGENT` y sin navegador. Las dos tiendas
 quedan **conectadas** por la migración 80 con la configuración que esta medición
@@ -9,7 +9,7 @@ sin resolver.
 
 ---
 
-## 1. El veredicto del 9-nov no se reproduce
+## 1. El veredicto del 9-nov no se reproduce al ritmo de la familia
 
 `INVESTIGACION_mascotas.md` midió **dos recorridos completos de cada tienda sin
 un solo error** (539/539 y 1.000/1.000, cobertura 1,000). Dieciséis días después,
@@ -24,6 +24,26 @@ sobre la misma ruta y con los mismos headers:
   1 página / 60 s  (vetera)              p1 200   p2 200   p3 429 ×3 (120 s entre intentos)
   1 página / 60 s  (bpets)               p1 200   p2 200   p3 200   p4 429 ×3
 ```
+
+## 1 bis. ✅ Pero en frío entra, y eso cambia la conclusión
+
+Después de **45 minutos sin pedirles nada**, a 1 página / 70 s (17:09-17:17 UTC):
+
+```
+vetera   p3 200 (39 items)   →  250+250+39 = 539 de 539   catálogo COMPLETO
+bpets    p4 200 (250)  p5 200 (250)  p6 429 →  1.250 de 1.328 = 94%
+```
+
+**El throttle no es un techo de dos páginas.** Es real a 0,5 rps —ahí la página 2
+falla siempre— pero los 429 de la primera hora los produjo la propia sonda: diez
+requests a cada tienda en sesenta minutos. Arrancando en frío y a una página por
+minuto, `vetera` **cierra su catálogo** y a `bpets` le falta **una sola página**
+de seis.
+
+Lo que esto no contesta, y solo la pasada real puede: el scraper llega a estas
+dos llaves **después de recorrer otras 53 tiendas**, no en frío. Si el
+presupuesto del borde cuenta por IP y por ventana larga, el estado del sistema
+cuando les toca no es el de esta sonda.
 
 El `429` no es un rechazo de borde ni un UA-sniffing: viene con
 **`Retry-After: 60`**, o sea es la tienda pidiendo que esperemos. Y **no depende
@@ -93,13 +113,12 @@ deja en `0.02` para que no mienta con el 0.5 del default.
 
 ## 4. Lo que esto deja sin resolver
 
-**No está garantizado el catálogo completo.** Hoy entraron 500 de 539 (`vetera`)
-y 750 de 1.328 (`bpets`). Se conecta igual, y el motivo es que **lo que se pierde
-es la cola, no la serie**: el orden es estable (cobertura 1,000 en dos recorridos
-el 9-nov, y los 750 de hoy son 750 ids únicos sin repetición entre páginas), así
-que las primeras N fichas son las mismas en cada pasada y acumulan baseline
-normalmente. Un SKU que aparece de forma intermitente nunca llega a `MIN_DAYS`;
-uno que aparece siempre, sí.
+**`vetera` entra completa; a `bpets` le falta una página de seis.** Y si en una
+pasada entra menos, lo que se pierde **es la cola, no la serie**: el orden es
+estable (cobertura 1,000 en dos recorridos el 9-nov, y las 539 y 1.250 fichas de
+hoy son ids únicos sin una repetición entre páginas), así que las primeras N son
+las mismas en cada pasada y acumulan baseline normalmente. Un SKU que aparece de
+forma intermitente nunca llega a `MIN_DAYS`; uno que aparece siempre, sí.
 
 **Qué mirar en la primera pasada real**, que es lo que contesta esto de verdad y
 ninguna sonda puede:
@@ -111,9 +130,11 @@ SELECT store_key, status, items_ok, error, started_at
 ```
 
 - `status = ok` con ~539 y ~1.328 items → el throttle de hoy era nuestro y una
-  página por minuto alcanza.
-- `partial` con 500/750 → el presupuesto es real y hay que decidir: aceptar la
-  tajada, o bajar más el rps (no hay evidencia de que ayude), o pedir un feed.
+  página por minuto alcanza, que es lo que la medición en frío sugiere.
+- `partial` con bastante menos → el presupuesto es real dentro de una pasada
+  completa y hay que decidir: aceptar la tajada, o bajar más el rps (no hay
+  evidencia de que ayude: el espaciado no fue la variable que mandó), o pedir un
+  feed.
 - `failed` sin items → algo más está roto, porque un 429 a mitad de camino tiene
   que dar `partial`: `scrape_target` escribe el buffer pendiente incluso cuando
   el adaptador revienta, así que **lo ya leído no se pierde** (es el precedente
@@ -122,31 +143,39 @@ SELECT store_key, status, items_ok, error, started_at
 
 ## 5. Los centinelas, confirmados hoy con dato propio
 
+Sobre el catálogo completo de `vetera` (539) y el 94% de `bpets` (1.250):
+
 | tienda | precio | productos | detalle |
 |---|---|---|---|
-| `vetera` | **$9.999.999** | VETPLUS SAMYLIN **MEDIUM, SMALL y LARGE** | el informe del 19-nov contaba dos; el buscador de la tienda devuelve **tres** |
-| `bpets` | **$1.111.111** | `Coatex 60 Cápsulas`, `Cystaid 30 Cápsulas` | VetPlus las dos, `available: true`, y con `compare_at_price` **$24.750** y **$19.990** |
+| `vetera` | **$9.999.999** | VETPLUS SAMYLIN **MEDIUM, SMALL y LARGE** | el informe del 19-nov contaba dos; son **tres**, los tres `available: true` y sin `compare_at_price` |
+| `bpets` | **$1.111.111** | Coatex, Cystaid, **PROMAX ×3, Samylin ×3** | **ocho** de los 12 contados el 19-nov, todos VetPlus y `available: true`, y **los ocho con el precio real en `compare_at_price`** (de $19.990 a $115.368) |
 
-Ese `compare_at_price` es la prueba de qué es el centinela: el producto vale
+Ese `compare_at_price` es la prueba de qué es el centinela: el Coatex vale
 $24.750 y el comerciante escribió $1.111.111 en el campo del precio para decir
-"consultá". Los otros 10 que el 19-nov contó en `bpets` están en las 578 fichas
-que el throttle no dejó leer.
+"consultá". Los 4 Synoquin que faltan están en las 78 fichas que el throttle no
+dejó leer.
+
+⚠️ **Once centinelas conocidos entran con estas dos tiendas**, y lo único que los
+para es `266a060`. Es la diferencia con Cencosud, donde la misma guarda es
+preventiva: acá el primer día de ingesta ya los trae.
 
 Los filtra `shopify_family.parse_listing` desde `266a060`. **Sin ese fix, cada
 uno de estos SKU se llevaba su página de 250 productos y el resto de la
 colección, en silencio** — la corrida queda `partial` con items y `partial` con
 items no enciende ninguna alarma.
 
-## 6. Dos hallazgos laterales que valen para la familia entera
+## 6. Tres hallazgos laterales, dos de ellos para la familia entera
 
 1. 🔴 **El endpoint de ficha SÍ trae `barcode`.** `/products/<handle>.json` del
    Samylin devuelve `barcode: 5031812507062`, y el listado del que vive el
    adaptador no lo trae nunca (0 de 1.629 variantes medidas hoy). O sea el GTIN
    de esta familia **existe y es alcanzable**, a un request por producto: 539
-   requests para `vetera`. No es viable con este throttle y no se implementó,
+   requests para `vetera` — y con este throttle, nueve horas. No es viable con este throttle y no se implementó,
    pero el "Shopify no expone barcode" del docstring del módulo es exacto solo
    para el listado.
-2. **El mismo producto está en varias tiendas y el sistema no lo va a agrupar.**
+2. **27% del catálogo de `vetera` no tiene imagen** (144 de 539), contra 1 de
+   1.250 en `bpets`. Degrada el copy, nunca la señal; el producto se emite igual.
+3. **El mismo producto está en varias tiendas y el sistema no lo va a agrupar.**
    Por título exacto, `vetera` comparte 24 fichas con `petvet` y 16 con
    `biopetshop`; `bpets` 13 con `petvet`; `vetera` y `bpets` 11 entre sí. Cero
    `store_sku` en común (cada tienda vive en su espacio de ids) y ninguna aporta

@@ -77,7 +77,8 @@
      "id": 50991511863602,
      "title": "Default Title",
      "price": "9999999",
-     "compare_at_price": "",
+     "compare_at_price": null,
+     "available": true,
      "sku": "5031812507062",
      "barcode": null
     }

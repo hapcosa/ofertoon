@@ -15,20 +15,14 @@ campos que cada parser lee:
 Y los de las dos tiendas que se conectaron el **2026-11-25** (migración 80),
 capturados ese día de `/collections/all/products.json?limit=250`:
 
-- `vetera_all.json` — 4 de las 500 fichas que se pudieron leer: una con stock,
-  **dos agotadas** y la del centinela `$9.999.999`. ⚠️ La del centinela
-  (`VETPLUS SAMYLIN MEDIUM BREED TABS`) **no sale del listado**: está en la
-  página 3, que el throttle de la tienda no dejó leer ese día
-  (`research/2026-11-25/VETERA_BPETS_throttle.md`), así que se tomó de
-  `/products/vetplus-samylin-medium-breed-tabs.json`. Ese endpoint **no trae
-  `available`**, y la clave se omitió en vez de inventarla — el parser la lee
-  como agotada, que es lo conservador y además da igual, porque el centinela se
-  descarta antes de construir el producto.
-- `bpets_all.json` — 4 de 500: una de tres variantes con tres precios y stock
-  mezclado, una agotada con `compare_at > price`, la del centinela
-  **$1.111.111** (`Coatex 60 Cápsulas`, VetPlus, `available: true`) y una ficha
-  de **servicio veterinario en $0** (`Consulta Gatos Auxilia`, 9 variantes
-  recortadas a 3) que existe para fijar que el cero se descarta.
+- `vetera_all.json` — 4 de las **539** fichas de su catálogo completo: una con
+  stock, **dos agotadas** y la del centinela `$9.999.999` (`VETPLUS SAMYLIN
+  MEDIUM BREED TABS`, `available: true`), las cuatro verbatim del listado.
+- `bpets_all.json` — 4 de las 1.250 leídas: una de tres variantes con tres
+  precios y stock mezclado, una agotada con `compare_at > price`, la del
+  centinela **$1.111.111** (`Coatex 60 Cápsulas`, VetPlus, `available: true`) y
+  una ficha de **servicio veterinario en $0** (`Consulta Gatos Auxilia`, 9
+  variantes recortadas a 3) que existe para fijar que el cero se descarta.
 
 Los dos incluyen **productos agotados** porque el camino feliz no ejercita la
 guarda de stock (§Pasos 1.4), y esa guarda es justamente lo que estas dos
@@ -217,10 +211,10 @@ def test_vetera_parsea_el_fixture(vetera):
 def test_vetera_filtra_su_centinela_real(vetera, caplog):
     """🔴 El caso que bloqueaba conectarla, con el dato de la propia tienda.
 
-    `$9.999.999` en los tres VETPLUS SAMYLIN, medido el 2026-11-19 y confirmado
-    el 2026-11-25 (el informe contaba dos; hoy el buscador de la tienda devuelve
-    MEDIUM, SMALL y **LARGE**). Sin el filtro de `shopify_family` la excepción de
-    `RawProduct` se llevaba la página entera.
+    `$9.999.999` en los tres VETPLUS SAMYLIN —MEDIUM, SMALL y **LARGE**—, los
+    tres `available: true`. El informe del 19-nov contaba dos; el recorrido
+    completo del 25-nov (539 de 539 fichas) encuentra **tres**. Sin el filtro de
+    `shopify_family` la excepción de `RawProduct` se llevaba la página entera.
     """
     assert all("SAMYLIN" not in p.name for p in vetera)
     assert all(p.price_effective < 1_000_000 for p in vetera)
@@ -232,13 +226,14 @@ def test_vetera_filtra_su_centinela_real(vetera, caplog):
 
 
 def test_vetera_el_stock_discrimina(vetera):
-    """2,2% de agotados en el catálogo; el fixture trae dos y un caso de control."""
+    """2,0% de agotados en el catálogo (11 de 539); el fixture trae dos y un
+    caso de control."""
     assert [p for p in vetera if not p.in_stock]
     assert [p for p in vetera if p.in_stock]
 
 
 def test_vetera_no_declara_descuentos(vetera):
-    """0 de 500 variantes con `compare_at > price`, medido el 2026-11-25.
+    """0 de 539 variantes con `compare_at > price`, medido el 2026-11-25.
 
     Es la tienda más limpia de la vertical en esto —`petvet` declara "antes" en
     el 94,4% de su catálogo— y a la vez la que no sirve para fijar θ midiendo el
@@ -248,7 +243,7 @@ def test_vetera_no_declara_descuentos(vetera):
 
 
 def test_vetera_sin_imagen_igual_se_emite(vetera):
-    """26% de su catálogo no tiene imagen (132 de 500). Degrada el copy, no la
+    """27% de su catálogo no tiene imagen (144 de 539). Degrada el copy, no la
     señal: una ficha sin foto sigue siendo una serie de precios válida."""
     assert [p for p in vetera if p.image_url is None]
 
@@ -268,6 +263,12 @@ def test_bpets_filtra_su_centinela_real(bpets, caplog):
     de verdad: el centinela no es un producto caro, es "consultá precio" escrito
     en el campo del precio. Si entrara, la baseline de ese SKU quedaría
     envenenada para siempre (regla 4).
+
+    El recorrido del 25-nov encontró **8 de los 12** que contó el informe del
+    19-nov —Coatex, Cystaid, PROMAX ×3 y Samylin ×3, todos `vendor` VetPlus,
+    todos `available: true` y todos con el precio real en `compare_at_price`
+    (entre $19.990 y $115.368)—; los 4 Synoquin están en las 78 fichas que el
+    throttle no dejó leer.
     """
     assert all("Coatex" not in p.name for p in bpets)
 
@@ -278,8 +279,8 @@ def test_bpets_filtra_su_centinela_real(bpets, caplog):
 
 
 def test_bpets_emite_por_variante(bpets):
-    """`emitir_por_producto` queda en False, y acá está medido: de sus 74
-    productos multi-variante, **44 (59%) tienen precios distintos entre
+    """`emitir_por_producto` queda en False, y acá está medido: de sus 86
+    productos multi-variante, **49 (57%) tienen precios distintos entre
     variantes**. O sea la variante es un formato real (el kilaje del saco), como
     en Prat y PetVet, y no el talle de Lippi.
     """
@@ -303,19 +304,19 @@ def test_bpets_el_servicio_en_cero_no_entra(bpets):
 
 
 def test_bpets_el_stock_discrimina(bpets):
-    """43,2% de variantes agotadas (488 de 1.129), medido el 2026-11-25."""
+    """46,3% de variantes agotadas (762 de 1.647), medido el 2026-11-25."""
     assert [p for p in bpets if not p.in_stock]
     assert [p for p in bpets if p.in_stock]
 
 
 def test_bpets_guarda_el_antes_declarado(bpets):
-    """50% de sus variantes traen `compare_at > price` (560 de 1.129). Se
+    """55% de sus variantes traen `compare_at > price` (907 de 1.647). Se
     persiste como evidencia y no alimenta el descuento (regla 1)."""
     assert [p for p in bpets if p.price_normal is not None]
 
 
 def test_ninguna_de_las_dos_aporta_gtin(vetera, bpets):
-    """0 de 1.629 variantes con `barcode` en el listado de las dos.
+    """0 de 2.186 variantes con `barcode` en el listado de las dos.
 
     ⚠️ Hallazgo del 2026-11-25 que vale para la familia entera: el endpoint de
     **ficha** (`/products/<handle>.json`) SÍ trae `barcode` —el del Samylin es

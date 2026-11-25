@@ -611,8 +611,8 @@ class VeteraAdapter(_ShopifyFamilyAdapter):
 
     Tercera tienda Shopify de la vertical `mascotas`, investigada el 2026-11-09
     (`INVESTIGACION_mascotas.md`) y **re-medida el 2026-11-25** antes de
-    conectarla. Es una farmacia veterinaria de marca propia: 471 de los 500
-    productos medidos traen `vendor` "Vetera" y el resto son laboratorios
+    conectarla. Es una farmacia veterinaria de marca propia: 510 de sus 539
+    fichas traen `vendor` "Vetera" y el resto son laboratorios
     (Elanco, MSD, Zoetis, Boehringer). El 67% de su catálogo son fármacos, y eso
     **no** la excluye: la decisión del dueño del 2026-11-10 es que los
     medicamentos veterinarios entran al canal.
@@ -634,30 +634,31 @@ class VeteraAdapter(_ShopifyFamilyAdapter):
     porque el primer 429 ya corta la llave. Si se decide prenderlo es una línea
     por clase. Ver `research/2026-11-25/VETERA_BPETS_throttle.md` §3.
 
-    ⚠️ Y eso **no garantiza el catálogo completo**: el 25-nov, incluso con 60 s
-    entre páginas, la tercera dio 429 en tres intentos separados por 120 s. La decisión explícita
-    es conectarla igual, porque lo que se pierde es la cola del catálogo y no la
-    serie: las dos primeras páginas son las mismas 500 fichas en cada pasada —el
-    orden es estable, cobertura 1,000 en dos recorridos— así que esas 500 sí
-    acumulan baseline. La cola entra cuando entre.
+    ✅ **Y a una página por minuto, arrancando en frío, el catálogo entra
+    completo**: el recorrido del 25-nov a las 14:12 UTC dio **539 de 539** en
+    tres páginas (250+250+39) sin un 429. Los 429 de más temprano fueron de una
+    sonda que le pegó diez veces en una hora — el throttle existe y es real a
+    0,5 rps, pero no es un techo de dos páginas.
 
-    Medido el 2026-11-25 sobre las 500 fichas que sí se obtuvieron (de 539):
+    Medido el 2026-11-25 sobre su catálogo COMPLETO (539 de 539):
 
-    - **1,00 variantes por producto**, las 500. `emitir_por_producto` queda en el
+    - **1,00 variantes por producto**, las 539. `emitir_por_producto` queda en el
       default `False`: con una variante por ficha los dos modos emiten lo mismo y
       el default mantiene el `store_sku` en el id de variante, como el resto de
       la familia.
-    - **Stock real**: 11 de 500 agotadas (2,2%), el mínimo de la vertical.
-    - **Sin `compare_at_price` útil**: 0 de 500 variantes con `compare_at >
+    - **Stock real**: 11 de 539 agotadas (2,0%), el mínimo de la vertical.
+    - **Sin `compare_at_price` útil**: 0 de 539 variantes con `compare_at >
       price`. O sea esta tienda **no declara descuentos**, lo que la hace la más
       limpia de la vertical para el detector y a la vez inútil para fijar θ
       midiendo el "antes" declarado.
-    - **Sin barcode**: 0 de 500, como toda la familia.
-    - Precios entre $1.790 y $109.990 en lo medido. Los centinelas están en la
-      cola que el throttle no dejó leer hoy, y hoy son **tres y no dos**:
-      $9.999.999 en VETPLUS SAMYLIN **MEDIUM, SMALL y LARGE** BREED TABS, los
-      tres confirmados el 25-nov por el buscador de la propia tienda (el informe
-      del 19-nov contaba dos). Los filtra `parse_listing` desde `266a060`.
+    - **Sin barcode**: 0 de 539, como toda la familia.
+    - Precios legítimos entre **$1.790 y $109.990**, y arriba de eso solo
+      centinelas: **tres y no dos**, $9.999.999 en VETPLUS SAMYLIN **MEDIUM,
+      SMALL y LARGE** BREED TABS, los tres `available: true` y los tres sin
+      `compare_at_price` (el informe del 19-nov contaba dos). Los filtra
+      `parse_listing` desde `266a060`.
+    - **27% del catálogo no tiene imagen** (144 de 539): degrada el copy, no la
+      señal.
 
     **`BROWSER_HEADERS` da 403**, igual que PetVet y Lippi: esta clase no define
     `_headers` a propósito. Medido el 2026-11-25, el UA identificable
@@ -687,31 +688,32 @@ class BpetsAdapter(_ShopifyFamilyAdapter):
     🔴 **Mismo throttle que `vetera`** —429 con `Retry-After: 60` en la segunda
     página consecutiva a 0.5 rps— y por el mismo motivo el mismo rps, con
     `skip_retry_on_429` igualmente apagado esperando al dueño.
-    Acá cuesta más, porque su catálogo son **6 páginas** y no 3: el 25-nov se
-    leyeron **750 de 1.328** (3 páginas) y la cuarta quedó en 429 tres veces
-    seguidas, así que lo que entra por pasada es la primera tajada del orden. Ver
-    `research/2026-11-25/VETERA_BPETS_throttle.md`.
+    Acá cuesta más, porque su catálogo son **6 páginas** y no 3: el recorrido en
+    frío del 25-nov llegó a **1.250 de 1.328** (5 páginas, 94%) y la sexta dio
+    429. O sea le falta **una página**, y es la única de las dos que no cerró.
+    Ver `research/2026-11-25/VETERA_BPETS_throttle.md`.
 
-    Medido el 2026-11-25 sobre las 750 fichas obtenidas (de 1.328):
+    Medido el 2026-11-25 sobre las 1.250 fichas obtenidas (de 1.328, 94%):
 
-    - 🔴 **Los centinelas son reales y hoy siguen ahí**: `Coatex 60 Cápsulas` y
-      `Cystaid 30 Cápsulas`, los dos `vendor` VetPlus, los dos en **$1.111.111**
-      y los dos `available: true`. Son 2 de los 12 que el informe del 19-nov
-      contó; los otros 10 (Synoquin ×4, Samylin ×3, PROMAX ×3) están en las 578
-      fichas que el throttle no dejó leer. Los dos traen `compare_at_price` con
-      el precio de verdad ($24.750 y $19.990): el centinela no es un producto
-      caro, es "consultá precio" escrito en el campo del precio. Sin el filtro de
-      `266a060`, cada uno se llevaba su página entera.
-    - **1,51 variantes por producto**, y la variante es un formato real: de los
-      74 productos multi-variante, **44 (59%) tienen precios distintos entre sus
+    - 🔴 **Los centinelas son reales y son ocho**: Coatex 60 Cápsulas, Cystaid 30
+      Cápsulas, PROMAX ×3 y Samylin ×3, todos `vendor` **VetPlus**, todos en
+      **$1.111.111** y todos `available: true`. Son 8 de los 12 que el informe
+      del 19-nov contó; los 4 Synoquin están en las 78 fichas que el throttle no
+      dejó leer. **Los ocho traen el precio de verdad en `compare_at_price`**
+      (entre $19.990 y $115.368): el centinela no es un producto caro, es
+      "consultá precio" escrito en el campo del precio. Sin el filtro de
+      `266a060`, cada uno se llevaba su página de 250 productos.
+    - **1,32 variantes por producto**, y la variante es un formato real: de los
+      86 productos multi-variante, **49 (57%) tienen precios distintos entre sus
       variantes**. Es el criterio que la familia usa para decidir granularidad
       (Lippi: 0,6% → por producto; acá y en Prat: por variante), así que
       `emitir_por_producto` queda en `False`.
-    - **Stock real**: 488 de 1.129 variantes agotadas (43,2%).
-    - `compare_at > price` en 560 de 1.129 variantes (50%). No se usa para el
+    - **Stock real**: 762 de 1.647 variantes agotadas (46,3%) — la más alta de la
+      vertical después de `tusmascotas`.
+    - `compare_at > price` en 907 de 1.647 variantes (55%). No se usa para el
       descuento (regla 1); queda en `price_normal` como evidencia.
-    - **Sin barcode**: 0 de 1.129.
-    - ⚠️ **Vende servicios veterinarios, no solo productos**: 21 de las 750
+    - **Sin barcode**: 0 de 1.647.
+    - ⚠️ **Vende servicios veterinarios, no solo productos**: 21 de las 1.250
       fichas son consultas, exámenes y ecografías con precio real, entre $20.000
       y $79.990 (`Ecografía Abdominal para Mascotas` $55.000, `Consulta
       Veterinaria Presencial para Perros` $20.000). Entran como listings
