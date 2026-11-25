@@ -1,0 +1,132 @@
+{
+ "products": [
+  {
+   "id": 7890997346461,
+   "title": "Bio Bolsas Marben Pets",
+   "handle": "bio-bolsas-marben-pets",
+   "vendor": "MarbenPets",
+   "product_type": "Cuidado y Aseo",
+   "images": [
+    {
+     "src": "https://cdn.shopify.com/s/files/1/0415/8242/8317/files/bolsas-compostables-marben-pets-8-rollos.jpg?v=1739446595"
+    }
+   ],
+   "variants": [
+    {
+     "id": 44255514034333,
+     "title": "4 unidades (60 bolsas)",
+     "price": "3690",
+     "compare_at_price": "4990",
+     "available": false,
+     "sku": "PH101B4",
+     "barcode": null
+    },
+    {
+     "id": 44255514067101,
+     "title": "8 unidades (120 bolsas)",
+     "price": "6990",
+     "compare_at_price": "7990",
+     "available": true,
+     "sku": "PH102B8",
+     "barcode": null
+    },
+    {
+     "id": 44255514099869,
+     "title": "16 unidades (240 bolsas)",
+     "price": "13990",
+     "compare_at_price": "14990",
+     "available": true,
+     "sku": "PH103B1",
+     "barcode": null
+    }
+   ]
+  },
+  {
+   "id": 8375480483997,
+   "title": "Acondicionador de Avena para Mascotas con Pieles Sensibles CoolPet",
+   "handle": "acondicionador-de-avena-para-mascotas-con-pieles-sensibles-coolpet",
+   "vendor": "CoolPet",
+   "product_type": "Cuidado y Aseo",
+   "images": [
+    {
+     "src": "https://cdn.shopify.com/s/files/1/0415/8242/8317/files/AcondicionadordeAvena-para-Mascotas-con-Pieles-Sensibles-CoolPet.jpg?v=1738507056"
+    }
+   ],
+   "variants": [
+    {
+     "id": 45683474792605,
+     "title": "Default Title",
+     "price": "7990",
+     "compare_at_price": "8990",
+     "available": false,
+     "sku": "PH568AA",
+     "barcode": null
+    }
+   ]
+  },
+  {
+   "id": 10348285526114,
+   "title": "Coatex 60 Cápsulas",
+   "handle": "coatex-60-capsulas",
+   "vendor": "VetPlus",
+   "product_type": "Farmacos",
+   "images": [
+    {
+     "src": "https://cdn.shopify.com/s/files/1/0415/8242/8317/files/coatex-vetplus-60-capsulas-caja-frente.jpg?v=1792593669"
+    }
+   ],
+   "variants": [
+    {
+     "id": 50735003598946,
+     "title": "Default Title",
+     "price": "1111111",
+     "compare_at_price": "24750",
+     "available": true,
+     "sku": "AF00597CU",
+     "barcode": null
+    }
+   ]
+  },
+  {
+   "id": 8653783597213,
+   "title": "Consulta Gatos Auxilia",
+   "handle": "consulta-presencial-gatos-auxilia",
+   "vendor": "BPets",
+   "product_type": "",
+   "images": [
+    {
+     "src": "https://cdn.shopify.com/s/files/1/0415/8242/8317/files/Imagenesproductos5_1.jpg?v=1748987496"
+    }
+   ],
+   "variants": [
+    {
+     "id": 46906968309917,
+     "title": "Solo Consulta Gato",
+     "price": "0",
+     "compare_at_price": null,
+     "available": true,
+     "sku": "EGN103CS",
+     "barcode": null
+    },
+    {
+     "id": 46907061141661,
+     "title": "Teleconsulta",
+     "price": "0",
+     "compare_at_price": null,
+     "available": true,
+     "sku": "EGN104CT",
+     "barcode": null
+    },
+    {
+     "id": 46906968342685,
+     "title": "Consulta + Vacuna Antirabica",
+     "price": "0",
+     "compare_at_price": null,
+     "available": true,
+     "sku": "EGN105CC",
+     "barcode": null
+    }
+   ]
+  }
+ ]
+}

@@ -12,6 +12,18 @@ campos que cada parser lee:
 - `petvet_all.json` — `/collections/all/products.json?limit=250`, 4 de 250
   productos, con `variants` podado a 2 y `images` a la primera.
 
+Y los de las dos tiendas que se conectaron el **2026-11-25** (migración 80),
+capturados ese día de `/collections/all/products.json?limit=250`:
+
+- `vetera_all.json` — 4 de las **539** fichas de su catálogo completo: una con
+  stock, **dos agotadas** y la del centinela `$9.999.999` (`VETPLUS SAMYLIN
+  MEDIUM BREED TABS`, `available: true`), las cuatro verbatim del listado.
+- `bpets_all.json` — 4 de las 1.250 leídas: una de tres variantes con tres
+  precios y stock mezclado, una agotada con `compare_at > price`, la del
+  centinela **$1.111.111** (`Coatex 60 Cápsulas`, VetPlus, `available: true`) y
+  una ficha de **servicio veterinario en $0** (`Consulta Gatos Auxilia`, 9
+  variantes recortadas a 3) que existe para fijar que el cero se descarta.
+
 Los dos incluyen **productos agotados** porque el camino feliz no ejercita la
 guarda de stock (§Pasos 1.4), y esa guarda es justamente lo que estas dos
 familias aportan y Paris/Falabella no tienen.
@@ -27,7 +39,7 @@ from pathlib import Path
 import pytest
 
 from scrapers.base import MAX_PLAUSIBLE_CLP, CategoryRef
-from scrapers.stores.shopify_family import PetvetAdapter
+from scrapers.stores.shopify_family import BpetsAdapter, PetvetAdapter, VeteraAdapter
 from scrapers.stores.shopify_family import parse_listing as parse_shopify
 from scrapers.stores.woo_family import DandipetAdapter
 from scrapers.stores.woo_family import parse_listing as parse_woo
@@ -157,3 +169,181 @@ def test_petvet_sin_centinelas(petvet):
 def test_petvet_no_aporta_gtin(petvet):
     """0 de 2.759 variantes con `barcode`, como el resto de la familia."""
     assert all(not p.gtin for p in petvet)
+
+
+# -----------------------------------------------------------------------------
+# Vetera y B Pets (Shopify) — conectadas el 2026-11-25, migración 80
+# -----------------------------------------------------------------------------
+
+CAT_ALL = CategoryRef(slug="mascotas", store_key="all", label="all")
+NOW_2511 = datetime(2026, 11, 25, 12, 0, tzinfo=timezone.utc)
+
+
+def _parse_shopify(fixture: str, slug: str, base_url: str):
+    payload = json.loads((FIXTURES / fixture).read_text(encoding="utf-8"))
+    return parse_shopify(
+        payload,
+        store_slug=slug,
+        base_url=base_url,
+        category=CAT_ALL,
+        scraped_at=NOW_2511,
+    )
+
+
+@pytest.fixture(scope="module")
+def vetera():
+    return _parse_shopify("vetera_all.json", "vetera", "https://vetera.cl")
+
+
+@pytest.fixture(scope="module")
+def bpets():
+    return _parse_shopify("bpets_all.json", "bpets", "https://bpets.cl")
+
+
+def test_vetera_parsea_el_fixture(vetera):
+    """4 fichas, pero **3 productos**: el centinela no se emite."""
+    assert len(vetera) == 3
+    assert all(p.store_slug == "vetera" for p in vetera)
+    assert all(p.category_path == "mascotas" for p in vetera)
+    assert all(p.url.startswith("https://vetera.cl/products/") for p in vetera)
+
+
+def test_vetera_filtra_su_centinela_real(vetera, caplog):
+    """🔴 El caso que bloqueaba conectarla, con el dato de la propia tienda.
+
+    `$9.999.999` en los tres VETPLUS SAMYLIN —MEDIUM, SMALL y **LARGE**—, los
+    tres `available: true`. El informe del 19-nov contaba dos; el recorrido
+    completo del 25-nov (539 de 539 fichas) encuentra **tres**. Sin el filtro de
+    `shopify_family` la excepción de `RawProduct` se llevaba la página entera.
+    """
+    assert all("SAMYLIN" not in p.name for p in vetera)
+    assert all(p.price_effective < 1_000_000 for p in vetera)
+
+    with caplog.at_level("WARNING"):
+        _parse_shopify("vetera_all.json", "vetera", "https://vetera.cl")
+    assert "precio_centinela_repdigit" in caplog.text
+    assert "sku=50991511863602" in caplog.text
+
+
+def test_vetera_el_stock_discrimina(vetera):
+    """2,0% de agotados en el catálogo (11 de 539); el fixture trae dos y un
+    caso de control."""
+    assert [p for p in vetera if not p.in_stock]
+    assert [p for p in vetera if p.in_stock]
+
+
+def test_vetera_no_declara_descuentos(vetera):
+    """0 de 539 variantes con `compare_at > price`, medido el 2026-11-25.
+
+    Es la tienda más limpia de la vertical en esto —`petvet` declara "antes" en
+    el 94,4% de su catálogo— y a la vez la que no sirve para fijar θ midiendo el
+    descuento declarado, porque no declara ninguno.
+    """
+    assert all(p.price_normal is None for p in vetera)
+
+
+def test_vetera_sin_imagen_igual_se_emite(vetera):
+    """27% de su catálogo no tiene imagen (144 de 539). Degrada el copy, no la
+    señal: una ficha sin foto sigue siendo una serie de precios válida."""
+    assert [p for p in vetera if p.image_url is None]
+
+
+def test_bpets_parsea_el_fixture(bpets):
+    """8 variantes en 4 fichas → 4 filas: 3 de la multi-variante y 1 de la
+    agotada. El centinela y las tres variantes en $0 quedan afuera."""
+    assert len(bpets) == 4
+    assert all(p.store_slug == "bpets" for p in bpets)
+    assert all(p.category_path == "mascotas" for p in bpets)
+
+
+def test_bpets_filtra_su_centinela_real(bpets, caplog):
+    """🔴 `$1.111.111` en `Coatex 60 Cápsulas`, VetPlus, y `available: true`.
+
+    El `compare_at_price` de esa misma variante es **$24.750**, o sea el precio
+    de verdad: el centinela no es un producto caro, es "consultá precio" escrito
+    en el campo del precio. Si entrara, la baseline de ese SKU quedaría
+    envenenada para siempre (regla 4).
+
+    El recorrido del 25-nov encontró **8 de los 12** que contó el informe del
+    19-nov —Coatex, Cystaid, PROMAX ×3 y Samylin ×3, todos `vendor` VetPlus,
+    todos `available: true` y todos con el precio real en `compare_at_price`
+    (entre $19.990 y $115.368)—; los 4 Synoquin están en las 78 fichas que el
+    throttle no dejó leer.
+    """
+    assert all("Coatex" not in p.name for p in bpets)
+
+    with caplog.at_level("WARNING"):
+        _parse_shopify("bpets_all.json", "bpets", "https://bpets.cl")
+    assert "precio_centinela_repdigit" in caplog.text
+    assert "valor=1111111" in caplog.text
+
+
+def test_bpets_emite_por_variante(bpets):
+    """`emitir_por_producto` queda en False, y acá está medido: de sus 86
+    productos multi-variante, **49 (57%) tienen precios distintos entre
+    variantes**. O sea la variante es un formato real (el kilaje del saco), como
+    en Prat y PetVet, y no el talle de Lippi.
+    """
+    assert BpetsAdapter.emitir_por_producto is False
+    bolsas = [p for p in bpets if p.name.startswith("Bio Bolsas")]
+    assert len(bolsas) == 3, "las tres variantes tienen que emitir tres filas"
+    assert len({p.price_effective for p in bolsas}) == 3
+    # El nombre lleva el formato, que es lo que distingue a las tres filas.
+    assert any("4 unidades" in p.name for p in bolsas)
+
+
+def test_bpets_el_servicio_en_cero_no_entra(bpets):
+    """Vende consultas y exámenes veterinarios, y los de precio $0 se descartan.
+
+    No es cosmético: `Examenes Perros Auxilia` tiene **86 variantes** en $0 y su
+    par felino otras 86. Entre las 9 fichas "Auxilia" suman **227 variantes**, y
+    sin la guarda del cero serían 227 series idénticas de servicios sin precio
+    publicado.
+    """
+    assert all("Consulta" not in p.name for p in bpets)
+
+
+def test_bpets_el_stock_discrimina(bpets):
+    """46,3% de variantes agotadas (762 de 1.647), medido el 2026-11-25."""
+    assert [p for p in bpets if not p.in_stock]
+    assert [p for p in bpets if p.in_stock]
+
+
+def test_bpets_guarda_el_antes_declarado(bpets):
+    """55% de sus variantes traen `compare_at > price` (907 de 1.647). Se
+    persiste como evidencia y no alimenta el descuento (regla 1)."""
+    assert [p for p in bpets if p.price_normal is not None]
+
+
+def test_ninguna_de_las_dos_aporta_gtin(vetera, bpets):
+    """0 de 2.186 variantes con `barcode` en el listado de las dos.
+
+    ⚠️ Hallazgo del 2026-11-25 que vale para la familia entera: el endpoint de
+    **ficha** (`/products/<handle>.json`) SÍ trae `barcode` —el del Samylin es
+    `5031812507062`— pero cuesta un request por producto, así que no es una
+    fuente de identidad viable. Lo que el adaptador lee es el listado, y ahí no
+    está.
+    """
+    assert all(not p.gtin for p in vetera + bpets)
+
+
+def test_las_dos_van_a_la_llave_all_con_el_throttle_declarado():
+    """La configuración que la medición del 2026-11-25 obliga.
+
+    `rate_limit_rps = 0.5` (el default de la familia) da **HTTP 429 con
+    `Retry-After: 60`** en la segunda página consecutiva de las dos tiendas, y
+    el backoff del cliente (1+2+4 s) no le gana: la llave muere con `agotados 3
+    reintentos`. Una página por minuto es exactamente lo que la tienda pide.
+
+    ⚠️ **`skip_retry_on_429` queda apagado a propósito**, aunque la medición lo
+    pida: prenderlo es decisión del dueño y hay un test que lo fija
+    (`test_solo_lippi_lo_tiene_prendido`). Este assert lo deja explícito para
+    que, si alguien lo prende, sea porque lo decidió y no de rebote.
+    """
+    for cls, host in ((VeteraAdapter, "https://vetera.cl"), (BpetsAdapter, "https://bpets.cl")):
+        assert cls.base_url == host
+        assert cls.rate_limit_rps == 1 / 60, "una página por minuto"
+        assert cls.skip_retry_on_429 is False, "prenderlo es del dueño"
+        # `BROWSER_HEADERS` da 403 en las dos: no se les pone `_headers`, igual
+        # que a PetVet y al revés que a Prat.
+        assert cls._headers is None
