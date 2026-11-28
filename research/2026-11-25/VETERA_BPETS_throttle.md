@@ -141,6 +141,49 @@ SELECT store_key, status, items_ok, error, started_at
   de Nike del 12-oct, siete de sus diez corridas fallidas habían persistido
   entre 50 y 800 observaciones).
 
+## 4 bis. ✅ Contestado: la primera pasada real, 2026-11-28 03:33 UTC
+
+La migración 80 se aplicó el 25-nov 17:43. ⚠️ **El scraper no se recreó hasta el
+28-nov**, así que durante 2 días y medio las dos llaves no produjeron ni una
+corrida: `resolve_adapter` falla **antes** de abrir la fila de `scrape_runs`, así
+que en la base el síntoma es cero filas —ni una `failed`— y en el log un
+`ERROR runner adaptador de bpets no cargó`. Es el §Pasos 1.7 de CLAUDE.md
+materializado: silencioso en la base, ruidoso solo en el log.
+
+Con la imagen al día y disparando cada tienda a mano:
+
+```
+vetera/mascotas   03:33 → 03:38   500 vistos, 500 observaciones   [partial]
+                  p1 200, p2 200, p3 429 (4 intentos)
+bpets/mascotas    03:38 → 03:47   900 vistos, 900 observaciones   [partial]
+                  p1-p3 200, p4 429 (4 intentos)
+```
+
+**Las dos llaves terminan `partial`, y hay que esperar que sigan así.** En
+producción entró menos que en mi recorrido en frío de las 17:09 del 25-nov
+(vetera 2 páginas contra 3; bpets 3 contra 5), o sea el presupuesto del borde
+**es ruidoso**: no hay un número de páginas garantizado. Lo que sí es estable es
+que las primeras páginas entran siempre, y son las mismas.
+
+Lo que esto confirma y lo que no:
+
+- ✅ **El filtro de centinelas funciona con dato real de producción.** Los dos
+  SKU conocidos de las páginas que sí entraron —`Coatex 60 Cápsulas`
+  (`50735003598946`) y `Cystaid 30 Cápsulas` (`46461732356253`)— **no existen
+  como listing**, y sus páginas sobrevivieron enteras: bpets escribió 900 filas.
+  Cero repdigits de 7+ dígitos en `price_points` de las dos tiendas.
+- ✅ Las 1.400 observaciones entraron en `mascotas` con las dos tiendas en
+  `publish_enabled = FALSE`. El detector las evaluó y rechazó las 10.204 por
+  `history`, que es exactamente lo que corresponde el día uno.
+- 🔴 **Evidencia nueva a favor de `skip_retry_on_429`**: cada página que da 429
+  consume **4 intentos** (tres del backoff más el que sirve el rate limiter a los
+  60 s), y los cuatro fallan. Son 3 requests regalados por llave y por pasada
+  contra un borde que ya nos está frenando. Sigue siendo decisión del dueño.
+- ❓ **Sin resolver**: si el `partial` permanente de estas dos llaves va a
+  ensuciar el aviso post-pasada. El canario estadístico no se queja —el volumen
+  es estable pasada a pasada, que es lo que mira—, pero el resumen de
+  `failed/partial` las va a nombrar siempre.
+
 ## 5. Los centinelas, confirmados hoy con dato propio
 
 Sobre el catálogo completo de `vetera` (539) y el 94% de `bpets` (1.250):
