@@ -1,0 +1,372 @@
+{
+  "summaries": {
+    "tazones": {
+      "at_utc": "2026-11-09T14:01:29+00:00",
+      "handle": "tazones",
+      "pages": [
+        {
+          "page": 1,
+          "products": 250,
+          "bytes": 507445
+        },
+        {
+          "page": 2,
+          "products": 137,
+          "bytes": 341903
+        },
+        {
+          "page": 3,
+          "products": 0,
+          "bytes": 15
+        }
+      ],
+      "requests": 3,
+      "bytes": 849363,
+      "rows": 387,
+      "unique_ids": 387,
+      "variants": 405,
+      "available_variants": 396,
+      "unavailable_variants": 9,
+      "all_oos_count": 0,
+      "mixed_count": 4,
+      "price_spread_products": 0,
+      "price_min": 18990,
+      "price_max": 145990,
+      "price_count": 405,
+      "normal_count": 24,
+      "barcode_count": 0,
+      "types": [
+        [
+          "",
+          301
+        ],
+        [
+          "Tazón",
+          84
+        ],
+        [
+          "Mini Bowl",
+          1
+        ],
+        [
+          "Bowl",
+          1
+        ]
+      ],
+      "vendors": [
+        [
+          "Space Store",
+          387
+        ]
+      ],
+      "top_prices": [
+        {
+          "title": "Set de tazones de Mickey Mouse",
+          "handle": "set-de-tazones-de-mickey-mouse",
+          "max_price": 145990
+        },
+        {
+          "title": "Tazón 3D de One Piece con figura de Luffy",
+          "handle": "tazon-3d-de-one-piece-con-figura-de-luffy",
+          "max_price": 135990
+        },
+        {
+          "title": "Set de 3 tazones con tapa Kiki's Delivery Service",
+          "handle": "set-de-3-tazones-con-tapa-kikis-delivery-service",
+          "max_price": 122990
+        },
+        {
+          "title": "Set de 3 bowls con tapa Star Wars",
+          "handle": "set-de-3-bowls-con-tapa-star-wars",
+          "max_price": 122990
+        },
+        {
+          "title": "Set de 3 tazones Sanrio con tapa",
+          "handle": "set-de-3-tazones-sanrio-con-tapa",
+          "max_price": 122990
+        },
+        {
+          "title": "Peanuts: Set de 3 tazones con tapa",
+          "handle": "peanuts-set-de-3-tazones-con-tapa",
+          "max_price": 122990
+        },
+        {
+          "title": "Set de 3 tazones Peanuts con tapas",
+          "handle": "set-de-3-tazones-peanuts-con-tapas",
+          "max_price": 122990
+        },
+        {
+          "title": "Set de 3 tazones de cerámica Mapa del Merodeador",
+          "handle": "set-de-3-tazones-de-ceramica-mapa-del-merodeador",
+          "max_price": 122990
+        }
+      ],
+      "oos_sample": []
+    },
+    "funko-pop": {
+      "at_utc": "2026-11-09T14:01:36+00:00",
+      "handle": "funko-pop",
+      "pages": [
+        {
+          "page": 1,
+          "products": 250,
+          "bytes": 487063
+        },
+        {
+          "page": 2,
+          "products": 16,
+          "bytes": 39210
+        },
+        {
+          "page": 3,
+          "products": 0,
+          "bytes": 15
+        }
+      ],
+      "requests": 3,
+      "bytes": 526288,
+      "rows": 266,
+      "unique_ids": 266,
+      "variants": 266,
+      "available_variants": 258,
+      "unavailable_variants": 8,
+      "all_oos_count": 8,
+      "mixed_count": 0,
+      "price_spread_products": 0,
+      "price_min": 33990,
+      "price_max": 132990,
+      "price_count": 266,
+      "normal_count": 19,
+      "barcode_count": 0,
+      "types": [
+        [
+          "",
+          266
+        ]
+      ],
+      "vendors": [
+        [
+          "Space Store",
+          266
+        ]
+      ],
+      "top_prices": [
+        {
+          "title": "Funko Pop! Jumbo Stitch",
+          "handle": "funko-pop-jumbo-stitch",
+          "max_price": 132990
+        },
+        {
+          "title": "Funko Pop! Demogorgon de Stranger Things",
+          "handle": "funko-pop-demogorgon-de-stranger-things",
+          "max_price": 109990
+        },
+        {
+          "title": "Funko Pop! Kuromi gigante con globos",
+          "handle": "funko-pop-kuromi-gigante-con-globos",
+          "max_price": 109990
+        },
+        {
+          "title": "Funko Pop! Jumbo Spider-Man de vinilo",
+          "handle": "funko-pop-jumbo-spider-man-de-vinilo",
+          "max_price": 109990
+        },
+        {
+          "title": "Funko Pop! Jumbo de Pikachu Pokémon",
+          "handle": "funko-pop-jumbo-de-pikachu-pokemon",
+          "max_price": 109990
+        },
+        {
+          "title": "Funko Pop! One Piece: Tony Tony Chopper",
+          "handle": "funko-pop-one-piece-tony-tony-chopper",
+          "max_price": 109990
+        },
+        {
+          "title": "Funko Pop! Jumbo Derpy Tiger de KPop Demon Hunters",
+          "handle": "funko-pop-jumbo-derpy-tiger-de-kpop-demon-hunters",
+          "max_price": 109990
+        },
+        {
+          "title": "Funko Pop! Jumbo Yuji Itadori - Jujutsu Kaisen",
+          "handle": "funko-pop-jumbo-yuji-itadori-jujutsu-kaisen",
+          "max_price": 109990
+        }
+      ],
+      "oos_sample": [
+        {
+          "id": 8452447993922,
+          "handle": "funko-pop-marvel-duende-verde-navideno",
+          "title": "Funko Pop! Marvel Duende Verde Navideño"
+        },
+        {
+          "id": 8376278646850,
+          "handle": "figura-de-vinilo-funko-pop-disney-minnie-mouse-kpop",
+          "title": "Figura de vinilo Funko Pop! Disney Minnie Mouse KPOP"
+        },
+        {
+          "id": 8376270716994,
+          "handle": "funko-pop-tangled-rapunzel-15-º-aniversario",
+          "title": "Funko Pop! Tangled Rapunzel 15.º Aniversario"
+        },
+        {
+          "id": 8376270585922,
+          "handle": "funko-pop-disney-rapunzel-figura-de-vinilo-navidena",
+          "title": "Funko Pop! Disney Rapunzel figura de vinilo navideña"
+        },
+        {
+          "id": 8371725992002,
+          "handle": "funko-pop-disney-pixar-cars-lightning-mcqueen",
+          "title": "Funko Pop! Disney Pixar Cars Lightning McQueen"
+        }
+      ]
+    },
+    "calcetines": {
+      "at_utc": "2026-11-09T14:02:53+00:00",
+      "handle": "calcetines",
+      "pages": [
+        {
+          "page": 1,
+          "products": 250,
+          "bytes": 567134
+        },
+        {
+          "page": 2,
+          "products": 250,
+          "bytes": 603295
+        },
+        {
+          "page": 3,
+          "products": 132,
+          "bytes": 358005
+        },
+        {
+          "page": 4,
+          "products": 0,
+          "bytes": 15
+        }
+      ],
+      "requests": 4,
+      "bytes": 1528449,
+      "rows": 632,
+      "unique_ids": 632,
+      "variants": 697,
+      "available_variants": 673,
+      "unavailable_variants": 24,
+      "all_oos_count": 0,
+      "mixed_count": 24,
+      "price_spread_products": 4,
+      "price_min": 14990,
+      "price_max": 275990,
+      "price_count": 697,
+      "normal_count": 10,
+      "barcode_count": 0,
+      "types": [
+        [
+          "",
+          628
+        ],
+        [
+          "Set de calcetines",
+          3
+        ],
+        [
+          "Set",
+          1
+        ]
+      ],
+      "vendors": [
+        [
+          "Space Store",
+          632
+        ]
+      ],
+      "top_prices": [
+        {
+          "title": "Set de regalo de calcetines y pulsera Mickey Mouse",
+          "handle": "set-de-regalo-de-calcetines-y-pulsera-mickey-mouse",
+          "max_price": 275990
+        },
+        {
+          "title": "Set de calcetines y colleras Gemas del Infinito",
+          "handle": "set-de-calcetines-y-colleras-gemas-del-infinito",
+          "max_price": 252990
+        },
+        {
+          "title": "Set de 4 pares de calcetines de las casas de Harry Potter",
+          "handle": "set-de-4-pares-de-calcetines-de-las-casas-de-harry-potter",
+          "max_price": 188990
+        },
+        {
+          "title": "Set de calcetines de las 4 casas de Harry Potter",
+          "handle": "set-de-calcetines-de-las-4-casas-de-harry-potter",
+          "max_price": 188990
+        },
+        {
+          "title": "Set de calcetines Star Wars de Yoda y pin Jedi",
+          "handle": "set-de-calcetines-star-wars-de-yoda-y-pin-jedi",
+          "max_price": 175990
+        },
+        {
+          "title": "Set de 3 pares de calcetines y pin de Star Wars",
+          "handle": "set-de-3-pares-de-calcetines-y-pin-de-star-wars",
+          "max_price": 175990
+        },
+        {
+          "title": "Set de regalo de naves Star Wars",
+          "handle": "set-de-regalo-de-naves-star-wars",
+          "max_price": 175990
+        },
+        {
+          "title": "Set de regalo Star Wars: calcetines y pin",
+          "handle": "set-de-regalo-star-wars-calcetines-y-pin",
+          "max_price": 175990
+        }
+      ],
+      "oos_sample": []
+    }
+  },
+  "overlaps": {
+    "tazones x funko-pop": 0,
+    "tazones x calcetines": 0,
+    "funko-pop x calcetines": 0
+  },
+  "total_unique": 1285,
+  "stability": {
+    "tazones": {
+      "previous_ids": 386,
+      "current_ids": 387,
+      "common": 384,
+      "jaccard": 0.9871
+    },
+    "funko-pop": {
+      "previous_ids": 266,
+      "current_ids": 266,
+      "common": 266,
+      "jaccard": 1.0
+    },
+    "calcetines": {
+      "previous_ids": 639,
+      "current_ids": 632,
+      "common": 632,
+      "jaccard": 0.989
+    }
+  },
+  "oos_pdp": {
+    "url": "https://spacestore.cl/collections/funko-pop/products/funko-pop-marvel-duende-verde-navideno",
+    "status": 200,
+    "title": "Funko Pop! Marvel Duende Verde Navideño · Space Store",
+    "bytes": 109523,
+    "sold_words": {
+      "agotado": 2,
+      "outofstock": 1
+    },
+    "buttons": [
+      {
+        "text": "Agotado",
+        "disabled": true
+      }
+    ],
+    "product_id": 8452447993922,
+    "handle": "funko-pop-marvel-duende-verde-navideno"
+  }
+}

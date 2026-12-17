@@ -222,6 +222,41 @@ async def test_fetch_active_plans_filters_tier_and_paypal_eligibility_in_order(
     assert all(row["tier_id"] == tier_id for row in plans)
 
 
+@pytest.mark.asyncio
+async def test_un_plan_activo_sin_ids_de_cobro_no_se_ofrece_ni_con_el_tier_activo(
+    db_conn,
+):
+    """La forma exacta de la fila `ferre` de producción, como regresión.
+
+    Medido el 2026-11-09: el tier `ferre` (id 2) tiene `is_active = false`, sin
+    `telegram_channel_id` y sin ids de plan, pero su plan mensual de USD 3,99
+    está marcado `is_active = TRUE`. Es una fila que miente, y el riesgo que
+    parece tener no es el que tiene: **activar el tier no ofrecería un plan
+    incobrable, no ofrecería nada**, porque esta query exige además un id de
+    proveedor utilizable. Lo verifiqué contra producción con un `SELECT` y lo
+    dejo acá como test para que el segundo candado no se afloje sin que algo se
+    ponga rojo — el día que alguien complete `ferre` a medias, el error sería
+    silencioso.
+
+    Lo que FALTA para que ese plan sea cobrable está en
+    `HANDOFF_MERCADOPAGO.md` §6, con el SQL de las dos salidas posibles. La
+    decisión es del dueño; este test solo congela el comportamiento medido.
+    """
+    tier_id = await _insert_tier(db_conn, "ferre-como-en-produccion", active=True)
+    await _insert_plan(
+        db_conn,
+        tier_id,
+        period="monthly",
+        paypal_plan_id=None,  # ni PayPal…
+        price_usd="3.99",
+        active=True,
+    )
+    # …ni MercadoPago: `price_clp` y `mercadopago_plan_id` quedan en NULL, que
+    # es exactamente el estado de la fila 4 en producción.
+
+    assert await db.fetch_active_plans(db_conn, tier_id) == []
+
+
 def _activation_event(
     *,
     event_id: str,

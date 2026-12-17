@@ -1,0 +1,425 @@
+[
+  {
+    "source_url": "https://super.lider.cl/ip/aceites-y-aderezos/molinillo-de-sal-del-himalaya/00760412958299",
+    "status": 200,
+    "product": {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "image": "https://i5.walmartimages.cl/asr/9f1ded4f-89a4-481c-98e5-4fdb2c180daf.2b6a121cee2955a052a37c6ccb14a54e.jpeg",
+      "name": "Molinillo De Sal Del Himalaya, 200 g",
+      "sku": "00760412958299",
+      "gtin13": "00760412958299",
+      "description": null,
+      "model": null,
+      "brand": {
+        "@type": "Brand",
+        "name": "Los Boldos"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://super.lider.cl/ip/aceites-y-aderezos/00760412958299",
+          "priceCurrency": "CLP",
+          "price": 7790,
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+      ]
+    }
+  },
+  {
+    "source_url": "https://super.lider.cl/ip/aceites-y-aderezos/canela-molida-bolsa/00780241006137",
+    "status": 200,
+    "product": {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "image": "https://i5.walmartimages.cl/asr/d8cdda27-3e5e-4a0e-bff6-ff05cd33ad8c.be1b9bf2116fb7a1f45c9b5089981884.jpeg",
+      "name": "Canela Molida Bolsa, 15 g",
+      "sku": "00780241006137",
+      "gtin13": "00780241006137",
+      "description": null,
+      "model": null,
+      "brand": {
+        "@type": "Brand",
+        "name": "Gourmet"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://super.lider.cl/ip/aceites-y-aderezos/00780241006137",
+          "priceCurrency": "CLP",
+          "price": 610,
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+      ]
+    }
+  },
+  {
+    "source_url": "https://super.lider.cl/ip/aceites-y-aderezos/estragon-bolsa/00780241059338",
+    "status": 200,
+    "product": {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "image": "https://i5.walmartimages.cl/asr/eadd4bb0-13cd-4262-87d9-47192dfca305.bf2e6444d999f4c1efb5efb111bcc189.jpeg",
+      "name": "Estragón Bolsa, 5 g",
+      "sku": "00780241059338",
+      "gtin13": "00780241059338",
+      "description": null,
+      "model": null,
+      "brand": {
+        "@type": "Brand",
+        "name": "Gourmet"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://super.lider.cl/ip/aceites-y-aderezos/00780241059338",
+          "priceCurrency": "CLP",
+          "price": 710,
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+      ]
+    }
+  },
+  {
+    "source_url": "https://super.lider.cl/ip/pastas-y-salsas/pack-3-fideo-spaghetti-1-salsa-de-tomates-bolsa/00780257520112",
+    "status": 200,
+    "product": {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "image": "https://i5.walmartimages.cl/asr/29ab904b-d312-4927-8c2b-81ef0155cee5.e97d4a8ade4c39735100a940db24902b.jpeg",
+      "name": "Pack 3 Fideo Spaghetti + 1 Salsa de Tomates Bolsa, 1 Un",
+      "sku": "00780257520112",
+      "gtin13": "00780257520112",
+      "description": null,
+      "model": null,
+      "brand": {
+        "@type": "Brand",
+        "name": "Trattoria"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://super.lider.cl/ip/pastas-y-salsas/00780257520112",
+          "availability": "https://schema.org/OutOfStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+      ]
+    }
+  },
+  {
+    "source_url": "https://super.lider.cl/ip/pastas-y-salsas/fideo-pasta-ziti-penne-rigate-n-27-bolsa/00800512101027",
+    "status": 200,
+    "product": {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "image": "https://i5.walmartimages.cl/asr/5e9071a8-02e3-434d-a468-000a12225d12.6e026a669f9c5d50e88f33aa05bbebb0.jpeg",
+      "name": "Fideo Pasta Ziti Penne Rigate N°27 Bolsa, 1 Kg",
+      "sku": "00800512101027",
+      "gtin13": "00800512101027",
+      "description": null,
+      "model": null,
+      "brand": {
+        "@type": "Brand",
+        "name": "Divella"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://super.lider.cl/ip/pastas-y-salsas/00800512101027",
+          "availability": "https://schema.org/OutOfStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+      ]
+    }
+  },
+  {
+    "source_url": "https://super.lider.cl/ip/pastas-y-salsas/pasta-fresca-congelada-ravioli-calabaza-butternut/00062773526054",
+    "status": 200,
+    "product": {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "image": "https://i5.walmartimages.cl/asr/51cf07b8-07bc-4e5b-9134-651cf2101aa4.8a6dfbd71a856d272357132b64976ebb.jpeg",
+      "name": "Pasta fresca congelada Ravioli Calabaza Butternut, 300 g",
+      "sku": "00062773526054",
+      "gtin13": "00062773526054",
+      "description": null,
+      "model": null,
+      "brand": {
+        "@type": "Brand",
+        "name": "Your Fresh Market"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://super.lider.cl/ip/pastas-y-salsas/00062773526054",
+          "availability": "https://schema.org/OutOfStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+      ]
+    }
+  },
+  {
+    "source_url": "https://super.lider.cl/ip/leche/saborizante-de-leche-chocolate/00780263500019",
+    "status": 200,
+    "product": {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "image": "https://i5.walmartimages.cl/asr/637b1dfb-6271-4280-9fcf-2ea207230534.82c8853a9287600d4f3c41513cb5b8f3.jpeg",
+      "name": "Saborizante de Leche Chocolate, 450 g",
+      "sku": "00780263500019",
+      "gtin13": "00780263500019",
+      "description": null,
+      "model": null,
+      "brand": {
+        "@type": "Brand",
+        "name": "Cola Cao"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://super.lider.cl/ip/leche/00780263500019",
+          "priceCurrency": "CLP",
+          "price": 3990,
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+      ]
+    }
+  },
+  {
+    "source_url": "https://super.lider.cl/ip/leche/leche-cultivada-sin-lactosa-sabor-arandano-botella/00780291000495",
+    "status": 200,
+    "product": {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "image": "https://i5.walmartimages.cl/asr/23c678b1-8af6-41cb-b4cf-74a8a216ff2e.39aa184a0c4523ec8385e0f1fd3fd54d.jpeg",
+      "name": "Leche Cultivada  Sin lactosa Sabor Arándano Botella, 900 g",
+      "sku": "00780291000495",
+      "gtin13": "00780291000495",
+      "description": null,
+      "model": null,
+      "brand": {
+        "@type": "Brand",
+        "name": "Loncoleche"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://super.lider.cl/ip/leche/00780291000495",
+          "availability": "https://schema.org/OutOfStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+      ]
+    }
+  },
+  {
+    "source_url": "https://super.lider.cl/ip/leche/leche-en-polvo-descremada-bolsa/00761303242561",
+    "status": 200,
+    "product": {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "image": "https://i5.walmartimages.cl/asr/622e1b0d-339a-40e0-8648-75f233376fa4.c2adfbdd56323b45d588299b4a0a865d.jpeg",
+      "name": "Leche en Polvo Descremada Bolsa, 800 g",
+      "sku": "00761303242561",
+      "gtin13": "00761303242561",
+      "description": null,
+      "model": null,
+      "brand": {
+        "@type": "Brand",
+        "name": "Svelty"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://super.lider.cl/ip/leche/00761303242561",
+          "priceCurrency": "CLP",
+          "price": 7590,
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+      ]
+    }
+  },
+  {
+    "source_url": "https://super.lider.cl/ip/arroz-y-legumbres/garbanzos-sin-sal/00780130500543",
+    "status": 200,
+    "product": {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "image": "https://i5.walmartimages.cl/asr/0ed09e5b-8963-42f5-b19f-de4607fe1c1d.1d680963bab9c37a55e1cf4fe612879d.jpeg",
+      "name": "Garbanzos Sin Sal, 340 g",
+      "sku": "00780130500543",
+      "gtin13": "00780130500543",
+      "description": null,
+      "model": null,
+      "brand": {
+        "@type": "Brand",
+        "name": "Regimel"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://super.lider.cl/ip/arroz-y-legumbres/00780130500543",
+          "availability": "https://schema.org/OutOfStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+      ]
+    }
+  },
+  {
+    "source_url": "https://super.lider.cl/ip/arroz-y-legumbres/arroz-integral-grado-1-grano-largo-y-ancho-bolsa/00780142000080",
+    "status": 200,
+    "product": {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "image": "https://i5.walmartimages.cl/asr/564ace2f-ef66-4eab-8841-f4a2903f43a6.719677ba2579dfe844fb7185fc4d4317.jpeg",
+      "name": "Arroz Integral Grado 1 Grano Largo y Ancho Bolsa, 1 kg",
+      "sku": "00780142000080",
+      "gtin13": "00780142000080",
+      "description": null,
+      "model": null,
+      "brand": {
+        "@type": "Brand",
+        "name": "Lider"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://super.lider.cl/ip/arroz-y-legumbres/00780142000080",
+          "priceCurrency": "CLP",
+          "price": 2090,
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+      ]
+    }
+  },
+  {
+    "source_url": "https://super.lider.cl/ip/arroz-y-legumbres/arroz-preparado-primavera-bolsa/00780142050001",
+    "status": 200,
+    "product": {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "image": "https://i5.walmartimages.cl/asr/298617b0-8a82-4f50-8f0e-0e7988accb5f.47abd1f2b08d4ba323ae224c8bc4f240.jpeg",
+      "name": "Arroz Preparado Primavera Bolsa, 210 g",
+      "sku": "00780142050001",
+      "gtin13": "00780142050001",
+      "description": null,
+      "model": null,
+      "brand": {
+        "@type": "Brand",
+        "name": "Tucapel"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://super.lider.cl/ip/arroz-y-legumbres/00780142050001",
+          "priceCurrency": "CLP",
+          "price": 960,
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+      ]
+    }
+  },
+  {
+    "source_url": "https://super.lider.cl/ip/detergentes/detergente-liquido-para-preparar-ultra-power-500ml-detergente-liquido-ultra-power-botella-3l-pack/00780500032278",
+    "status": 200,
+    "product": {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "image": "https://i5.walmartimages.cl/asr/bb976109-5854-4542-95df-b6db359b7fbb.71b62a4f1e4d4e4bc1950f44bb676398.jpeg",
+      "name": "Detergente Líquido Para Preparar Ultra Power 500ml + Detergente Líquido Ultra Power Botella 3L Pack, 6 L",
+      "sku": "00780500032278",
+      "gtin13": "00780500032278",
+      "description": null,
+      "model": null,
+      "brand": {
+        "@type": "Brand",
+        "name": "OMO"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://super.lider.cl/ip/detergentes/00780500032278",
+          "availability": "https://schema.org/OutOfStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+      ]
+    }
+  },
+  {
+    "source_url": "https://super.lider.cl/ip/detergentes/ultra-quitamanchas-en-polvo-ropa-color-doypack/00770213700718",
+    "status": 200,
+    "product": {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "image": "https://i5.walmartimages.cl/asr/714d7054-684f-46d0-b684-5230daec5f40.506eb2949be4f81d7934d7837a14714e.jpeg",
+      "name": "Ultra Quitamanchas en Polvo Ropa Color Doypack, 900 gr",
+      "sku": "00770213700718",
+      "gtin13": "00770213700718",
+      "description": null,
+      "model": null,
+      "brand": {
+        "@type": "Brand",
+        "name": "Clorox"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://super.lider.cl/ip/detergentes/00770213700718",
+          "priceCurrency": "CLP",
+          "price": 10590,
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+      ]
+    }
+  },
+  {
+    "source_url": "https://super.lider.cl/ip/detergentes/quitamanchas-polvo-ultra-ropa-color-sin-cloro-doypack/00770213700716",
+    "status": 200,
+    "product": {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "image": "https://i5.walmartimages.cl/asr/723d21a8-7978-43cc-bb8a-5eb037375bfe.d2e8288a5a4a193da3802c9345d3c19c.jpeg",
+      "name": "Quitamanchas Polvo Ultra Ropa Color Sin Cloro Doypack, 450 g",
+      "sku": "00770213700716",
+      "gtin13": "00770213700716",
+      "description": null,
+      "model": null,
+      "brand": {
+        "@type": "Brand",
+        "name": "Clorox"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://super.lider.cl/ip/detergentes/00770213700716",
+          "priceCurrency": "CLP",
+          "price": 5990,
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availableDeliveryMethod": "https://schema.org/OnSitePickup"
+        }
+      ]
+    }
+  }
+]
